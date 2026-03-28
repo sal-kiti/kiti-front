@@ -9,5 +9,12 @@ export default {
   info: 'Info',
   language: 'Kieli',
   error_404: 'Sivua ei löydy',
+  error_loading: 'Tietojen lataus epäonnistui',
   back: 'Takaisin',
+  competition: {
+    title: 'Kilpailu | Kilpailut',
+  },
+  event: {
+    title: 'Tapahtuma | Tapahtumat',
+  },
 }

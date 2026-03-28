@@ -3,7 +3,7 @@
     <q-header elevated>
       <q-toolbar>
         <a href="https://www.ampumaurheiluliitto.fi/"
-          ><img src="src/assets/logo.png" height="64px" alt="Logo" class="logo-img"
+          ><img src="~assets/logo.png" height="64" alt="Logo" class="logo-img"
         /></a>
         <q-toolbar-title>
           <router-link to="/" class="flex items-center no-decoration">{{
@@ -40,12 +40,33 @@
           class="gt-sm"
         />
         <q-space />
-        <LanguageSwitcher customClass="gt-xs" />
-        <q-btn stretch flat label="Login" to="/login" class="gt-sm" />
+        <q-toggle
+          v-model="isDark"
+          checked-icon="dark_mode"
+          color="yellow"
+          unchecked-icon="light_mode"
+        />
+        <q-toggle
+          v-if="app.user.is_authenticated"
+          v-model="app.editMode"
+          checked-icon="edit"
+          color="green"
+          unchecked-icon="edit_off"
+        />
+        <LanguageSwitcher custom-class="gt-xs" />
+        <q-btn
+          v-if="!app.user.is_authenticated"
+          stretch
+          flat
+          label="Login"
+          to="/login"
+          class="gt-sm"
+        />
+        <q-btn v-else stretch flat label="Logout" to="/logout" class="gt-sm" />
       </q-toolbar>
     </q-header>
 
-    <q-page-container>
+    <q-page-container class="layout-container">
       <router-view />
     </q-page-container>
   </q-layout>
@@ -55,12 +76,31 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import { useQuasar, Cookies } from 'quasar'
+import { useAppStore } from 'src/stores/app'
+const app = useAppStore()
 
 const { t } = useI18n()
+const $q = useQuasar()
+
+// Initialize from cookie (if present)
+const darkPref = Cookies.get('dark')
+if (darkPref !== void 0) {
+  $q.dark.set(darkPref === 'true')
+}
+
+// Proxy dark to q-toggle and persist on change
+const isDark = computed({
+  get: () => $q.dark.isActive,
+  set: (val: boolean) => {
+    $q.dark.set(val)
+    Cookies.set('dark', String(val), { path: '/', expires: 365 })
+  },
+})
 
 const menuItems = computed(() => [
-  { label: t('event', 2), to: '/events' },
-  { label: t('competition', 2), to: '/competitions' },
+  { label: t('event.title', 2), to: '/events' },
+  { label: t('competition.title', 2), to: '/competitions' },
   { label: t('statistics'), to: '/statistics' },
   { label: t('record', 2), to: '/records' },
   { label: t('athlete', 2), to: '/athletes' },
