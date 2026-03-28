@@ -7,6 +7,14 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', component: () => import('pages/IndexPage.vue') },
       {
+        path: '/login',
+        component: () => import('pages/LoginRedirect.vue'),
+      },
+      {
+        path: '/logout',
+        component: () => import('pages/LogoutRedirect.vue'),
+      },
+      {
         path: '/:catchAll(.*)*',
         component: () => import('pages/ErrorNotFound.vue'),
       },
