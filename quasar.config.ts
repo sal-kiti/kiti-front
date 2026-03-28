@@ -3,8 +3,13 @@
 
 import { defineConfig } from '#q-app/wrappers'
 import { fileURLToPath } from 'node:url'
+import { loadEnv } from 'vite'
 
 export default defineConfig((ctx) => {
+  const env = loadEnv(ctx.dev ? 'development' : 'production', process.cwd(), '')
+  const rawPublicPath = env.VITE_APP_PUBLIC_PATH || '/'
+  const publicPath = rawPublicPath.endsWith('/') ? rawPublicPath : rawPublicPath + '/'
+
   return {
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
     // preFetch: true,
@@ -12,7 +17,7 @@ export default defineConfig((ctx) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['i18n'],
+    boot: ['i18n', 'axios'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -50,8 +55,8 @@ export default defineConfig((ctx) => {
       // vueOptionsAPI: false,
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
-
-      // publicPath: '/',
+      vueRouterBase: publicPath,
+      publicPath,
       // analyze: true,
       // env: {},
       // rawDefine: {}
