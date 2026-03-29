@@ -1,0 +1,91 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import {
+  fakeEvent,
+  fakeEventWithoutNotes,
+  fakeUnapprovedEvent,
+  fakeUnpublishedEvent,
+  fakeUnlockedEvent,
+} from '../fixtures/events'
+import { mountWithDefaults } from '../support/mount'
+import { resetStoreMock, setMockEditMode } from '../support/stores'
+
+import EventInformationManagement from '../../src/components/EventInformationManagement.vue'
+
+function mountComponent(event = fakeEvent) {
+  return mountWithDefaults(EventInformationManagement, {
+    props: { event },
+  })
+}
+
+describe('EventInformationManagement.vue', () => {
+  beforeEach(() => {
+    resetStoreMock()
+    setMockEditMode(true)
+  })
+
+  it('shows fallback text when notes are missing', () => {
+    const wrapper = mountComponent(fakeEventWithoutNotes)
+    expect(wrapper.text()).toContain('no_notes')
+  })
+
+  it('hides edit controls when edit mode is disabled', () => {
+    setMockEditMode(false)
+    const wrapper = mountComponent()
+    expect(wrapper.text()).not.toContain('approved')
+    expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(0)
+  })
+
+  it('renders real Quasar edit controls when edit mode is enabled', () => {
+    const wrapper = mountComponent()
+
+    expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(3)
+    expect(wrapper.findAllComponents({ name: 'QCheckbox' })).toHaveLength(3)
+  })
+
+  it('emits an updated event when approved is toggled', async () => {
+    const wrapper = mountComponent(fakeUnapprovedEvent)
+
+    ;(wrapper.vm as unknown as { approveModel: boolean }).approveModel = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('update:event')).toEqual([
+      [
+        expect.objectContaining({
+          id: fakeEvent.id,
+          approved: true,
+          include_competitions: false,
+        }),
+      ],
+    ])
+  })
+
+  it('emits a published update when the publish toggle changes', async () => {
+    const wrapper = mountComponent(fakeUnpublishedEvent)
+
+    ;(wrapper.vm as unknown as { publishModel: boolean }).publishModel = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('update:event')?.[0]).toEqual([
+      expect.objectContaining({
+        id: fakeEvent.id,
+        public: true,
+        include_competitions: false,
+      }),
+    ])
+  })
+
+  it('emits a locked update when the lock toggle changes', async () => {
+    const wrapper = mountComponent(fakeUnlockedEvent)
+
+    ;(wrapper.vm as unknown as { lockModel: boolean }).lockModel = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('update:event')?.[0]).toEqual([
+      expect.objectContaining({
+        id: fakeEvent.id,
+        locked: true,
+        include_competitions: false,
+      }),
+    ])
+  })
+})

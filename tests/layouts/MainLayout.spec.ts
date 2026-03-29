@@ -1,0 +1,131 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type * as QuasarModule from 'quasar'
+import { buildGuestUser, buildUser } from '../fixtures/builders'
+import type { UserInfo } from 'src/stores/app'
+import { mountWithDefaults } from '../support/mount'
+import {
+  languageSwitcherStub,
+  routerLinkStub,
+  routerViewStub,
+} from '../support/quasar-stubs'
+
+const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore } = vi.hoisted(() => ({
+  mockDarkSet: vi.fn(),
+  mockCookiesGet: vi.fn(),
+  mockCookiesSet: vi.fn(),
+  mockAppStore: {
+    user: {
+      is_authenticated: false,
+      is_staff: false,
+      is_superuser: false,
+      first_name: '',
+      last_name: '',
+      email: '',
+      area_manager: [],
+      sport_manager: [],
+    } as UserInfo,
+    editMode: false,
+  },
+}))
+
+vi.mock('quasar', async () => {
+  const actual = await vi.importActual<typeof QuasarModule>('quasar')
+
+  return {
+    ...actual,
+    useQuasar: () => ({
+      dark: {
+        isActive: false,
+        set: mockDarkSet,
+      },
+    }),
+    Cookies: {
+      get: mockCookiesGet,
+      set: mockCookiesSet,
+    },
+  }
+})
+
+vi.mock('../../src/stores/app', () => ({
+  useAppStore: () => mockAppStore,
+}))
+
+import MainLayout from '../../src/layouts/MainLayout.vue'
+
+function mountComponent() {
+  return mountWithDefaults(MainLayout, {
+    global: {
+      stubs: {
+        'router-link': routerLinkStub,
+        'router-view': routerViewStub,
+        LanguageSwitcher: languageSwitcherStub,
+      },
+    },
+  })
+}
+
+describe('MainLayout.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockCookiesGet.mockReturnValue(undefined)
+    mockAppStore.user = buildGuestUser()
+    mockAppStore.editMode = false
+  })
+
+  it('renders the external logo link, app title, and router view container', () => {
+    const wrapper = mountComponent()
+
+    expect(wrapper.findComponent({ name: 'QLayout' }).exists()).toBe(true)
+    expect(wrapper.find('a[href="https://www.ampumaurheiluliitto.fi/"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="router-link"]').attributes('href')).toBe('/')
+    expect(wrapper.text()).toContain('Kiti')
+    expect(wrapper.find('[data-testid="router-view"]').exists()).toBe(true)
+  })
+
+  it('renders all main navigation labels', () => {
+    const wrapper = mountComponent()
+    const text = wrapper.text()
+
+    expect(text).toContain('event.title')
+    expect(text).toContain('competition.title')
+    expect(text).toContain('statistics')
+    expect(text).toContain('record')
+    expect(text).toContain('athlete')
+    expect(text).toContain('info')
+  })
+
+  it('shows login actions and hides desktop logout when the user is not authenticated', () => {
+    const wrapper = mountComponent()
+    const text = wrapper.text()
+
+    expect(text).toContain('Login')
+    expect(text).not.toContain('Logout')
+    expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(1)
+  })
+
+  it('shows desktop logout when the user is authenticated', () => {
+    mockAppStore.user = buildUser()
+
+    const wrapper = mountComponent()
+    const text = wrapper.text()
+
+    expect(text).toContain('Logout')
+    expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(2)
+  })
+
+  it('renders the toolbar language switcher placement', () => {
+    const wrapper = mountComponent()
+    const switchers = wrapper.findAll('[data-testid="language-switcher"]')
+
+    expect(switchers).toHaveLength(1)
+    expect(switchers[0]?.text()).toBe('gt-xs')
+  })
+
+  it('initializes dark mode from cookie when present', () => {
+    mockCookiesGet.mockReturnValue('true')
+
+    mountComponent()
+
+    expect(mockDarkSet).toHaveBeenCalledWith(true)
+  })
+})

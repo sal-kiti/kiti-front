@@ -1,11 +1,30 @@
-import { Quasar } from 'quasar'
 import { config } from '@vue/test-utils'
 import { vi } from 'vitest'
+import type * as QuasarModule from 'quasar'
+import { installQuasarPlugin } from './tests/install-quasar'
 
-config.global.plugins = [Quasar]
+installQuasarPlugin()
+
+config.global.directives = {
+  ...(config.global.directives ?? {}),
+  closePopup: {},
+}
+
+vi.mock('quasar', async () => {
+  const actual = await vi.importActual<typeof QuasarModule>('quasar')
+
+  return {
+    ...actual,
+    Notify: {
+      ...actual.Notify,
+      create: vi.fn(),
+    },
+  }
+})
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     locale: { value: 'en' },
+    t: (key: string) => key,
   }),
 }))

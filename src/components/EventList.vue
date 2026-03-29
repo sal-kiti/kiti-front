@@ -102,7 +102,6 @@ const pagination = ref<NonNullable<QTableProps['pagination']>>({
 const getQueryParams = () => {
   const page = pagination.value.page as number
   const rowsPerPage = pagination.value.rowsPerPage as number
-  // eslint-disable-next-line no-useless-assignment
   let search = ''
   if (typeof filter.value === 'undefined' || filter.value === null) {
     search = ''
