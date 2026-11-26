@@ -1,4 +1,5 @@
 <template>
+  <q-banner v-if="error" class="text-negative q-mb-md">{{ $t('error_loading') }}</q-banner>
   <q-table
     ref="tableRef"
     v-model:pagination="pagination"
@@ -12,11 +13,7 @@
     binary-state-sort
     class="hide-side-borders"
     @request="getEvents"
-    @row-click="
-      (_ev: any, row: { id: any }) => {
-        $router.push({ name: 'event-details', params: { id: row.id } })
-      }
-    "
+    @row-click="onRowClick"
   >
     <template #body-cell-date="props">
       <td class="align-top wrap-text" style="width: 250px">
@@ -47,13 +44,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import type { QTableProps, QTableColumn } from 'quasar'
+
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
-import type { QTableProps, QTableColumn } from 'quasar'
-import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const router = useRouter()
 type Event = components['schemas']['Event']
 
 const columns: QTableColumn[] = [
@@ -87,9 +87,10 @@ const columns: QTableColumn[] = [
     style: 'width: 300px;',
   },
 ]
-let rows: Event[] = []
-const tableRef = ref()
-const filter = ref('' as string | number | null)
+const rows = ref<Event[]>([])
+const tableRef = ref<{ requestServerInteraction: () => void } | null>(null)
+const filter = ref('')
+const error = ref(false)
 const loading = ref(false)
 const pagination = ref<NonNullable<QTableProps['pagination']>>({
   sortBy: null,
@@ -100,20 +101,10 @@ const pagination = ref<NonNullable<QTableProps['pagination']>>({
 })
 
 const getQueryParams = () => {
-  const page = pagination.value.page as number
-  const rowsPerPage = pagination.value.rowsPerPage as number
-  let search: string
-  if (typeof filter.value === 'undefined' || filter.value === null) {
-    search = ''
-  } else if (typeof filter.value === 'number') {
-    search = filter.value.toString()
-  } else {
-    search = filter.value
-  }
   return {
-    limit: rowsPerPage,
-    page: page,
-    search: search,
+    limit: pagination.value.rowsPerPage ?? 10,
+    page: pagination.value.page ?? 1,
+    search: filter.value,
   }
 }
 
@@ -123,20 +114,25 @@ const getEvents = async (props?: { pagination: QTableProps['pagination'] }) => {
   }
 
   loading.value = true
+  error.value = false
   try {
     const response = await eventsAPI.getEvents(getQueryParams())
-    rows = response.results
+    rows.value = response.results
     pagination.value.rowsNumber = response.count
-  } catch (error) {
-    console.error('Failed to fetch events:', error)
+  } catch {
+    error.value = true
   } finally {
     loading.value = false
   }
 }
 
 onMounted(() => {
-  tableRef.value.requestServerInteraction()
+  tableRef.value?.requestServerInteraction()
 })
+
+function onRowClick(_event: unknown, row: Event) {
+  void router.push({ name: 'event-details', params: { id: row.id } })
+}
 </script>
 
 <style scoped></style>

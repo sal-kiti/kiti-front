@@ -47,7 +47,7 @@ const lockIncludeCompetitions = ref(false)
 const props = defineProps<{
   event: Event
 }>()
-const emit = defineEmits<{ (e: 'update:event', value: Event): void }>()
+const emit = defineEmits<{ 'update:event': [value: Event] }>()
 const approveModel = computed<boolean>({
   get: () => !!props.event.approved,
   set: (val) =>

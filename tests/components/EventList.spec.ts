@@ -1,14 +1,14 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { fakeEventList } from '../fixtures/events'
 import { buildEvent } from '../fixtures/builders'
 import { mountWithDefaults } from '../support/mount'
 
-const { mockGetEvents, mockRouterPush, consoleErrorSpy } = vi.hoisted(() => ({
+const { mockGetEvents, mockRouterPush } = vi.hoisted(() => ({
   mockGetEvents: vi.fn(),
   mockRouterPush: vi.fn(),
-  consoleErrorSpy: vi.spyOn(console, 'error').mockImplementation(() => {}),
 }))
 
 vi.mock('../../src/services/kiti/events', () => ({
@@ -20,8 +20,18 @@ vi.mock('../../src/services/kiti/events', () => ({
 import EventList from '../../src/components/EventList.vue'
 
 function mountComponent() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/events/:id', name: 'event-details', component: { template: '<div />' } }],
+  })
+  vi.spyOn(router, 'push').mockImplementation((to) => {
+    mockRouterPush(to)
+    return Promise.resolve()
+  })
+
   return mountWithDefaults(EventList, {
     global: {
+      plugins: [router],
       mocks: {
         $router: {
           push: mockRouterPush,
@@ -34,7 +44,6 @@ function mountComponent() {
 describe('EventList.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    consoleErrorSpy.mockClear()
     mockGetEvents.mockResolvedValue({
       results: [buildEvent(), buildEvent({ id: 43, name: 'Another Event' })],
       count: fakeEventList.length,
@@ -92,13 +101,14 @@ describe('EventList.vue', () => {
     })
   })
 
-  it('logs an error when loading events fails', async () => {
+  it('shows an error banner when loading events fails', async () => {
     const failure = new Error('network down')
     mockGetEvents.mockRejectedValueOnce(failure)
 
-    mountComponent()
+    const wrapper = mountComponent()
     await flushPromises()
 
-    expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to fetch events:', failure)
+    expect(wrapper.findComponent({ name: 'QBanner' }).exists()).toBe(true)
+    expect(wrapper.text()).toContain('error_loading')
   })
 })

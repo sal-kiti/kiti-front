@@ -3,7 +3,7 @@ import axios, { type InternalAxiosRequestConfig, type AxiosError } from 'axios'
 import { Lang } from 'quasar'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_APP_BASE_URL,
+  baseURL: import.meta.env.VITE_APP_API_BASE_URL,
   withCredentials: true,
 })
 

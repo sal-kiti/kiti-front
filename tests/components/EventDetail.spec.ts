@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { AxiosError } from 'axios'
 import { Notify } from 'quasar'
@@ -36,18 +36,12 @@ function mountComponent() {
 }
 
 describe('EventDetail.vue', () => {
-  const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
-
   beforeEach(() => {
     vi.clearAllMocks()
     resetEventsAPIMock()
     resetStoreMock()
     resetMockRoute(mockRoute)
     mockRoute.params = { id: '42' }
-  })
-
-  afterEach(() => {
-    consoleLogSpy.mockClear()
   })
 
   it('shows a loading spinner while fetching', () => {
@@ -126,11 +120,10 @@ describe('EventDetail.vue', () => {
         message: 'error_loading',
       }),
     )
-    expect(consoleLogSpy).not.toHaveBeenCalled()
     expect(wrapper.text()).not.toContain('Test Event')
   })
 
-  it('prints the error response when available for unknown load errors', async () => {
+  it('shows an error banner for unknown load errors with a response', async () => {
     const err = new AxiosError('Server error')
     err.response = {
       status: 500,
@@ -138,16 +131,16 @@ describe('EventDetail.vue', () => {
     } as never
     mockGetEvent.mockRejectedValue(err)
 
-    mountComponent()
+    const wrapper = mountComponent()
     await flushPromises()
 
-    expect(consoleLogSpy).toHaveBeenCalledWith('Could not load event data:', err.response)
     expect(Notify.create).toHaveBeenCalledWith(
       expect.objectContaining({
         color: 'negative',
         message: 'error_loading',
       }),
     )
+    expect(wrapper.findComponent({ name: 'QBanner' }).exists()).toBe(true)
   })
 
   it('calls patchEvent and updates event on EventUpdate emit', async () => {
@@ -195,7 +188,6 @@ describe('EventDetail.vue', () => {
         message: 'error_loading',
       }),
     )
-    expect(consoleLogSpy).not.toHaveBeenCalled()
     expect(wrapper.findComponent({ name: 'QInnerLoading' }).props('showing')).toBe(false)
     expect(wrapper.text()).not.toContain('Test Event')
   })

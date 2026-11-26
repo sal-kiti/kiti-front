@@ -8,10 +8,7 @@ type EventCreate = paths['/api/events/']['post']['requestBody']['content']['appl
 type EventUpdate = paths['/api/events/{id}/']['put']['requestBody']['content']['application/json']
 
 async function getEvents(query: EventRetrieve['parameters']['query'] = {}) {
-  const result = await api.get<EventList>('events/', { params: query }).catch((error) => {
-    console.error('Failed to fetch events:', error)
-    throw error
-  })
+  const result = await api.get<EventList>('events/', { params: query })
   return result.data
 }
 
