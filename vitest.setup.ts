@@ -2,6 +2,7 @@ import { config } from '@vue/test-utils'
 import { vi } from 'vitest'
 import type * as QuasarModule from 'quasar'
 import { installQuasarPlugin } from '@quasar/quasar-app-extension-testing-unit-vitest'
+import { mockLocale, mockT } from './tests/support/i18n'
 
 installQuasarPlugin()
 
@@ -35,7 +36,7 @@ vi.mock('quasar', async () => {
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
-    locale: { value: 'en' },
-    t: (key: string) => key,
+    locale: mockLocale,
+    t: mockT,
   }),
 }))

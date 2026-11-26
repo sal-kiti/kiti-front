@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { fakeEventList } from '../fixtures/events'
 import { buildEvent } from '../fixtures/builders'
 import { mountWithDefaults } from '../support/mount'
+import { mockLocale } from '../support/i18n'
 
 const { mockGetEvents, mockRouterPush } = vi.hoisted(() => ({
   mockGetEvents: vi.fn(),
@@ -61,6 +62,31 @@ describe('EventList.vue', () => {
     })
     expect(wrapper.text()).toContain('Test Event')
     expect(wrapper.text()).toContain('Another Event')
+  })
+
+  it('updates translated column labels when the language changes', async () => {
+    mockLocale.value = 'en'
+    const wrapper = mountComponent()
+    await flushPromises()
+    const table = wrapper.findComponent({ name: 'QTable' })
+
+    expect(table.props('columns').map((column: { label: string }) => column.label)).toEqual([
+      'date',
+      'name',
+      'organizer',
+      'location',
+    ])
+
+    mockLocale.value = 'fi'
+    await wrapper.vm.$nextTick()
+
+    expect(table.props('columns').map((column: { label: string }) => column.label)).toEqual([
+      'Päivämäärä',
+      'Nimi',
+      'Järjestäjä',
+      'Sijainti',
+    ])
+    mockLocale.value = 'en'
   })
 
   it('updates the search query when the user types and uses it on request', async () => {

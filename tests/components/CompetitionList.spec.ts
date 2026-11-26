@@ -4,6 +4,7 @@ import CompetitionList from '../../src/components/CompetitionList.vue'
 import { fakeCompetitions, manyCompetitions } from '../fixtures/events'
 import { buildCompetition } from '../fixtures/builders'
 import { mountWithDefaults } from '../support/mount'
+import { mockLocale } from '../support/i18n'
 
 function mountComponent(competitions = fakeCompetitions) {
   return mountWithDefaults(CompetitionList, {
@@ -12,6 +13,28 @@ function mountComponent(competitions = fakeCompetitions) {
 }
 
 describe('CompetitionList.vue', () => {
+  it('updates translated column labels when the language changes', async () => {
+    mockLocale.value = 'en'
+    const wrapper = mountComponent()
+    const table = wrapper.findComponent({ name: 'QTable' })
+
+    expect(table.props('columns').map((column: { label: string }) => column.label)).toEqual([
+      'date',
+      'competition.type',
+      'competition.level',
+    ])
+
+    mockLocale.value = 'fi'
+    await wrapper.vm.$nextTick()
+
+    expect(table.props('columns').map((column: { label: string }) => column.label)).toEqual([
+      'Päivämäärä',
+      'Laji',
+      'Luokitus',
+    ])
+    mockLocale.value = 'en'
+  })
+
   it('passes competitions and column labels to the table', () => {
     const wrapper = mountComponent([
       buildCompetition(),
