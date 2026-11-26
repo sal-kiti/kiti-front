@@ -46,12 +46,12 @@
 import { onMounted, ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import eventsAPI from '../api/kiti/events'
+import eventsAPI from '@/services/kiti/events'
 
-import type { components } from '../api/kiti/schema'
+import type { components } from '@/services/kiti/schema'
 import { AxiosError } from 'axios'
 import { Notify } from 'quasar'
-import { useAppStore } from 'src/stores/app'
+import { useAppStore } from '@/stores/app'
 const app = useAppStore()
 
 type Event = components['schemas']['Event']

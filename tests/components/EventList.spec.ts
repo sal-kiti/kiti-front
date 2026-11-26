@@ -11,7 +11,7 @@ const { mockGetEvents, mockRouterPush, consoleErrorSpy } = vi.hoisted(() => ({
   consoleErrorSpy: vi.spyOn(console, 'error').mockImplementation(() => {}),
 }))
 
-vi.mock('../../src/api/kiti/events', () => ({
+vi.mock('../../src/services/kiti/events', () => ({
   default: {
     getEvents: mockGetEvents,
   },

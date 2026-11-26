@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-import type { components } from '../api/kiti/schema'
+import type { components } from '@/services/kiti/schema'
 
 const { t } = useI18n()
 import type { QTableColumn } from 'quasar'

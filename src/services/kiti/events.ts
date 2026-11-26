@@ -1,5 +1,5 @@
 import type { paths, components } from './schema'
-import { api } from 'boot/axios'
+import { api } from '@/boot/axios'
 
 type Event = components['schemas']['Event']
 type EventList = components['schemas']['PaginatedEventList']

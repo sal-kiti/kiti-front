@@ -1,4 +1,4 @@
-import type { components } from 'src/api/kiti/schema'
+import type { components } from '@/services/kiti/schema'
 
 type Event = components['schemas']['Event']
 type CompetitionInfo = components['schemas']['CompetitionInfo']

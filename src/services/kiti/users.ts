@@ -1,4 +1,4 @@
-import { api } from 'boot/axios'
+import { api } from '@/boot/axios'
 import type { paths } from './schema'
 
 // 200 OK payload for GET /users/current/

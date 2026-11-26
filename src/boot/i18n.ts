@@ -1,8 +1,8 @@
-import { defineBoot } from '#q-app/wrappers'
+import { defineBoot } from '#q-app'
 import { createI18n } from 'vue-i18n'
 import { Lang } from 'quasar'
 
-import messages from 'src/i18n'
+import messages from '@/i18n'
 
 export type MessageLanguages = keyof typeof messages
 // Type-define 'en' as the master schema for the resource
@@ -49,7 +49,8 @@ export default defineBoot(({ app }) => {
     if (messages[language]) {
       i18n.global.locale = language
       localStorage.setItem('language', language)
-      Lang.set(language === 'fi' ? langFi : langEn)
+      // Quasar's language-pack and Lang.set declarations disagree on formatNumber.
+      Lang.set((language === 'fi' ? langFi : langEn) as Parameters<typeof Lang.set>[0])
     }
   }
 })
