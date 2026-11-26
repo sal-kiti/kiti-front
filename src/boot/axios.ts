@@ -1,4 +1,4 @@
-import { defineBoot } from '#q-app/wrappers'
+import { defineBoot } from '#q-app'
 import axios, { type InternalAxiosRequestConfig, type AxiosError } from 'axios'
 import { Lang } from 'quasar'
 

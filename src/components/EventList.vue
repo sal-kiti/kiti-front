@@ -48,8 +48,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import eventsAPI from '../api/kiti/events'
-import type { components } from '../api/kiti/schema.ts'
+import eventsAPI from '@/services/kiti/events'
+import type { components } from '@/services/kiti/schema'
 import type { QTableProps, QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
 
@@ -102,7 +102,7 @@ const pagination = ref<NonNullable<QTableProps['pagination']>>({
 const getQueryParams = () => {
   const page = pagination.value.page as number
   const rowsPerPage = pagination.value.rowsPerPage as number
-  let search = ''
+  let search: string
   if (typeof filter.value === 'undefined' || filter.value === null) {
     search = ''
   } else if (typeof filter.value === 'number') {

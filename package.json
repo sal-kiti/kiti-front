@@ -19,38 +19,38 @@
     "postinstall": "quasar prepare"
   },
   "dependencies": {
-    "@quasar/extras": "^1.17.0",
-    "axios": "^1.14.0",
+    "@quasar/extras": "^2.1.0",
+    "axios": "^1.21.1",
     "pinia": "^3.0.4",
-    "vue": "^3.5.31",
-    "vue-i18n": "^11.3.0",
-    "vue-router": "^5.0.4"
+    "vue": "^3.5.46",
+    "vue-i18n": "^11.4.24",
+    "vue-router": "^5.5.2"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.4",
-    "@intlify/unplugin-vue-i18n": "^11.0.7",
-    "@quasar/app-vite": "^2.5.4",
-    "@quasar/quasar-app-extension-testing-unit-vitest": "^1.2.4",
-    "@types/node": "^25.5.0",
-    "@vitejs/plugin-vue": "^6.0.5",
+    "@eslint/js": "^10.0.1",
+    "@intlify/unplugin-vue-i18n": "^11.2.8",
+    "@quasar/app-vite": "^3.10.4",
+    "@quasar/quasar-app-extension-testing-unit-vitest": "^3.0.1",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vue/eslint-config-prettier": "^10.2.0",
-    "@vue/eslint-config-typescript": "^14.7.0",
-    "@vue/test-utils": "^2.4.6",
-    "autoprefixer": "^10.4.27",
-    "cypress": "^15.13.0",
-    "eslint": "^9.39.4",
-    "eslint-plugin-vue": "^10.8.0",
-    "globals": "^17.4.0",
-    "happy-dom": "^20.8.9",
-    "jsdom": "^29.0.1",
-    "prettier": "^3.8.1",
-    "quasar": "^2.19.2",
-    "start-server-and-test": "^3.0.0",
-    "typescript": "^5.9.3",
-    "vite-plugin-checker": "^0.12.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "autoprefixer": "^10.7.0",
+    "cypress": "^16.4.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.14.0",
+    "happy-dom": "^21.0.4",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
+    "quasar": "^2.36.0",
+    "start-server-and-test": "^3.0.13",
+    "typescript": "^6.0.3",
+    "vite-plugin-checker": "^1.1.0",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.2",
-    "vue-tsc": "^3.2.6"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
   },
   "overrides": {
     "happy-dom": "$happy-dom",
@@ -60,5 +60,10 @@
     "node": "^28 || ^26 || ^24 || ^22 || ^20",
     "npm": ">= 6.13.4",
     "yarn": ">= 1.21.1"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "@parcel/watcher@2.5.6": true,
+    "cypress@16.4.0": true
   }
 }

@@ -36,8 +36,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { components } from '../api/kiti/schema'
-import { useAppStore } from 'src/stores/app'
+import type { components } from '@/services/kiti/schema'
+import { useAppStore } from '@/stores/app'
 const app = useAppStore()
 type Event = components['schemas']['Event']
 const approveIncludeCompetitions = ref(false)

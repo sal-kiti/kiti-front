@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import type { components } from '../api/kiti/schema'
+import type { components } from '@/services/kiti/schema'
 type Event = components['schemas']['Event']
 
 const props = defineProps<{

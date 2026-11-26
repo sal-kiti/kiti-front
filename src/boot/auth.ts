@@ -1,7 +1,7 @@
-import { boot } from 'quasar/wrappers'
-import { useAppStore } from 'src/stores/app'
+import { defineBoot } from '#q-app'
+import { useAppStore } from '@/stores/app'
 
-export default boot(async ({ router }) => {
+export default defineBoot(async ({ router }) => {
   const app = useAppStore()
   console.log('Auth boot - loading current user info')
   // Load current user once on initial load (handles coming from external login)

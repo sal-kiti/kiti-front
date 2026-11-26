@@ -2,9 +2,9 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { Cookies } from 'quasar'
 
-import { getCurrentUser } from 'src/api/kiti/users'
+import { getCurrentUser } from '@/services/kiti/users'
 
-import type { components } from 'src/api/kiti/schema'
+import type { components } from '@/services/kiti/schema'
 
 export type UserInfo = components['schemas']['CurrentUser']
 

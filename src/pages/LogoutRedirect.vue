@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { normalizeBase } from 'src/utils/url'
+import { normalizeBase } from '@/utils/url'
 
 const route = useRoute()
 

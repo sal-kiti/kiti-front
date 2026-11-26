@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type * as QuasarModule from 'quasar'
 import { buildGuestUser, buildUser } from '../fixtures/builders'
-import type { UserInfo } from 'src/stores/app'
+import type { UserInfo } from '@/stores/app'
 import { mountWithDefaults } from '../support/mount'
 import {
   languageSwitcherStub,

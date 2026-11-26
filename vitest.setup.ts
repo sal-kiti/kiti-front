@@ -1,9 +1,20 @@
 import { config } from '@vue/test-utils'
 import { vi } from 'vitest'
 import type * as QuasarModule from 'quasar'
-import { installQuasarPlugin } from './tests/install-quasar'
+import { installQuasarPlugin } from '@quasar/quasar-app-extension-testing-unit-vitest'
 
 installQuasarPlugin()
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+}
 
 config.global.directives = {
   ...(config.global.directives ?? {}),

@@ -3,7 +3,7 @@
     <q-header elevated>
       <q-toolbar>
         <a href="https://www.ampumaurheiluliitto.fi/"
-          ><img src="~assets/logo.png" height="64" alt="Logo" class="logo-img"
+          ><img src="@/assets/logo.png" height="64" alt="Logo" class="logo-img"
         /></a>
         <q-toolbar-title>
           <router-link to="/" class="flex items-center no-decoration">{{
@@ -75,9 +75,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useQuasar, Cookies } from 'quasar'
-import { useAppStore } from 'src/stores/app'
+import { useAppStore } from '@/stores/app'
 const app = useAppStore()
 
 const { t } = useI18n()

@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import { ref } from 'vue'
-import type { components } from 'src/api/kiti/schema'
+import type { components } from '@/services/kiti/schema'
 import { authenticatedUser } from '../fixtures/users'
 
 type CurrentUser = components['schemas']['CurrentUser']

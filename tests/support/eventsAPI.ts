@@ -11,7 +11,7 @@ export function resetEventsAPIMock() {
   mockPatchEvent.mockResolvedValue({ data: fakeEvent })
 }
 
-vi.mock('../../src/api/kiti/events', () => ({
+vi.mock('../../src/services/kiti/events', () => ({
   default: {
     getEvent: mockGetEvent,
     patchEvent: mockPatchEvent,
