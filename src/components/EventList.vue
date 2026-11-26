@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableProps, QTableColumn } from 'quasar'
@@ -56,7 +56,7 @@ const { t } = useI18n()
 const router = useRouter()
 type Event = components['schemas']['Event']
 
-const columns: QTableColumn[] = [
+const columns = computed<QTableColumn[]>(() => [
   { name: 'date', label: t('date'), field: 'date_start', align: 'left', style: 'width: 150px;' },
   {
     name: 'name',
@@ -86,7 +86,7 @@ const columns: QTableColumn[] = [
     headerClasses: 'gt-md',
     style: 'width: 300px;',
   },
-]
+])
 const rows = ref<Event[]>([])
 const tableRef = ref<{ requestServerInteraction: () => void } | null>(null)
 const filter = ref('')

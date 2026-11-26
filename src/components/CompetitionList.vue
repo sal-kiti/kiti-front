@@ -22,18 +22,19 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import type { QTableColumn } from 'quasar'
 import type { components } from '@/services/kiti/schema'
 
 const { t } = useI18n()
-import type { QTableColumn } from 'quasar'
 
-const columns: QTableColumn[] = [
+const columns = computed<QTableColumn[]>(() => [
   { name: 'date', label: t('date'), field: 'date_start', align: 'left', style: 'width: 150px;' },
   { name: 'type', label: t('competition.type'), field: 'type', align: 'left' },
   { name: 'level', label: t('competition.level'), field: 'level', align: 'left' },
-]
+])
 
 const props = defineProps<{
   competitions: components['schemas']['CompetitionInfo'][]

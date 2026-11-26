@@ -1,4 +1,20 @@
+import { ref } from 'vue'
+
+export const mockLocale = ref<'en' | 'fi'>('en')
+
 export function mockT(key: string, count?: number) {
+  if (mockLocale.value === 'fi') {
+    const finnishTranslations: Record<string, string> = {
+      date: 'Päivämäärä',
+      name: 'Nimi',
+      organizer: 'Järjestäjä',
+      location: 'Sijainti',
+      'competition.type': 'Laji',
+      'competition.level': 'Luokitus',
+    }
+    if (finnishTranslations[key]) return finnishTranslations[key]
+  }
+
   const translations: Record<string, string> = {
     app_title: 'Kiti',
     menu: 'Menu',
