@@ -16,15 +16,16 @@ vi.mock('vue-router', () => ({
 
 import LogoutRedirect from '../../src/pages/LogoutRedirect.vue'
 
-function setLoginPath(path: string | undefined) {
-  vi.stubEnv('VITE_APP_LOGIN_PATH', path)
+function setLogoutPath(path: string | undefined) {
+  vi.stubEnv('VITE_APP_LOGOUT_PATH', path)
 }
 
 describe('LogoutRedirect.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     resetMockRoute(mockRoute)
-    setLoginPath('https://accounts.example.test/auth/logout')
+    vi.stubEnv('VITE_APP_LOGIN_PATH', 'https://accounts.example.test/auth/login')
+    setLogoutPath('https://accounts.example.test/auth/logout')
     mockWindowLocationReplace(locationReplace)
   })
 
@@ -51,5 +52,15 @@ describe('LogoutRedirect.vue', () => {
     expect(locationReplace).toHaveBeenCalledWith(
       'https://accounts.example.test/auth/logout?next=%2Fevents',
     )
+  })
+
+  it('resolves a relative logout path against the current origin', async () => {
+    setLogoutPath('/auth/logout')
+    mockWindowLocationReplace(locationReplace, { origin: 'http://localhost' })
+
+    mount(LogoutRedirect)
+    await flushPromises()
+
+    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/logout?next=%2F')
   })
 })
