@@ -23,9 +23,16 @@
                 <LanguageSwitcher />
               </q-item-section>
             </q-item>
-            <q-item>
+            <q-item v-if="app.userStatus === 'ready'">
               <q-item-section>
-                <q-btn stretch flat label="Login" to="/login" />
+                <q-btn
+                  v-if="!app.user.is_authenticated"
+                  stretch
+                  flat
+                  label="Login"
+                  to="/login"
+                />
+                <q-btn v-else stretch flat label="Logout" to="/logout" />
               </q-item-section>
             </q-item>
           </q-list>
@@ -47,7 +54,7 @@
           unchecked-icon="light_mode"
         />
         <q-toggle
-          v-if="app.user.is_authenticated"
+          v-if="app.userStatus === 'ready' && app.user.is_authenticated"
           v-model="app.editMode"
           checked-icon="edit"
           color="green"
@@ -55,18 +62,31 @@
         />
         <LanguageSwitcher custom-class="gt-xs" />
         <q-btn
-          v-if="!app.user.is_authenticated"
+          v-if="app.userStatus === 'ready' && !app.user.is_authenticated"
           stretch
           flat
           label="Login"
           to="/login"
           class="gt-sm"
         />
-        <q-btn v-else stretch flat label="Logout" to="/logout" class="gt-sm" />
+        <q-btn
+          v-else-if="app.userStatus === 'ready'"
+          stretch
+          flat
+          label="Logout"
+          to="/logout"
+          class="gt-sm"
+        />
       </q-toolbar>
     </q-header>
 
     <q-page-container class="layout-container">
+      <q-banner v-if="app.userStatus === 'error'" class="bg-negative text-white" role="alert">
+        {{ $t('error_user_loading') }}
+        <template #action>
+          <q-btn flat :label="$t('retry')" @click="app.loadUserInfo()" />
+        </template>
+      </q-banner>
       <router-view />
     </q-page-container>
   </q-layout>
