@@ -20,34 +20,34 @@ declare module 'vue-i18n' {
 }
 /* eslint-enable @typescript-eslint/no-empty-object-type */
 
-export default defineBoot(({ app }) => {
-  const getDefaultLanguage = (): MessageLanguages => {
-    const storedLanguage = localStorage.getItem('language') as MessageLanguages
-    if (storedLanguage && messages[storedLanguage]) {
-      return storedLanguage
-    }
-
-    const browserLanguage = navigator.language.split('-')[0] as MessageLanguages
-    if (messages[browserLanguage]) {
-      return browserLanguage
-    }
-
-    return 'en'
+const getDefaultLanguage = (): MessageLanguages => {
+  const storedLanguage = localStorage.getItem('language')
+  if (storedLanguage === 'en' || storedLanguage === 'fi') {
+    return storedLanguage
   }
 
-  const i18n = createI18n<{ message: MessageSchema }, MessageLanguages>({
-    locale: getDefaultLanguage(),
-    legacy: false,
-    fallbackLocale: 'en',
-    messages,
-  })
+  const browserLanguage = navigator.language.split('-')[0]
+  if (browserLanguage === 'en' || browserLanguage === 'fi') {
+    return browserLanguage
+  }
 
+  return 'en'
+}
+
+export const i18n = createI18n<{ message: MessageSchema }, MessageLanguages, false>({
+  locale: getDefaultLanguage(),
+  legacy: false,
+  fallbackLocale: 'en',
+  messages,
+})
+
+export default defineBoot(({ app }) => {
   // Set i18n instance on app
   app.use(i18n)
 
   app.config.globalProperties.$setLanguage = (language: MessageLanguages) => {
     if (messages[language]) {
-      i18n.global.locale = language
+      i18n.global.locale.value = language
       localStorage.setItem('language', language)
       // Quasar's language-pack and Lang.set declarations disagree on formatNumber.
       Lang.set((language === 'fi' ? langFi : langEn) as Parameters<typeof Lang.set>[0])
