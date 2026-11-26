@@ -46,6 +46,10 @@
 - Run `npm run test:e2e` for relevant end-to-end changes. It starts the development server and runs Cypress headlessly in Chrome, which must be installed.
 - Run `npm run build` when changes affect the build, routing, or app configuration. Report checks that could not be run.
 
+## Commit Messages
+
+- For commits assisted by Copilot Fusion, use the trailer `Assisted-by: Copilot Fusion` instead of a Copilot `Co-authored-by` trailer.
+
 ## Migration Workflow
 
 1. Inspect the relevant legacy implementation, Django URLs/views/serializers, and existing Vue 3 code before migrating behavior.
