@@ -3,7 +3,6 @@ import { useAppStore } from '@/stores/app'
 
 export default defineBoot(async ({ router }) => {
   const app = useAppStore()
-  console.log('Auth boot - loading current user info')
   // Load current user once on initial load (handles coming from external login)
   await app.loadUserInfo().catch(() => {})
 

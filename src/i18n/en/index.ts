@@ -25,6 +25,7 @@ export default {
   no_notes: 'No notes',
   event_only: 'Event only',
   include_competitions: 'Include competitions',
+  categories: 'Categories',
   competition: {
     title: 'Competition | Competitions',
     type: 'Type',

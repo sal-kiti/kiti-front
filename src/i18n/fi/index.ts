@@ -25,6 +25,7 @@ export default {
   no_notes: 'Ei huomioita',
   event_only: 'Vain tapahtuma',
   include_competitions: 'Myös kilpailut',
+  categories: 'Sarjat',
   competition: {
     title: 'Kilpailu | Kilpailut',
     type: 'Laji',
