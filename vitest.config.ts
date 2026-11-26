@@ -20,6 +20,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',
     coverage: {
+      include: ['src/**/*.{ts,vue}'],
+      exclude: ['src/services/kiti/schema.ts', 'src/**/*.d.ts'],
       reporter: ['text', 'lcov'],
     },
   },

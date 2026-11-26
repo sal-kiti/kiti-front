@@ -8,7 +8,7 @@ export default defineConfig({
     APP_PUBLIC_PATH: publicPath,
   },
   e2e: {
-    baseUrl: `http://localhost:9000${publicPath === '/' ? '' : publicPath}`,
+    baseUrl: 'http://localhost:9000',
     supportFile: 'cypress/support/e2e.ts',
   },
 })
