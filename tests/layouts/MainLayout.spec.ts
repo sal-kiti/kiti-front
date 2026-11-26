@@ -21,6 +21,8 @@ const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore } = vi.hoisted
       sport_manager: [],
     } as UserInfo,
     editMode: false,
+    userStatus: 'ready' as 'loading' | 'ready' | 'error',
+    loadUserInfo: vi.fn(),
   },
 }))
 
@@ -66,6 +68,7 @@ describe('MainLayout.vue', () => {
     mockCookiesGet.mockReturnValue(undefined)
     mockAppStore.user = buildGuestUser()
     mockAppStore.editMode = false
+    mockAppStore.userStatus = 'ready'
   })
 
   it('renders the external logo link, app title, and router view container', () => {
@@ -82,12 +85,12 @@ describe('MainLayout.vue', () => {
     const wrapper = mountComponent()
     const text = wrapper.text()
 
-    expect(text).toContain('event.title')
-    expect(text).toContain('competition.title')
-    expect(text).toContain('statistics')
-    expect(text).toContain('record')
-    expect(text).toContain('athlete')
-    expect(text).toContain('info')
+    expect(text).toContain('Events')
+    expect(text).toContain('Competitions')
+    expect(text).toContain('Statistics')
+    expect(text).toContain('Records')
+    expect(text).toContain('Athletes')
+    expect(text).toContain('Info')
   })
 
   it('shows login actions and hides desktop logout when the user is not authenticated', () => {
@@ -107,6 +110,16 @@ describe('MainLayout.vue', () => {
 
     expect(text).toContain('Logout')
     expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(2)
+  })
+
+  it('shows an error and retries when the user could not be loaded', async () => {
+    mockAppStore.userStatus = 'error'
+    const wrapper = mountComponent()
+
+    expect(wrapper.text()).toContain('error_user_loading')
+    expect(wrapper.text()).not.toContain('Login')
+    await wrapper.findComponent({ name: 'QBanner' }).find('button').trigger('click')
+    expect(mockAppStore.loadUserInfo).toHaveBeenCalledOnce()
   })
 
   it('renders the toolbar language switcher placement', () => {

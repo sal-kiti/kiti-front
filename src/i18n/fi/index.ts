@@ -9,6 +9,8 @@ export default {
   language: 'Kieli',
   error_404: 'Sivua ei löydy',
   error_loading: 'Tietojen lataus epäonnistui',
+  error_user_loading: 'Kirjautumistilan lataaminen epäonnistui.',
+  retry: 'Yritä uudelleen',
   back: 'Takaisin',
   date: 'Päivämäärä',
   name: 'Nimi',

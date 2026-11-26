@@ -9,6 +9,8 @@ export default {
   language: 'Language',
   error_404: 'Page not found',
   error_loading: 'Failed to load data',
+  error_user_loading: 'Unable to load your sign-in status.',
+  retry: 'Retry',
   back: 'Back',
   date: 'Date',
   name: 'Name',

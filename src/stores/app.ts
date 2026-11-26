@@ -6,8 +6,8 @@ import { getCurrentUser, type CurrentUser } from '@/services/kiti/users'
 
 export type UserInfo = CurrentUser
 
-export const useAppStore = defineStore('app', () => {
-  const user = ref<UserInfo>({
+function anonymousUser(): UserInfo {
+  return {
     is_authenticated: false,
     is_staff: false,
     is_superuser: false,
@@ -16,9 +16,14 @@ export const useAppStore = defineStore('app', () => {
     email: '',
     area_manager: [],
     sport_manager: [],
-  })
+  }
+}
+
+export const useAppStore = defineStore('app', () => {
+  const user = ref<UserInfo>(anonymousUser())
 
   const editMode = ref(Cookies.get('editMode') === 'true')
+  const userStatus = ref<'loading' | 'ready' | 'error'>('loading')
 
   watch(editMode, (v) => {
     Cookies.set('editMode', String(v), { path: '/', expires: 365 })
@@ -32,25 +37,21 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function loadUserInfo() {
+    userStatus.value = 'loading'
     try {
       const data = await getCurrentUser()
       setUserInfo(data)
-    } catch {
-      setUserInfo({
-        is_authenticated: false,
-        is_staff: false,
-        is_superuser: false,
-        first_name: '',
-        last_name: '',
-        email: '',
-        area_manager: [],
-        sport_manager: [],
-      })
+      userStatus.value = 'ready'
+    } catch (error) {
+      setUserInfo(anonymousUser())
+      userStatus.value = 'error'
+      console.error('Failed to load current user:', error)
     }
   }
 
   return {
     user,
+    userStatus,
     editMode,
     isAuthenticated,
     isStaff,

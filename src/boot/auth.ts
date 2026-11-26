@@ -1,15 +1,20 @@
 import { defineBoot } from '#q-app'
+import type { Router } from 'vue-router'
 import { useAppStore } from '@/stores/app'
+
+export function installAuthGuard(router: Router, app: ReturnType<typeof useAppStore>) {
+  router.beforeEach((to) => {
+    if (to.meta?.requiresAuth) {
+      if (app.userStatus !== 'ready') return false
+      if (!app.user.is_authenticated) {
+        return { path: '/login', query: { next: router.resolve(to.fullPath).href } }
+      }
+    }
+  })
+}
 
 export default defineBoot(async ({ router }) => {
   const app = useAppStore()
-  // Load current user once on initial load (handles coming from external login)
-  await app.loadUserInfo().catch(() => {})
-
-  // Optional: protect routes that need auth
-  router.beforeEach((to) => {
-    if (to.meta?.requiresAuth && !app.user.is_authenticated) {
-      return { path: '/login', query: { next: to.fullPath } }
-    }
-  })
+  await app.loadUserInfo()
+  installAuthGuard(router, app)
 })

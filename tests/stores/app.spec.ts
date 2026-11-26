@@ -1,0 +1,41 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { authenticatedUser, unauthenticatedUser } from '../fixtures/users'
+
+const { getCurrentUser } = vi.hoisted(() => ({ getCurrentUser: vi.fn() }))
+vi.mock('@/services/kiti/users', () => ({ getCurrentUser }))
+
+import { useAppStore } from '@/stores/app'
+
+describe('current user loading', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    getCurrentUser.mockReset()
+  })
+
+  it.each([authenticatedUser, unauthenticatedUser])('sets ready on a successful response', async (user) => {
+    getCurrentUser.mockResolvedValue(user)
+    const store = useAppStore()
+    await store.loadUserInfo()
+    expect(store.userStatus).toBe('ready')
+    expect(store.user).toEqual(user)
+  })
+
+  it('reports failure and clears stale permissions, then permits a successful retry', async () => {
+    const error = new Error('network failure')
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    getCurrentUser.mockRejectedValueOnce(error).mockResolvedValueOnce(authenticatedUser)
+    const store = useAppStore()
+    store.setUserInfo(authenticatedUser)
+
+    await store.loadUserInfo()
+    expect(store.userStatus).toBe('error')
+    expect(store.user.is_authenticated).toBe(false)
+    expect(log).toHaveBeenCalledWith('Failed to load current user:', error)
+
+    await store.loadUserInfo()
+    expect(store.userStatus).toBe('ready')
+    expect(store.user).toEqual(authenticatedUser)
+    log.mockRestore()
+  })
+})
