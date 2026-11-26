@@ -12,6 +12,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
+    alias: { '#q-app': '@quasar/app-vite' },
     tsconfigPaths: true,
   },
   test: {
