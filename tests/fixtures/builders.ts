@@ -2,14 +2,12 @@ import { authenticatedUser, unauthenticatedUser } from './users'
 import { fakeCompetitions, fakeEvent } from './events'
 
 import type { components } from '@/services/kiti/schema'
+import type { CurrentUser } from '@/services/kiti/users'
 
 type Event = components['schemas']['Event']
 type CompetitionInfo = components['schemas']['CompetitionInfo']
-type CurrentUser = components['schemas']['CurrentUser']
 
-export function buildCompetition(
-  overrides: Partial<CompetitionInfo> = {},
-): CompetitionInfo {
+export function buildCompetition(overrides: Partial<CompetitionInfo> = {}): CompetitionInfo {
   return {
     ...fakeCompetitions[0]!,
     ...overrides,

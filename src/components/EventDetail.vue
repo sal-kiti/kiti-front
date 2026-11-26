@@ -49,7 +49,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
-import eventsAPI from '@/services/kiti/events'
+import eventsAPI, { type EventPatch } from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
 import CompetitionList from './CompetitionList.vue'
@@ -98,7 +98,7 @@ onMounted(async () => {
 
 const managePermission = computed(() => app.user?.is_authenticated)
 
-async function handleEventUpdate(updated: Event) {
+async function handleEventUpdate(updated: EventPatch) {
   if (!event.value) return
   const prev = { ...event.value }
   try {

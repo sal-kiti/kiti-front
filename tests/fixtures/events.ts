@@ -7,6 +7,7 @@ export const fakeCompetitions: CompetitionInfo[] = [
   {
     id: 1,
     type: '10m competition',
+    sport: 1,
     level: 'beginner',
     date_start: '2024-01-01',
     date_end: '2024-01-02',
@@ -14,6 +15,7 @@ export const fakeCompetitions: CompetitionInfo[] = [
   {
     id: 2,
     type: '50m competition',
+    sport: 1,
     level: 'advanced',
     date_start: '2024-01-03',
     date_end: '2024-01-03',
@@ -23,6 +25,7 @@ export const fakeCompetitions: CompetitionInfo[] = [
 export const manyCompetitions: CompetitionInfo[] = Array.from({ length: 51 }, (_, index) => ({
   id: index + 1,
   type: `Type ${index + 1}`,
+  sport: 1,
   level: 'open',
   date_start: '2024-03-01',
   date_end: '2024-03-01',
@@ -39,17 +42,18 @@ export const fakeEvent: Event = {
     id: 1,
     name: 'Test Organization',
     abbreviation: 'TO',
-    permissions: '',
+    permissions: {},
   },
   competitions: fakeCompetitions,
   public: true,
   approved: true,
+  has_results: false,
   notes: '',
   description: '',
   web_page: '',
   invitation: '',
   categories: '',
-  permissions: '',
+  permissions: {},
 }
 
 export const fakeEventUpdated: Event = {
@@ -75,7 +79,7 @@ export const fakeEventForOrganizers: Event = {
   notes: 'Notes for organisers',
   safety_plan: true,
   international: false,
-  toc_agreement: true
+  toc_agreement: true,
 }
 
 export const fakeEventSingleDay: Event = {

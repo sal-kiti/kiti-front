@@ -1,9 +1,8 @@
 import { vi } from 'vitest'
 import { ref } from 'vue'
-import type { components } from '@/services/kiti/schema'
+import type { CurrentUser } from '@/services/kiti/users'
 import { authenticatedUser } from '../fixtures/users'
 
-type CurrentUser = components['schemas']['CurrentUser']
 type MaybeCurrentUser = CurrentUser | null
 
 export const mockUser = ref<MaybeCurrentUser>({ ...authenticatedUser })

@@ -1,6 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { createLocationReplaceSpy, mockWindowLocationReplace, restoreWindowLocation } from '../support/location'
+import {
+  createLocationReplaceSpy,
+  mockWindowLocationReplace,
+  restoreWindowLocation,
+} from '../support/location'
 import { createMockRoute, resetMockRoute } from '../support/router'
 
 const mockRoute = createMockRoute()

@@ -6,6 +6,13 @@ type EventList = components['schemas']['PaginatedEventList']
 type EventRetrieve = paths['/api/events/']['get']
 type EventCreate = paths['/api/events/']['post']['requestBody']['content']['application/json']
 type EventUpdate = paths['/api/events/{id}/']['put']['requestBody']['content']['application/json']
+type EventPatchBody = NonNullable<
+  paths['/api/events/{id}/']['patch']['requestBody']
+>['content']['application/json']
+
+export type EventPatch = EventPatchBody & {
+  id: Event['id']
+}
 
 async function getEvents(query: EventRetrieve['parameters']['query'] = {}) {
   const result = await api.get<EventList>('events/', { params: query })
@@ -24,7 +31,7 @@ async function updateEvent(id: number, event: EventUpdate) {
   return await api.put<Event>(`events/${id}/`, event)
 }
 
-async function patchEvent(id: number, event: EventUpdate) {
+async function patchEvent(id: number, event: EventPatch) {
   return await api.patch<Event>(`events/${id}/`, event)
 }
 
