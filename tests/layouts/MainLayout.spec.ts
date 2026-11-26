@@ -3,11 +3,7 @@ import type * as QuasarModule from 'quasar'
 import { buildGuestUser, buildUser } from '../fixtures/builders'
 import type { UserInfo } from '@/stores/app'
 import { mountWithDefaults } from '../support/mount'
-import {
-  languageSwitcherStub,
-  routerLinkStub,
-  routerViewStub,
-} from '../support/quasar-stubs'
+import { languageSwitcherStub, routerLinkStub, routerViewStub } from '../support/quasar-stubs'
 
 const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore } = vi.hoisted(() => ({
   mockDarkSet: vi.fn(),

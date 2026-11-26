@@ -119,7 +119,9 @@ describe('EventList.vue', () => {
     const wrapper = mountComponent()
     await flushPromises()
 
-    await wrapper.findComponent({ name: 'QTable' }).vm.$emit('row-click', new Event('click'), fakeEventList[0])
+    await wrapper
+      .findComponent({ name: 'QTable' })
+      .vm.$emit('row-click', new Event('click'), fakeEventList[0])
 
     expect(mockRouterPush).toHaveBeenCalledWith({
       name: 'event-details',

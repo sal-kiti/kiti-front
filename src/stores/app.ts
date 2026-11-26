@@ -2,11 +2,9 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { Cookies } from 'quasar'
 
-import { getCurrentUser } from '@/services/kiti/users'
+import { getCurrentUser, type CurrentUser } from '@/services/kiti/users'
 
-import type { components } from '@/services/kiti/schema'
-
-export type UserInfo = components['schemas']['CurrentUser']
+export type UserInfo = CurrentUser
 
 export const useAppStore = defineStore('app', () => {
   const user = ref<UserInfo>({

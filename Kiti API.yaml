@@ -41,7 +41,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -75,7 +75,7 @@ paths:
         destroy:
         Removes the given area.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -129,7 +129,7 @@ paths:
         description: A unique integer value identifying this Area.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -170,7 +170,7 @@ paths:
         description: A unique integer value identifying this Area.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -223,7 +223,7 @@ paths:
         description: A unique integer value identifying this Area.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -275,7 +275,7 @@ paths:
         description: A unique integer value identifying this Area.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -325,7 +325,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -361,7 +361,7 @@ paths:
         destroy:
         Removes the given athlete information.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -417,7 +417,7 @@ paths:
         description: A unique integer value identifying this athlete information.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -460,7 +460,7 @@ paths:
         description: A unique integer value identifying this athlete information.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -515,7 +515,7 @@ paths:
         description: A unique integer value identifying this athlete information.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -569,7 +569,7 @@ paths:
         description: A unique integer value identifying this athlete information.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -646,7 +646,7 @@ paths:
         schema:
           type: string
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -655,7 +655,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedAthleteList'
+                $ref: '#/components/schemas/PaginatedAthleteLimitedList'
           description: ''
     post:
       operationId: api_athletes_create
@@ -687,18 +687,18 @@ paths:
         destroy:
         Removes the given athlete.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Athlete'
+              $ref: '#/components/schemas/AthleteLimited'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Athlete'
+              $ref: '#/components/schemas/AthleteLimited'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Athlete'
+              $ref: '#/components/schemas/AthleteLimited'
         required: true
       security:
       - tokenAuth: []
@@ -708,7 +708,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Athlete'
+                $ref: '#/components/schemas/AthleteLimited'
           description: ''
   /api/athletes/{id}/:
     get:
@@ -748,7 +748,7 @@ paths:
         description: A unique integer value identifying this Athlete.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -757,7 +757,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Athlete'
+                $ref: '#/components/schemas/AthleteLimited'
           description: ''
     put:
       operationId: api_athletes_update
@@ -796,18 +796,18 @@ paths:
         description: A unique integer value identifying this Athlete.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Athlete'
+              $ref: '#/components/schemas/AthleteLimited'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Athlete'
+              $ref: '#/components/schemas/AthleteLimited'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Athlete'
+              $ref: '#/components/schemas/AthleteLimited'
         required: true
       security:
       - tokenAuth: []
@@ -817,7 +817,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Athlete'
+                $ref: '#/components/schemas/AthleteLimited'
           description: ''
     patch:
       operationId: api_athletes_partial_update
@@ -856,18 +856,18 @@ paths:
         description: A unique integer value identifying this Athlete.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedAthlete'
+              $ref: '#/components/schemas/PatchedAthleteLimited'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedAthlete'
+              $ref: '#/components/schemas/PatchedAthleteLimited'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedAthlete'
+              $ref: '#/components/schemas/PatchedAthleteLimited'
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -876,7 +876,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Athlete'
+                $ref: '#/components/schemas/AthleteLimited'
           description: ''
     delete:
       operationId: api_athletes_destroy
@@ -915,7 +915,7 @@ paths:
         description: A unique integer value identifying this Athlete.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -963,7 +963,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -997,7 +997,7 @@ paths:
         destroy:
         Removes the given category.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1051,7 +1051,7 @@ paths:
         description: A unique integer value identifying this Category.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1092,7 +1092,7 @@ paths:
         description: A unique integer value identifying this Category.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1145,7 +1145,7 @@ paths:
         description: A unique integer value identifying this Category.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1197,7 +1197,7 @@ paths:
         description: A unique integer value identifying this Category.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1245,7 +1245,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1279,7 +1279,7 @@ paths:
         destroy:
         Removes the given competition layout.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1333,7 +1333,7 @@ paths:
         description: A unique integer value identifying this Competition layout.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1374,7 +1374,7 @@ paths:
         description: A unique integer value identifying this Competition layout.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1427,7 +1427,7 @@ paths:
         description: A unique integer value identifying this Competition layout.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1479,7 +1479,7 @@ paths:
         description: A unique integer value identifying this Competition layout.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1523,7 +1523,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1557,7 +1557,7 @@ paths:
         destroy:
         Removes the given competition level.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1611,7 +1611,7 @@ paths:
         description: A unique integer value identifying this Competition level.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1652,7 +1652,7 @@ paths:
         description: A unique integer value identifying this Competition level.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1705,7 +1705,7 @@ paths:
         description: A unique integer value identifying this Competition level.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1757,7 +1757,7 @@ paths:
         description: A unique integer value identifying this Competition level.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1805,7 +1805,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1839,7 +1839,7 @@ paths:
         destroy:
         Removes the given competition result type.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1893,7 +1893,7 @@ paths:
         description: A unique integer value identifying this Result type.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -1934,7 +1934,7 @@ paths:
         description: A unique integer value identifying this Result type.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -1987,7 +1987,7 @@ paths:
         description: A unique integer value identifying this Result type.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2039,7 +2039,7 @@ paths:
         description: A unique integer value identifying this Result type.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2157,7 +2157,7 @@ paths:
           type: string
           format: date
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2191,7 +2191,7 @@ paths:
         destroy:
         Removes the given competition.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2245,7 +2245,7 @@ paths:
         description: A unique integer value identifying this Competition.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2286,7 +2286,7 @@ paths:
         description: A unique integer value identifying this Competition.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2339,7 +2339,7 @@ paths:
         description: A unique integer value identifying this Competition.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2391,7 +2391,7 @@ paths:
         description: A unique integer value identifying this Competition.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2439,7 +2439,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2473,7 +2473,7 @@ paths:
         destroy:
         Removes the given competition type.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2527,7 +2527,7 @@ paths:
         description: A unique integer value identifying this Competition type.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2568,7 +2568,7 @@ paths:
         description: A unique integer value identifying this Competition type.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2621,7 +2621,7 @@ paths:
         description: A unique integer value identifying this Competition type.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2673,7 +2673,7 @@ paths:
         description: A unique integer value identifying this Competition type.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2721,7 +2721,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2755,7 +2755,7 @@ paths:
         destroy:
         Removes the given division.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2809,7 +2809,7 @@ paths:
         description: A unique integer value identifying this Division.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -2850,7 +2850,7 @@ paths:
         description: A unique integer value identifying this Division.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2903,7 +2903,7 @@ paths:
         description: A unique integer value identifying this Division.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -2955,7 +2955,7 @@ paths:
         description: A unique integer value identifying this Division.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3026,7 +3026,7 @@ paths:
           * `technical` - Technical manager
           * `range` - Range officer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3060,7 +3060,7 @@ paths:
         destroy:
         Removes the given event contact.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3114,7 +3114,7 @@ paths:
         description: A unique integer value identifying this event contact.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3155,7 +3155,7 @@ paths:
         description: A unique integer value identifying this event contact.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3208,7 +3208,7 @@ paths:
         description: A unique integer value identifying this event contact.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3260,7 +3260,7 @@ paths:
         description: A unique integer value identifying this event contact.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3374,7 +3374,7 @@ paths:
           type: string
           format: date
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3408,7 +3408,7 @@ paths:
         destroy:
         Removes the given event.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3462,7 +3462,7 @@ paths:
         description: A unique integer value identifying this Event.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3503,7 +3503,7 @@ paths:
         description: A unique integer value identifying this Event.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3556,18 +3556,18 @@ paths:
         description: A unique integer value identifying this Event.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedEvent'
+              $ref: '#/components/schemas/PatchedEventPatchSchema'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedEvent'
+              $ref: '#/components/schemas/PatchedEventPatchSchema'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedEvent'
+              $ref: '#/components/schemas/PatchedEventPatchSchema'
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3608,7 +3608,7 @@ paths:
         description: A unique integer value identifying this Event.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3664,7 +3664,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3698,7 +3698,7 @@ paths:
         destroy:
         Removes the given organization.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3752,7 +3752,7 @@ paths:
         description: A unique integer value identifying this Organization.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3793,7 +3793,7 @@ paths:
         description: A unique integer value identifying this Organization.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3846,7 +3846,7 @@ paths:
         description: A unique integer value identifying this Organization.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -3898,7 +3898,7 @@ paths:
         description: A unique integer value identifying this Organization.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3942,7 +3942,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -3976,7 +3976,7 @@ paths:
         destroy:
         Removes the given partial result.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4030,7 +4030,7 @@ paths:
         description: A unique integer value identifying this Partial result.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4071,7 +4071,7 @@ paths:
         description: A unique integer value identifying this Partial result.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4124,7 +4124,7 @@ paths:
         description: A unique integer value identifying this Partial result.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4176,7 +4176,7 @@ paths:
         description: A unique integer value identifying this Partial result.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4220,7 +4220,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4254,7 +4254,7 @@ paths:
         destroy:
         Removes the given record level.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4308,7 +4308,7 @@ paths:
         description: A unique integer value identifying this Record level.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4349,7 +4349,7 @@ paths:
         description: A unique integer value identifying this Record level.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4402,7 +4402,7 @@ paths:
         description: A unique integer value identifying this Record level.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4454,7 +4454,7 @@ paths:
         description: A unique integer value identifying this Record level.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4574,7 +4574,7 @@ paths:
         explode: false
         style: form
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4622,7 +4622,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4656,7 +4656,7 @@ paths:
         destroy:
         Removes the given record.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4710,7 +4710,7 @@ paths:
         description: A unique integer value identifying this Record.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4751,7 +4751,7 @@ paths:
         description: A unique integer value identifying this Record.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4804,7 +4804,7 @@ paths:
         description: A unique integer value identifying this Record.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -4856,7 +4856,7 @@ paths:
         description: A unique integer value identifying this Record.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -4879,7 +4879,7 @@ paths:
         description: A unique integer value identifying this Result.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5005,7 +5005,7 @@ paths:
           type: integer
         description: Multiple values may be separated by commas.
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5057,7 +5057,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5091,7 +5091,7 @@ paths:
         destroy:
         Removes the given result.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5145,7 +5145,7 @@ paths:
         description: A unique integer value identifying this Result.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5186,7 +5186,7 @@ paths:
         description: A unique integer value identifying this Result.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5239,7 +5239,7 @@ paths:
         description: A unique integer value identifying this Result.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5291,7 +5291,7 @@ paths:
         description: A unique integer value identifying this Result.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5315,7 +5315,7 @@ paths:
           type: integer
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5381,7 +5381,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5415,7 +5415,7 @@ paths:
         destroy:
         Removes the given sport.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5469,7 +5469,7 @@ paths:
         description: A unique integer value identifying this Sport.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5510,7 +5510,7 @@ paths:
         description: A unique integer value identifying this Sport.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5563,7 +5563,7 @@ paths:
         description: A unique integer value identifying this Sport.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5615,7 +5615,7 @@ paths:
         description: A unique integer value identifying this Sport.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5659,7 +5659,7 @@ paths:
         schema:
           type: integer
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5693,7 +5693,7 @@ paths:
         destroy:
         Removes the given statistics link.
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5747,7 +5747,7 @@ paths:
         description: A unique integer value identifying this Statistics link.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5788,7 +5788,7 @@ paths:
         description: A unique integer value identifying this Statistics link.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5841,7 +5841,7 @@ paths:
         description: A unique integer value identifying this Statistics link.
         required: true
       tags:
-      - services
+      - api
       requestBody:
         content:
           application/json:
@@ -5893,7 +5893,7 @@ paths:
         description: A unique integer value identifying this Statistics link.
         required: true
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -5905,7 +5905,7 @@ paths:
       operationId: api_users_current_retrieve
       description: User info endpoint.
       tags:
-      - services
+      - api
       security:
       - tokenAuth: []
       - cookieAuth: []
@@ -6963,7 +6963,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AthleteInformation'
-    PaginatedAthleteList:
+    PaginatedAthleteLimitedList:
       type: object
       required:
       - count
@@ -6985,7 +6985,7 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/Athlete'
+            $ref: '#/components/schemas/AthleteLimited'
     PaginatedCategoryList:
       type: object
       required:
@@ -7428,56 +7428,6 @@ components:
             read:
               type: boolean
           readOnly: true
-    PatchedAthlete:
-      type: object
-      description: Serializer for athletes.
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        first_name:
-          type: string
-          maxLength: 100
-        last_name:
-          type: string
-          maxLength: 100
-        sport_id:
-          type: string
-          nullable: true
-          maxLength: 15
-        organization:
-          type: integer
-        organization_info:
-          allOf:
-          - $ref: '#/components/schemas/Organization'
-          readOnly: true
-        additional_organizations:
-          type: array
-          items:
-            type: integer
-        date_of_birth:
-          type: string
-          format: date
-          nullable: true
-        gender:
-          $ref: '#/components/schemas/AthleteGenderEnum'
-        info:
-          type: array
-          items:
-            $ref: '#/components/schemas/AthleteInformation'
-          readOnly: true
-        permissions:
-          type: object
-          properties:
-            create:
-              type: boolean
-            update:
-              type: boolean
-            write:
-              type: boolean
-            read:
-              type: boolean
-          readOnly: true
     PatchedAthleteInformation:
       type: object
       description: Serializer for athletes additional information.
@@ -7519,6 +7469,38 @@ components:
               type: boolean
             read:
               type: boolean
+          readOnly: true
+    PatchedAthleteLimited:
+      type: object
+      description: Serializer for athletes to users without staff permissions
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        sport_id:
+          type: string
+          nullable: true
+          maxLength: 15
+        organization:
+          type: integer
+        organization_info:
+          allOf:
+          - $ref: '#/components/schemas/Organization'
+          readOnly: true
+        additional_organizations:
+          type: array
+          items:
+            type: integer
+        info:
+          type: array
+          items:
+            $ref: '#/components/schemas/AthleteInformation'
           readOnly: true
     PatchedCategory:
       type: object
@@ -7886,7 +7868,53 @@ components:
             read:
               type: boolean
           readOnly: true
-    PatchedEvent:
+    PatchedEventContact:
+      type: object
+      description: Serializer for event contacts
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        event:
+          type: integer
+        event_info:
+          allOf:
+          - $ref: '#/components/schemas/EventLimited'
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          title: Contact type
+        athlete:
+          type: integer
+          nullable: true
+        athlete_info:
+          allOf:
+          - $ref: '#/components/schemas/AthleteLimited'
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          title: Phone number
+          oneOf:
+          - type: string
+            pattern: ^\+?1?\d{7,15}$
+            maxLength: 17
+          - type: string
+            maxLength: 0
+    PatchedEventPatchSchema:
       type: object
       description: Serializer for events
       properties:
@@ -7975,52 +8003,11 @@ components:
           type: boolean
           readOnly: true
           title: Has public results
-    PatchedEventContact:
-      type: object
-      description: Serializer for event contacts
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        event:
-          type: integer
-        event_info:
-          allOf:
-          - $ref: '#/components/schemas/EventLimited'
-          readOnly: true
-        type:
-          allOf:
-          - $ref: '#/components/schemas/TypeEnum'
-          title: Contact type
-        athlete:
-          type: integer
-          nullable: true
-        athlete_info:
-          allOf:
-          - $ref: '#/components/schemas/AthleteLimited'
-          readOnly: true
-        first_name:
-          type: string
-          maxLength: 100
-        last_name:
-          type: string
-          maxLength: 100
-        email:
-          title: Email address
-          oneOf:
-          - type: string
-            format: email
-            maxLength: 254
-          - type: string
-            maxLength: 0
-        phone:
-          title: Phone number
-          oneOf:
-          - type: string
-            pattern: ^\+?1?\d{7,15}$
-            maxLength: 17
-          - type: string
-            maxLength: 0
+        include_competitions:
+          type: boolean
+          writeOnly: true
+          description: Apply public, locked, and approved changes to competitions
+            too.
     PatchedOrganization:
       type: object
       description: Serializer for organizations

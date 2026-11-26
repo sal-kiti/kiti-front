@@ -9,7 +9,7 @@ export default defineConfig({
     }),
     quasar({
       sassVariables: 'src/css/quasar.variables.scss',
-    })
+    }),
   ],
   resolve: {
     tsconfigPaths: true,

@@ -8,6 +8,8 @@
   "private": true,
   "scripts": {
     "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{ts,js,cjs,mjs,vue}\"",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "npm run lint && npm run typecheck",
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "test": "vitest",
     "test:watch": "vitest --watch",
@@ -16,7 +18,8 @@
     "cy:open": "cypress open",
     "dev": "quasar dev",
     "build": "quasar build",
-    "postinstall": "quasar prepare"
+    "postinstall": "quasar prepare",
+    "generate:api-types": "openapi-typescript 'Kiti API.yaml' -o src/services/kiti/schema.ts"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
@@ -43,18 +46,19 @@
     "globals": "^17.14.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.0.1",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
     "quasar": "^2.36.0",
     "start-server-and-test": "^3.0.13",
     "typescript": "^6.0.3",
+    "vite": "^8.4.0",
     "vite-plugin-checker": "^1.1.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   },
   "overrides": {
-    "happy-dom": "$happy-dom",
-    "vitest": "$vitest"
+    "typescript": "$typescript"
   },
   "engines": {
     "node": "^28 || ^26 || ^24 || ^22 || ^20",

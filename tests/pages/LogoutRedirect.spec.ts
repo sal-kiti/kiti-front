@@ -1,6 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { createLocationReplaceSpy, mockWindowLocationReplace, restoreWindowLocation } from '../support/location'
+import {
+  createLocationReplaceSpy,
+  mockWindowLocationReplace,
+  restoreWindowLocation,
+} from '../support/location'
 import { createMockRoute, resetMockRoute } from '../support/router'
 
 const mockRoute = createMockRoute()
@@ -33,7 +37,9 @@ describe('LogoutRedirect.vue', () => {
     mount(LogoutRedirect)
     await flushPromises()
 
-    expect(locationReplace).toHaveBeenCalledWith('https://accounts.example.test/auth/logout?next=%2F')
+    expect(locationReplace).toHaveBeenCalledWith(
+      'https://accounts.example.test/auth/logout?next=%2F',
+    )
   })
 
   it('forwards the next query parameter to logout', async () => {

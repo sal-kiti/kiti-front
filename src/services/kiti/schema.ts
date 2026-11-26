@@ -4,5462 +4,7719 @@
  */
 
 export interface paths {
-  '/api/areas/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for organizational areas.
-     *
-     *     list:
-     *     Returns a list of all the existing areas.
-     *
-     *     retrieve:
-     *     Returns the given area.
-     *
-     *     create:
-     *     Creates a new area instance.
-     *
-     *     update:
-     *     Updates a given area.
-     *
-     *     partial_update:
-     *     Updates a given area.
-     *
-     *     destroy:
-     *     Removes the given area. */
-    get: operations['api_areas_list']
-    put?: never
-    post: operations['api_areas_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/areas/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_areas_retrieve']
-    put: operations['api_areas_update']
-    post?: never
-    delete: operations['api_areas_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_areas_partial_update']
-    trace?: never
-  }
-  '/api/athleteinformation/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for athlete information.
-     *
-     *     Only public information is available for users without staff or superuser status.
-     *
-     *     list:
-     *     Returns a list of all the existing athletes information.
-     *
-     *     retrieve:
-     *     Returns the given athlete information.
-     *
-     *     create:
-     *     Creates a new athlete information instance.
-     *
-     *     update:
-     *     Updates a given athlete information.
-     *
-     *     partial_update:
-     *     Updates a given athlete information.
-     *
-     *     destroy:
-     *     Removes the given athlete information. */
-    get: operations['api_athleteinformation_list']
-    put?: never
-    post: operations['api_athleteinformation_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/athleteinformation/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_athleteinformation_retrieve']
-    put: operations['api_athleteinformation_update']
-    post?: never
-    delete: operations['api_athleteinformation_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_athleteinformation_partial_update']
-    trace?: never
-  }
-  '/api/athletes/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for athletes.
-     *
-     *     Model: :class:`..models.athletes.Athlete`
-     *
-     *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
-     *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
-     *
-     *     Creation of athletes in external organizations is allowed for any logged in user.
-     *
-     *     list:
-     *     Returns a list of all the existing athletes.
-     *
-     *     retrieve:
-     *     Returns the given athlete.
-     *
-     *     create:
-     *     Creates a new athlete instance.
-     *
-     *     update:
-     *     Updates a given athlete.
-     *
-     *     partial_update:
-     *     Updates a given athlete.
-     *
-     *     destroy:
-     *     Removes the given athlete. */
-    get: operations['api_athletes_list']
-    put?: never
-    post: operations['api_athletes_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/athletes/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_athletes_retrieve']
-    put: operations['api_athletes_update']
-    post?: never
-    delete: operations['api_athletes_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_athletes_partial_update']
-    trace?: never
-  }
-  '/api/categories/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for categories.
-     *
-     *     list:
-     *     Returns a list of all the existing categories.
-     *
-     *     retrieve:
-     *     Returns the given category.
-     *
-     *     create:
-     *     Creates a new category instance.
-     *
-     *     update:
-     *     Updates a given category.
-     *
-     *     partial_update:
-     *     Updates a given category.
-     *
-     *     destroy:
-     *     Removes the given category. */
-    get: operations['api_categories_list']
-    put?: never
-    post: operations['api_categories_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/categories/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_categories_retrieve']
-    put: operations['api_categories_update']
-    post?: never
-    delete: operations['api_categories_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_categories_partial_update']
-    trace?: never
-  }
-  '/api/competitionlayouts/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for competition layouts.
-     *
-     *     list:
-     *     Returns a list of all the existing competition layouts.
-     *
-     *     retrieve:
-     *     Returns the given competition layout.
-     *
-     *     create:
-     *     Creates a new competition layout instance.
-     *
-     *     update:
-     *     Updates a given competition layout.
-     *
-     *     partial_update:
-     *     Updates a given competition layout.
-     *
-     *     destroy:
-     *     Removes the given competition layout. */
-    get: operations['api_competitionlayouts_list']
-    put?: never
-    post: operations['api_competitionlayouts_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/competitionlayouts/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_competitionlayouts_retrieve']
-    put: operations['api_competitionlayouts_update']
-    post?: never
-    delete: operations['api_competitionlayouts_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_competitionlayouts_partial_update']
-    trace?: never
-  }
-  '/api/competitionlevels/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for competition levels.
-     *
-     *     list:
-     *     Returns a list of all the existing competition levels.
-     *
-     *     retrieve:
-     *     Returns the given competition level.
-     *
-     *     create:
-     *     Creates a new competition level instance.
-     *
-     *     update:
-     *     Updates a given competition level.
-     *
-     *     partial_update:
-     *     Updates a given competition level.
-     *
-     *     destroy:
-     *     Removes the given competition level. */
-    get: operations['api_competitionlevels_list']
-    put?: never
-    post: operations['api_competitionlevels_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/competitionlevels/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_competitionlevels_retrieve']
-    put: operations['api_competitionlevels_update']
-    post?: never
-    delete: operations['api_competitionlevels_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_competitionlevels_partial_update']
-    trace?: never
-  }
-  '/api/competitionresulttypes/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for competition result types.
-     *
-     *     list:
-     *     Returns a list of all the existing competition result types.
-     *
-     *     retrieve:
-     *     Returns the given competition result type.
-     *
-     *     create:
-     *     Creates a new competition result type instance.
-     *
-     *     update:
-     *     Updates a given competition result type.
-     *
-     *     partial_update:
-     *     Updates a given competition result type.
-     *
-     *     destroy:
-     *     Removes the given competition result type. */
-    get: operations['api_competitionresulttypes_list']
-    put?: never
-    post: operations['api_competitionresulttypes_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/competitionresulttypes/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_competitionresulttypes_retrieve']
-    put: operations['api_competitionresulttypes_update']
-    post?: never
-    delete: operations['api_competitionresulttypes_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_competitionresulttypes_partial_update']
-    trace?: never
-  }
-  '/api/competitions/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for competitions.
-     *
-     *     list:
-     *     Returns a list of all the existing competitions.
-     *
-     *     retrieve:
-     *     Returns the given competition.
-     *
-     *     create:
-     *     Creates a new competition instance.
-     *
-     *     update:
-     *     Updates a given competition.
-     *
-     *     partial_update:
-     *     Updates a given competition.
-     *
-     *     destroy:
-     *     Removes the given competition. */
-    get: operations['api_competitions_list']
-    put?: never
-    post: operations['api_competitions_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/competitions/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_competitions_retrieve']
-    put: operations['api_competitions_update']
-    post?: never
-    delete: operations['api_competitions_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_competitions_partial_update']
-    trace?: never
-  }
-  '/api/competitiontypes/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for competition types.
-     *
-     *     list:
-     *     Returns a list of all the existing competition types.
-     *
-     *     retrieve:
-     *     Returns the given competition type.
-     *
-     *     create:
-     *     Creates a new competition type instance.
-     *
-     *     update:
-     *     Updates a given competition type.
-     *
-     *     partial_update:
-     *     Updates a given competition type.
-     *
-     *     destroy:
-     *     Removes the given competition type. */
-    get: operations['api_competitiontypes_list']
-    put?: never
-    post: operations['api_competitiontypes_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/competitiontypes/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_competitiontypes_retrieve']
-    put: operations['api_competitiontypes_update']
-    post?: never
-    delete: operations['api_competitiontypes_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_competitiontypes_partial_update']
-    trace?: never
-  }
-  '/api/divisions/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for divisions.
-     *
-     *     list:
-     *     Returns a list of all the existing divisions.
-     *
-     *     retrieve:
-     *     Returns the given division.
-     *
-     *     create:
-     *     Creates a new division instance.
-     *
-     *     update:
-     *     Updates a given division.
-     *
-     *     partial_update:
-     *     Updates a given division.
-     *
-     *     destroy:
-     *     Removes the given division. */
-    get: operations['api_divisions_list']
-    put?: never
-    post: operations['api_divisions_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/divisions/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_divisions_retrieve']
-    put: operations['api_divisions_update']
-    post?: never
-    delete: operations['api_divisions_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_divisions_partial_update']
-    trace?: never
-  }
-  '/api/eventcontacts/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for event contacts.
-     *
-     *     list:
-     *     Returns a list of all the existing event contacts.
-     *
-     *     retrieve:
-     *     Returns the given event contact.
-     *
-     *     create:
-     *     Creates a new event contact instance.
-     *
-     *     update:
-     *     Updates a given event contact.
-     *
-     *     partial_update:
-     *     Updates a given event contact.
-     *
-     *     destroy:
-     *     Removes the given event contact. */
-    get: operations['api_eventcontacts_list']
-    put?: never
-    post: operations['api_eventcontacts_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/eventcontacts/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_eventcontacts_retrieve']
-    put: operations['api_eventcontacts_update']
-    post?: never
-    delete: operations['api_eventcontacts_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_eventcontacts_partial_update']
-    trace?: never
-  }
-  '/api/events/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for events.
-     *
-     *     list:
-     *     Returns a list of all the existing events.
-     *
-     *     retrieve:
-     *     Returns the given event.
-     *
-     *     create:
-     *     Creates a new event instance.
-     *
-     *     update:
-     *     Updates a given event.
-     *
-     *     partial_update:
-     *     Updates a given event.
-     *
-     *     destroy:
-     *     Removes the given event. */
-    get: operations['api_events_list']
-    put?: never
-    post: operations['api_events_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/events/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_events_retrieve']
-    put: operations['api_events_update']
-    post?: never
-    delete: operations['api_events_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_events_partial_update']
-    trace?: never
-  }
-  '/api/organizations/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for organizations.
-     *
-     *     list:
-     *     Returns a list of all the existing organizations.
-     *
-     *     retrieve:
-     *     Returns the given organization.
-     *
-     *     create:
-     *     Creates a new organization instance.
-     *
-     *     update:
-     *     Updates a given organization.
-     *
-     *     partial_update:
-     *     Updates a given organization.
-     *
-     *     destroy:
-     *     Removes the given organization. */
-    get: operations['api_organizations_list']
-    put?: never
-    post: operations['api_organizations_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/organizations/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_organizations_retrieve']
-    put: operations['api_organizations_update']
-    post?: never
-    delete: operations['api_organizations_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_organizations_partial_update']
-    trace?: never
-  }
-  '/api/partialresults/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for partial results.
-     *
-     *     list:
-     *     Returns a list of all the existing partial results.
-     *
-     *     retrieve:
-     *     Returns the given partial result.
-     *
-     *     create:
-     *     Creates a new partial result instance.
-     *
-     *     update:
-     *     Updates a given partial result.
-     *
-     *     partial_update:
-     *     Updates a given partial result.
-     *
-     *     destroy:
-     *     Removes the given partial result. */
-    get: operations['api_partialresults_list']
-    put?: never
-    post: operations['api_partialresults_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/partialresults/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_partialresults_retrieve']
-    put: operations['api_partialresults_update']
-    post?: never
-    delete: operations['api_partialresults_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_partialresults_partial_update']
-    trace?: never
-  }
-  '/api/recordlevels/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for record levels.
-     *
-     *     list:
-     *     Returns a list of all the existing record levels.
-     *
-     *     retrieve:
-     *     Returns the given record level.
-     *
-     *     create:
-     *     Creates a new record level instance.
-     *
-     *     update:
-     *     Updates a given record level.
-     *
-     *     partial_update:
-     *     Updates a given record level.
-     *
-     *     destroy:
-     *     Removes the given record level. */
-    get: operations['api_recordlevels_list']
-    put?: never
-    post: operations['api_recordlevels_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/recordlevels/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_recordlevels_retrieve']
-    put: operations['api_recordlevels_update']
-    post?: never
-    delete: operations['api_recordlevels_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_recordlevels_partial_update']
-    trace?: never
-  }
-  '/api/recordlist/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for retrieving record list.
-     *
-     *     retrieve:
-     *     Returns the record list, filtered by fields. */
-    get: operations['api_recordlist_list']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/records/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for records.
-     *
-     *     list:
-     *     Returns a list of all the existing records.
-     *
-     *     retrieve:
-     *     Returns the given record.
-     *
-     *     create:
-     *     Creates a new record instance.
-     *
-     *     update:
-     *     Updates a given record.
-     *
-     *     partial_update:
-     *     Updates a given record.
-     *
-     *     destroy:
-     *     Removes the given record. */
-    get: operations['api_records_list']
-    put?: never
-    post: operations['api_records_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/records/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_records_retrieve']
-    put: operations['api_records_update']
-    post?: never
-    delete: operations['api_records_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_records_partial_update']
-    trace?: never
-  }
-  '/api/resultdetail/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for retrieving detailed result information.
-     *
-     *     retrieve:
-     *     Returns the detailed information, including partial results, for a single result. */
-    get: operations['api_resultdetail_retrieve']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/resultlist/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for retrieving result lists.
-     *
-     *     group_results returns limited information, including only athlete and result.
-     *
-     *     retrieve:
-     *     Returns the result list */
-    get: operations['api_resultlist_list']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/results/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for results.
-     *
-     *     list:
-     *     Returns a list of all the existing results.
-     *
-     *     retrieve:
-     *     Returns the given result.
-     *
-     *     create:
-     *     Creates a new result instance.
-     *
-     *     update:
-     *     Updates a given result.
-     *
-     *     partial_update:
-     *     Updates a given result.
-     *
-     *     destroy:
-     *     Removes the given result. */
-    get: operations['api_results_list']
-    put?: never
-    post: operations['api_results_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/results/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_results_retrieve']
-    put: operations['api_results_update']
-    post?: never
-    delete: operations['api_results_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_results_partial_update']
-    trace?: never
-  }
-  '/api/sal/pohjolanmalja/{year}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description Calculates organization points from SM competitions.
-     *
-     *     First athlete or team per category gets 8 points for the organization
-     *     they represent, second gets 7 and so on until 8th get 1 point.
-     *
-     *     All SM competitions during a calendar year are counted. */
-    get: operations['api_sal_pohjolanmalja_retrieve']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/sports/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for sports.
-     *
-     *     list:
-     *     Returns a list of all the existing sports.
-     *
-     *     retrieve:
-     *     Returns the given sport.
-     *
-     *     create:
-     *     Creates a new sport instance.
-     *
-     *     update:
-     *     Updates a given sport.
-     *
-     *     partial_update:
-     *     Updates a given sport.
-     *
-     *     destroy:
-     *     Removes the given sport. */
-    get: operations['api_sports_list']
-    put?: never
-    post: operations['api_sports_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/sports/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_sports_retrieve']
-    put: operations['api_sports_update']
-    post?: never
-    delete: operations['api_sports_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_sports_partial_update']
-    trace?: never
-  }
-  '/api/statisticslinks/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description API endpoint for statistics links.
-     *
-     *     list:
-     *     Returns a list of all the existing statistics links.
-     *
-     *     retrieve:
-     *     Returns the given statistics link.
-     *
-     *     create:
-     *     Creates a new statistics link instance.
-     *
-     *     update:
-     *     Updates a given statistics link.
-     *
-     *     partial_update:
-     *     Updates a given statistics link.
-     *
-     *     destroy:
-     *     Removes the given statistics link. */
-    get: operations['api_statisticslinks_list']
-    put?: never
-    post: operations['api_statisticslinks_create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/statisticslinks/{id}/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['api_statisticslinks_retrieve']
-    put: operations['api_statisticslinks_update']
-    post?: never
-    delete: operations['api_statisticslinks_destroy']
-    options?: never
-    head?: never
-    patch: operations['api_statisticslinks_partial_update']
-    trace?: never
-  }
-  '/api/users/current/': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description User info endpoint. */
-    get: operations['api_users_current_retrieve']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
+    "/api/areas/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for organizational areas.
+         *
+         *     list:
+         *     Returns a list of all the existing areas.
+         *
+         *     retrieve:
+         *     Returns the given area.
+         *
+         *     create:
+         *     Creates a new area instance.
+         *
+         *     update:
+         *     Updates a given area.
+         *
+         *     partial_update:
+         *     Updates a given area.
+         *
+         *     destroy:
+         *     Removes the given area.
+         */
+        get: operations["api_areas_list"];
+        put?: never;
+        /**
+         * @description API endpoint for organizational areas.
+         *
+         *     list:
+         *     Returns a list of all the existing areas.
+         *
+         *     retrieve:
+         *     Returns the given area.
+         *
+         *     create:
+         *     Creates a new area instance.
+         *
+         *     update:
+         *     Updates a given area.
+         *
+         *     partial_update:
+         *     Updates a given area.
+         *
+         *     destroy:
+         *     Removes the given area.
+         */
+        post: operations["api_areas_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/areas/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for organizational areas.
+         *
+         *     list:
+         *     Returns a list of all the existing areas.
+         *
+         *     retrieve:
+         *     Returns the given area.
+         *
+         *     create:
+         *     Creates a new area instance.
+         *
+         *     update:
+         *     Updates a given area.
+         *
+         *     partial_update:
+         *     Updates a given area.
+         *
+         *     destroy:
+         *     Removes the given area.
+         */
+        get: operations["api_areas_retrieve"];
+        /**
+         * @description API endpoint for organizational areas.
+         *
+         *     list:
+         *     Returns a list of all the existing areas.
+         *
+         *     retrieve:
+         *     Returns the given area.
+         *
+         *     create:
+         *     Creates a new area instance.
+         *
+         *     update:
+         *     Updates a given area.
+         *
+         *     partial_update:
+         *     Updates a given area.
+         *
+         *     destroy:
+         *     Removes the given area.
+         */
+        put: operations["api_areas_update"];
+        post?: never;
+        /**
+         * @description API endpoint for organizational areas.
+         *
+         *     list:
+         *     Returns a list of all the existing areas.
+         *
+         *     retrieve:
+         *     Returns the given area.
+         *
+         *     create:
+         *     Creates a new area instance.
+         *
+         *     update:
+         *     Updates a given area.
+         *
+         *     partial_update:
+         *     Updates a given area.
+         *
+         *     destroy:
+         *     Removes the given area.
+         */
+        delete: operations["api_areas_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for organizational areas.
+         *
+         *     list:
+         *     Returns a list of all the existing areas.
+         *
+         *     retrieve:
+         *     Returns the given area.
+         *
+         *     create:
+         *     Creates a new area instance.
+         *
+         *     update:
+         *     Updates a given area.
+         *
+         *     partial_update:
+         *     Updates a given area.
+         *
+         *     destroy:
+         *     Removes the given area.
+         */
+        patch: operations["api_areas_partial_update"];
+        trace?: never;
+    };
+    "/api/athleteinformation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for athlete information.
+         *
+         *     Only public information is available for users without staff or superuser status.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes information.
+         *
+         *     retrieve:
+         *     Returns the given athlete information.
+         *
+         *     create:
+         *     Creates a new athlete information instance.
+         *
+         *     update:
+         *     Updates a given athlete information.
+         *
+         *     partial_update:
+         *     Updates a given athlete information.
+         *
+         *     destroy:
+         *     Removes the given athlete information.
+         */
+        get: operations["api_athleteinformation_list"];
+        put?: never;
+        /**
+         * @description API endpoint for athlete information.
+         *
+         *     Only public information is available for users without staff or superuser status.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes information.
+         *
+         *     retrieve:
+         *     Returns the given athlete information.
+         *
+         *     create:
+         *     Creates a new athlete information instance.
+         *
+         *     update:
+         *     Updates a given athlete information.
+         *
+         *     partial_update:
+         *     Updates a given athlete information.
+         *
+         *     destroy:
+         *     Removes the given athlete information.
+         */
+        post: operations["api_athleteinformation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/athleteinformation/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for athlete information.
+         *
+         *     Only public information is available for users without staff or superuser status.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes information.
+         *
+         *     retrieve:
+         *     Returns the given athlete information.
+         *
+         *     create:
+         *     Creates a new athlete information instance.
+         *
+         *     update:
+         *     Updates a given athlete information.
+         *
+         *     partial_update:
+         *     Updates a given athlete information.
+         *
+         *     destroy:
+         *     Removes the given athlete information.
+         */
+        get: operations["api_athleteinformation_retrieve"];
+        /**
+         * @description API endpoint for athlete information.
+         *
+         *     Only public information is available for users without staff or superuser status.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes information.
+         *
+         *     retrieve:
+         *     Returns the given athlete information.
+         *
+         *     create:
+         *     Creates a new athlete information instance.
+         *
+         *     update:
+         *     Updates a given athlete information.
+         *
+         *     partial_update:
+         *     Updates a given athlete information.
+         *
+         *     destroy:
+         *     Removes the given athlete information.
+         */
+        put: operations["api_athleteinformation_update"];
+        post?: never;
+        /**
+         * @description API endpoint for athlete information.
+         *
+         *     Only public information is available for users without staff or superuser status.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes information.
+         *
+         *     retrieve:
+         *     Returns the given athlete information.
+         *
+         *     create:
+         *     Creates a new athlete information instance.
+         *
+         *     update:
+         *     Updates a given athlete information.
+         *
+         *     partial_update:
+         *     Updates a given athlete information.
+         *
+         *     destroy:
+         *     Removes the given athlete information.
+         */
+        delete: operations["api_athleteinformation_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for athlete information.
+         *
+         *     Only public information is available for users without staff or superuser status.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes information.
+         *
+         *     retrieve:
+         *     Returns the given athlete information.
+         *
+         *     create:
+         *     Creates a new athlete information instance.
+         *
+         *     update:
+         *     Updates a given athlete information.
+         *
+         *     partial_update:
+         *     Updates a given athlete information.
+         *
+         *     destroy:
+         *     Removes the given athlete information.
+         */
+        patch: operations["api_athleteinformation_partial_update"];
+        trace?: never;
+    };
+    "/api/athletes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for athletes.
+         *
+         *     Model: :class:`..models.athletes.Athlete`
+         *
+         *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
+         *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
+         *
+         *     Creation of athletes in external organizations is allowed for any logged in user.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes.
+         *
+         *     retrieve:
+         *     Returns the given athlete.
+         *
+         *     create:
+         *     Creates a new athlete instance.
+         *
+         *     update:
+         *     Updates a given athlete.
+         *
+         *     partial_update:
+         *     Updates a given athlete.
+         *
+         *     destroy:
+         *     Removes the given athlete.
+         */
+        get: operations["api_athletes_list"];
+        put?: never;
+        /**
+         * @description API endpoint for athletes.
+         *
+         *     Model: :class:`..models.athletes.Athlete`
+         *
+         *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
+         *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
+         *
+         *     Creation of athletes in external organizations is allowed for any logged in user.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes.
+         *
+         *     retrieve:
+         *     Returns the given athlete.
+         *
+         *     create:
+         *     Creates a new athlete instance.
+         *
+         *     update:
+         *     Updates a given athlete.
+         *
+         *     partial_update:
+         *     Updates a given athlete.
+         *
+         *     destroy:
+         *     Removes the given athlete.
+         */
+        post: operations["api_athletes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/athletes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for athletes.
+         *
+         *     Model: :class:`..models.athletes.Athlete`
+         *
+         *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
+         *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
+         *
+         *     Creation of athletes in external organizations is allowed for any logged in user.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes.
+         *
+         *     retrieve:
+         *     Returns the given athlete.
+         *
+         *     create:
+         *     Creates a new athlete instance.
+         *
+         *     update:
+         *     Updates a given athlete.
+         *
+         *     partial_update:
+         *     Updates a given athlete.
+         *
+         *     destroy:
+         *     Removes the given athlete.
+         */
+        get: operations["api_athletes_retrieve"];
+        /**
+         * @description API endpoint for athletes.
+         *
+         *     Model: :class:`..models.athletes.Athlete`
+         *
+         *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
+         *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
+         *
+         *     Creation of athletes in external organizations is allowed for any logged in user.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes.
+         *
+         *     retrieve:
+         *     Returns the given athlete.
+         *
+         *     create:
+         *     Creates a new athlete instance.
+         *
+         *     update:
+         *     Updates a given athlete.
+         *
+         *     partial_update:
+         *     Updates a given athlete.
+         *
+         *     destroy:
+         *     Removes the given athlete.
+         */
+        put: operations["api_athletes_update"];
+        post?: never;
+        /**
+         * @description API endpoint for athletes.
+         *
+         *     Model: :class:`..models.athletes.Athlete`
+         *
+         *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
+         *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
+         *
+         *     Creation of athletes in external organizations is allowed for any logged in user.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes.
+         *
+         *     retrieve:
+         *     Returns the given athlete.
+         *
+         *     create:
+         *     Creates a new athlete instance.
+         *
+         *     update:
+         *     Updates a given athlete.
+         *
+         *     partial_update:
+         *     Updates a given athlete.
+         *
+         *     destroy:
+         *     Removes the given athlete.
+         */
+        delete: operations["api_athletes_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for athletes.
+         *
+         *     Model: :class:`..models.athletes.Athlete`
+         *
+         *     Date of birth and gender are only available for staff of superusers. They are also masked for everyone
+         *     not in UNMASKED_ATHLETE_USERS settings group, except in POST requests.
+         *
+         *     Creation of athletes in external organizations is allowed for any logged in user.
+         *
+         *     list:
+         *     Returns a list of all the existing athletes.
+         *
+         *     retrieve:
+         *     Returns the given athlete.
+         *
+         *     create:
+         *     Creates a new athlete instance.
+         *
+         *     update:
+         *     Updates a given athlete.
+         *
+         *     partial_update:
+         *     Updates a given athlete.
+         *
+         *     destroy:
+         *     Removes the given athlete.
+         */
+        patch: operations["api_athletes_partial_update"];
+        trace?: never;
+    };
+    "/api/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for categories.
+         *
+         *     list:
+         *     Returns a list of all the existing categories.
+         *
+         *     retrieve:
+         *     Returns the given category.
+         *
+         *     create:
+         *     Creates a new category instance.
+         *
+         *     update:
+         *     Updates a given category.
+         *
+         *     partial_update:
+         *     Updates a given category.
+         *
+         *     destroy:
+         *     Removes the given category.
+         */
+        get: operations["api_categories_list"];
+        put?: never;
+        /**
+         * @description API endpoint for categories.
+         *
+         *     list:
+         *     Returns a list of all the existing categories.
+         *
+         *     retrieve:
+         *     Returns the given category.
+         *
+         *     create:
+         *     Creates a new category instance.
+         *
+         *     update:
+         *     Updates a given category.
+         *
+         *     partial_update:
+         *     Updates a given category.
+         *
+         *     destroy:
+         *     Removes the given category.
+         */
+        post: operations["api_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for categories.
+         *
+         *     list:
+         *     Returns a list of all the existing categories.
+         *
+         *     retrieve:
+         *     Returns the given category.
+         *
+         *     create:
+         *     Creates a new category instance.
+         *
+         *     update:
+         *     Updates a given category.
+         *
+         *     partial_update:
+         *     Updates a given category.
+         *
+         *     destroy:
+         *     Removes the given category.
+         */
+        get: operations["api_categories_retrieve"];
+        /**
+         * @description API endpoint for categories.
+         *
+         *     list:
+         *     Returns a list of all the existing categories.
+         *
+         *     retrieve:
+         *     Returns the given category.
+         *
+         *     create:
+         *     Creates a new category instance.
+         *
+         *     update:
+         *     Updates a given category.
+         *
+         *     partial_update:
+         *     Updates a given category.
+         *
+         *     destroy:
+         *     Removes the given category.
+         */
+        put: operations["api_categories_update"];
+        post?: never;
+        /**
+         * @description API endpoint for categories.
+         *
+         *     list:
+         *     Returns a list of all the existing categories.
+         *
+         *     retrieve:
+         *     Returns the given category.
+         *
+         *     create:
+         *     Creates a new category instance.
+         *
+         *     update:
+         *     Updates a given category.
+         *
+         *     partial_update:
+         *     Updates a given category.
+         *
+         *     destroy:
+         *     Removes the given category.
+         */
+        delete: operations["api_categories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for categories.
+         *
+         *     list:
+         *     Returns a list of all the existing categories.
+         *
+         *     retrieve:
+         *     Returns the given category.
+         *
+         *     create:
+         *     Creates a new category instance.
+         *
+         *     update:
+         *     Updates a given category.
+         *
+         *     partial_update:
+         *     Updates a given category.
+         *
+         *     destroy:
+         *     Removes the given category.
+         */
+        patch: operations["api_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/competitionlayouts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition layouts.
+         *
+         *     list:
+         *     Returns a list of all the existing competition layouts.
+         *
+         *     retrieve:
+         *     Returns the given competition layout.
+         *
+         *     create:
+         *     Creates a new competition layout instance.
+         *
+         *     update:
+         *     Updates a given competition layout.
+         *
+         *     partial_update:
+         *     Updates a given competition layout.
+         *
+         *     destroy:
+         *     Removes the given competition layout.
+         */
+        get: operations["api_competitionlayouts_list"];
+        put?: never;
+        /**
+         * @description API endpoint for competition layouts.
+         *
+         *     list:
+         *     Returns a list of all the existing competition layouts.
+         *
+         *     retrieve:
+         *     Returns the given competition layout.
+         *
+         *     create:
+         *     Creates a new competition layout instance.
+         *
+         *     update:
+         *     Updates a given competition layout.
+         *
+         *     partial_update:
+         *     Updates a given competition layout.
+         *
+         *     destroy:
+         *     Removes the given competition layout.
+         */
+        post: operations["api_competitionlayouts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/competitionlayouts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition layouts.
+         *
+         *     list:
+         *     Returns a list of all the existing competition layouts.
+         *
+         *     retrieve:
+         *     Returns the given competition layout.
+         *
+         *     create:
+         *     Creates a new competition layout instance.
+         *
+         *     update:
+         *     Updates a given competition layout.
+         *
+         *     partial_update:
+         *     Updates a given competition layout.
+         *
+         *     destroy:
+         *     Removes the given competition layout.
+         */
+        get: operations["api_competitionlayouts_retrieve"];
+        /**
+         * @description API endpoint for competition layouts.
+         *
+         *     list:
+         *     Returns a list of all the existing competition layouts.
+         *
+         *     retrieve:
+         *     Returns the given competition layout.
+         *
+         *     create:
+         *     Creates a new competition layout instance.
+         *
+         *     update:
+         *     Updates a given competition layout.
+         *
+         *     partial_update:
+         *     Updates a given competition layout.
+         *
+         *     destroy:
+         *     Removes the given competition layout.
+         */
+        put: operations["api_competitionlayouts_update"];
+        post?: never;
+        /**
+         * @description API endpoint for competition layouts.
+         *
+         *     list:
+         *     Returns a list of all the existing competition layouts.
+         *
+         *     retrieve:
+         *     Returns the given competition layout.
+         *
+         *     create:
+         *     Creates a new competition layout instance.
+         *
+         *     update:
+         *     Updates a given competition layout.
+         *
+         *     partial_update:
+         *     Updates a given competition layout.
+         *
+         *     destroy:
+         *     Removes the given competition layout.
+         */
+        delete: operations["api_competitionlayouts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for competition layouts.
+         *
+         *     list:
+         *     Returns a list of all the existing competition layouts.
+         *
+         *     retrieve:
+         *     Returns the given competition layout.
+         *
+         *     create:
+         *     Creates a new competition layout instance.
+         *
+         *     update:
+         *     Updates a given competition layout.
+         *
+         *     partial_update:
+         *     Updates a given competition layout.
+         *
+         *     destroy:
+         *     Removes the given competition layout.
+         */
+        patch: operations["api_competitionlayouts_partial_update"];
+        trace?: never;
+    };
+    "/api/competitionlevels/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition levels.
+         *
+         *     list:
+         *     Returns a list of all the existing competition levels.
+         *
+         *     retrieve:
+         *     Returns the given competition level.
+         *
+         *     create:
+         *     Creates a new competition level instance.
+         *
+         *     update:
+         *     Updates a given competition level.
+         *
+         *     partial_update:
+         *     Updates a given competition level.
+         *
+         *     destroy:
+         *     Removes the given competition level.
+         */
+        get: operations["api_competitionlevels_list"];
+        put?: never;
+        /**
+         * @description API endpoint for competition levels.
+         *
+         *     list:
+         *     Returns a list of all the existing competition levels.
+         *
+         *     retrieve:
+         *     Returns the given competition level.
+         *
+         *     create:
+         *     Creates a new competition level instance.
+         *
+         *     update:
+         *     Updates a given competition level.
+         *
+         *     partial_update:
+         *     Updates a given competition level.
+         *
+         *     destroy:
+         *     Removes the given competition level.
+         */
+        post: operations["api_competitionlevels_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/competitionlevels/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition levels.
+         *
+         *     list:
+         *     Returns a list of all the existing competition levels.
+         *
+         *     retrieve:
+         *     Returns the given competition level.
+         *
+         *     create:
+         *     Creates a new competition level instance.
+         *
+         *     update:
+         *     Updates a given competition level.
+         *
+         *     partial_update:
+         *     Updates a given competition level.
+         *
+         *     destroy:
+         *     Removes the given competition level.
+         */
+        get: operations["api_competitionlevels_retrieve"];
+        /**
+         * @description API endpoint for competition levels.
+         *
+         *     list:
+         *     Returns a list of all the existing competition levels.
+         *
+         *     retrieve:
+         *     Returns the given competition level.
+         *
+         *     create:
+         *     Creates a new competition level instance.
+         *
+         *     update:
+         *     Updates a given competition level.
+         *
+         *     partial_update:
+         *     Updates a given competition level.
+         *
+         *     destroy:
+         *     Removes the given competition level.
+         */
+        put: operations["api_competitionlevels_update"];
+        post?: never;
+        /**
+         * @description API endpoint for competition levels.
+         *
+         *     list:
+         *     Returns a list of all the existing competition levels.
+         *
+         *     retrieve:
+         *     Returns the given competition level.
+         *
+         *     create:
+         *     Creates a new competition level instance.
+         *
+         *     update:
+         *     Updates a given competition level.
+         *
+         *     partial_update:
+         *     Updates a given competition level.
+         *
+         *     destroy:
+         *     Removes the given competition level.
+         */
+        delete: operations["api_competitionlevels_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for competition levels.
+         *
+         *     list:
+         *     Returns a list of all the existing competition levels.
+         *
+         *     retrieve:
+         *     Returns the given competition level.
+         *
+         *     create:
+         *     Creates a new competition level instance.
+         *
+         *     update:
+         *     Updates a given competition level.
+         *
+         *     partial_update:
+         *     Updates a given competition level.
+         *
+         *     destroy:
+         *     Removes the given competition level.
+         */
+        patch: operations["api_competitionlevels_partial_update"];
+        trace?: never;
+    };
+    "/api/competitionresulttypes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition result types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition result types.
+         *
+         *     retrieve:
+         *     Returns the given competition result type.
+         *
+         *     create:
+         *     Creates a new competition result type instance.
+         *
+         *     update:
+         *     Updates a given competition result type.
+         *
+         *     partial_update:
+         *     Updates a given competition result type.
+         *
+         *     destroy:
+         *     Removes the given competition result type.
+         */
+        get: operations["api_competitionresulttypes_list"];
+        put?: never;
+        /**
+         * @description API endpoint for competition result types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition result types.
+         *
+         *     retrieve:
+         *     Returns the given competition result type.
+         *
+         *     create:
+         *     Creates a new competition result type instance.
+         *
+         *     update:
+         *     Updates a given competition result type.
+         *
+         *     partial_update:
+         *     Updates a given competition result type.
+         *
+         *     destroy:
+         *     Removes the given competition result type.
+         */
+        post: operations["api_competitionresulttypes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/competitionresulttypes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition result types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition result types.
+         *
+         *     retrieve:
+         *     Returns the given competition result type.
+         *
+         *     create:
+         *     Creates a new competition result type instance.
+         *
+         *     update:
+         *     Updates a given competition result type.
+         *
+         *     partial_update:
+         *     Updates a given competition result type.
+         *
+         *     destroy:
+         *     Removes the given competition result type.
+         */
+        get: operations["api_competitionresulttypes_retrieve"];
+        /**
+         * @description API endpoint for competition result types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition result types.
+         *
+         *     retrieve:
+         *     Returns the given competition result type.
+         *
+         *     create:
+         *     Creates a new competition result type instance.
+         *
+         *     update:
+         *     Updates a given competition result type.
+         *
+         *     partial_update:
+         *     Updates a given competition result type.
+         *
+         *     destroy:
+         *     Removes the given competition result type.
+         */
+        put: operations["api_competitionresulttypes_update"];
+        post?: never;
+        /**
+         * @description API endpoint for competition result types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition result types.
+         *
+         *     retrieve:
+         *     Returns the given competition result type.
+         *
+         *     create:
+         *     Creates a new competition result type instance.
+         *
+         *     update:
+         *     Updates a given competition result type.
+         *
+         *     partial_update:
+         *     Updates a given competition result type.
+         *
+         *     destroy:
+         *     Removes the given competition result type.
+         */
+        delete: operations["api_competitionresulttypes_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for competition result types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition result types.
+         *
+         *     retrieve:
+         *     Returns the given competition result type.
+         *
+         *     create:
+         *     Creates a new competition result type instance.
+         *
+         *     update:
+         *     Updates a given competition result type.
+         *
+         *     partial_update:
+         *     Updates a given competition result type.
+         *
+         *     destroy:
+         *     Removes the given competition result type.
+         */
+        patch: operations["api_competitionresulttypes_partial_update"];
+        trace?: never;
+    };
+    "/api/competitions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competitions.
+         *
+         *     list:
+         *     Returns a list of all the existing competitions.
+         *
+         *     retrieve:
+         *     Returns the given competition.
+         *
+         *     create:
+         *     Creates a new competition instance.
+         *
+         *     update:
+         *     Updates a given competition.
+         *
+         *     partial_update:
+         *     Updates a given competition.
+         *
+         *     destroy:
+         *     Removes the given competition.
+         */
+        get: operations["api_competitions_list"];
+        put?: never;
+        /**
+         * @description API endpoint for competitions.
+         *
+         *     list:
+         *     Returns a list of all the existing competitions.
+         *
+         *     retrieve:
+         *     Returns the given competition.
+         *
+         *     create:
+         *     Creates a new competition instance.
+         *
+         *     update:
+         *     Updates a given competition.
+         *
+         *     partial_update:
+         *     Updates a given competition.
+         *
+         *     destroy:
+         *     Removes the given competition.
+         */
+        post: operations["api_competitions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/competitions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competitions.
+         *
+         *     list:
+         *     Returns a list of all the existing competitions.
+         *
+         *     retrieve:
+         *     Returns the given competition.
+         *
+         *     create:
+         *     Creates a new competition instance.
+         *
+         *     update:
+         *     Updates a given competition.
+         *
+         *     partial_update:
+         *     Updates a given competition.
+         *
+         *     destroy:
+         *     Removes the given competition.
+         */
+        get: operations["api_competitions_retrieve"];
+        /**
+         * @description API endpoint for competitions.
+         *
+         *     list:
+         *     Returns a list of all the existing competitions.
+         *
+         *     retrieve:
+         *     Returns the given competition.
+         *
+         *     create:
+         *     Creates a new competition instance.
+         *
+         *     update:
+         *     Updates a given competition.
+         *
+         *     partial_update:
+         *     Updates a given competition.
+         *
+         *     destroy:
+         *     Removes the given competition.
+         */
+        put: operations["api_competitions_update"];
+        post?: never;
+        /**
+         * @description API endpoint for competitions.
+         *
+         *     list:
+         *     Returns a list of all the existing competitions.
+         *
+         *     retrieve:
+         *     Returns the given competition.
+         *
+         *     create:
+         *     Creates a new competition instance.
+         *
+         *     update:
+         *     Updates a given competition.
+         *
+         *     partial_update:
+         *     Updates a given competition.
+         *
+         *     destroy:
+         *     Removes the given competition.
+         */
+        delete: operations["api_competitions_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for competitions.
+         *
+         *     list:
+         *     Returns a list of all the existing competitions.
+         *
+         *     retrieve:
+         *     Returns the given competition.
+         *
+         *     create:
+         *     Creates a new competition instance.
+         *
+         *     update:
+         *     Updates a given competition.
+         *
+         *     partial_update:
+         *     Updates a given competition.
+         *
+         *     destroy:
+         *     Removes the given competition.
+         */
+        patch: operations["api_competitions_partial_update"];
+        trace?: never;
+    };
+    "/api/competitiontypes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition types.
+         *
+         *     retrieve:
+         *     Returns the given competition type.
+         *
+         *     create:
+         *     Creates a new competition type instance.
+         *
+         *     update:
+         *     Updates a given competition type.
+         *
+         *     partial_update:
+         *     Updates a given competition type.
+         *
+         *     destroy:
+         *     Removes the given competition type.
+         */
+        get: operations["api_competitiontypes_list"];
+        put?: never;
+        /**
+         * @description API endpoint for competition types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition types.
+         *
+         *     retrieve:
+         *     Returns the given competition type.
+         *
+         *     create:
+         *     Creates a new competition type instance.
+         *
+         *     update:
+         *     Updates a given competition type.
+         *
+         *     partial_update:
+         *     Updates a given competition type.
+         *
+         *     destroy:
+         *     Removes the given competition type.
+         */
+        post: operations["api_competitiontypes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/competitiontypes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for competition types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition types.
+         *
+         *     retrieve:
+         *     Returns the given competition type.
+         *
+         *     create:
+         *     Creates a new competition type instance.
+         *
+         *     update:
+         *     Updates a given competition type.
+         *
+         *     partial_update:
+         *     Updates a given competition type.
+         *
+         *     destroy:
+         *     Removes the given competition type.
+         */
+        get: operations["api_competitiontypes_retrieve"];
+        /**
+         * @description API endpoint for competition types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition types.
+         *
+         *     retrieve:
+         *     Returns the given competition type.
+         *
+         *     create:
+         *     Creates a new competition type instance.
+         *
+         *     update:
+         *     Updates a given competition type.
+         *
+         *     partial_update:
+         *     Updates a given competition type.
+         *
+         *     destroy:
+         *     Removes the given competition type.
+         */
+        put: operations["api_competitiontypes_update"];
+        post?: never;
+        /**
+         * @description API endpoint for competition types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition types.
+         *
+         *     retrieve:
+         *     Returns the given competition type.
+         *
+         *     create:
+         *     Creates a new competition type instance.
+         *
+         *     update:
+         *     Updates a given competition type.
+         *
+         *     partial_update:
+         *     Updates a given competition type.
+         *
+         *     destroy:
+         *     Removes the given competition type.
+         */
+        delete: operations["api_competitiontypes_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for competition types.
+         *
+         *     list:
+         *     Returns a list of all the existing competition types.
+         *
+         *     retrieve:
+         *     Returns the given competition type.
+         *
+         *     create:
+         *     Creates a new competition type instance.
+         *
+         *     update:
+         *     Updates a given competition type.
+         *
+         *     partial_update:
+         *     Updates a given competition type.
+         *
+         *     destroy:
+         *     Removes the given competition type.
+         */
+        patch: operations["api_competitiontypes_partial_update"];
+        trace?: never;
+    };
+    "/api/divisions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for divisions.
+         *
+         *     list:
+         *     Returns a list of all the existing divisions.
+         *
+         *     retrieve:
+         *     Returns the given division.
+         *
+         *     create:
+         *     Creates a new division instance.
+         *
+         *     update:
+         *     Updates a given division.
+         *
+         *     partial_update:
+         *     Updates a given division.
+         *
+         *     destroy:
+         *     Removes the given division.
+         */
+        get: operations["api_divisions_list"];
+        put?: never;
+        /**
+         * @description API endpoint for divisions.
+         *
+         *     list:
+         *     Returns a list of all the existing divisions.
+         *
+         *     retrieve:
+         *     Returns the given division.
+         *
+         *     create:
+         *     Creates a new division instance.
+         *
+         *     update:
+         *     Updates a given division.
+         *
+         *     partial_update:
+         *     Updates a given division.
+         *
+         *     destroy:
+         *     Removes the given division.
+         */
+        post: operations["api_divisions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/divisions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for divisions.
+         *
+         *     list:
+         *     Returns a list of all the existing divisions.
+         *
+         *     retrieve:
+         *     Returns the given division.
+         *
+         *     create:
+         *     Creates a new division instance.
+         *
+         *     update:
+         *     Updates a given division.
+         *
+         *     partial_update:
+         *     Updates a given division.
+         *
+         *     destroy:
+         *     Removes the given division.
+         */
+        get: operations["api_divisions_retrieve"];
+        /**
+         * @description API endpoint for divisions.
+         *
+         *     list:
+         *     Returns a list of all the existing divisions.
+         *
+         *     retrieve:
+         *     Returns the given division.
+         *
+         *     create:
+         *     Creates a new division instance.
+         *
+         *     update:
+         *     Updates a given division.
+         *
+         *     partial_update:
+         *     Updates a given division.
+         *
+         *     destroy:
+         *     Removes the given division.
+         */
+        put: operations["api_divisions_update"];
+        post?: never;
+        /**
+         * @description API endpoint for divisions.
+         *
+         *     list:
+         *     Returns a list of all the existing divisions.
+         *
+         *     retrieve:
+         *     Returns the given division.
+         *
+         *     create:
+         *     Creates a new division instance.
+         *
+         *     update:
+         *     Updates a given division.
+         *
+         *     partial_update:
+         *     Updates a given division.
+         *
+         *     destroy:
+         *     Removes the given division.
+         */
+        delete: operations["api_divisions_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for divisions.
+         *
+         *     list:
+         *     Returns a list of all the existing divisions.
+         *
+         *     retrieve:
+         *     Returns the given division.
+         *
+         *     create:
+         *     Creates a new division instance.
+         *
+         *     update:
+         *     Updates a given division.
+         *
+         *     partial_update:
+         *     Updates a given division.
+         *
+         *     destroy:
+         *     Removes the given division.
+         */
+        patch: operations["api_divisions_partial_update"];
+        trace?: never;
+    };
+    "/api/eventcontacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for event contacts.
+         *
+         *     list:
+         *     Returns a list of all the existing event contacts.
+         *
+         *     retrieve:
+         *     Returns the given event contact.
+         *
+         *     create:
+         *     Creates a new event contact instance.
+         *
+         *     update:
+         *     Updates a given event contact.
+         *
+         *     partial_update:
+         *     Updates a given event contact.
+         *
+         *     destroy:
+         *     Removes the given event contact.
+         */
+        get: operations["api_eventcontacts_list"];
+        put?: never;
+        /**
+         * @description API endpoint for event contacts.
+         *
+         *     list:
+         *     Returns a list of all the existing event contacts.
+         *
+         *     retrieve:
+         *     Returns the given event contact.
+         *
+         *     create:
+         *     Creates a new event contact instance.
+         *
+         *     update:
+         *     Updates a given event contact.
+         *
+         *     partial_update:
+         *     Updates a given event contact.
+         *
+         *     destroy:
+         *     Removes the given event contact.
+         */
+        post: operations["api_eventcontacts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventcontacts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for event contacts.
+         *
+         *     list:
+         *     Returns a list of all the existing event contacts.
+         *
+         *     retrieve:
+         *     Returns the given event contact.
+         *
+         *     create:
+         *     Creates a new event contact instance.
+         *
+         *     update:
+         *     Updates a given event contact.
+         *
+         *     partial_update:
+         *     Updates a given event contact.
+         *
+         *     destroy:
+         *     Removes the given event contact.
+         */
+        get: operations["api_eventcontacts_retrieve"];
+        /**
+         * @description API endpoint for event contacts.
+         *
+         *     list:
+         *     Returns a list of all the existing event contacts.
+         *
+         *     retrieve:
+         *     Returns the given event contact.
+         *
+         *     create:
+         *     Creates a new event contact instance.
+         *
+         *     update:
+         *     Updates a given event contact.
+         *
+         *     partial_update:
+         *     Updates a given event contact.
+         *
+         *     destroy:
+         *     Removes the given event contact.
+         */
+        put: operations["api_eventcontacts_update"];
+        post?: never;
+        /**
+         * @description API endpoint for event contacts.
+         *
+         *     list:
+         *     Returns a list of all the existing event contacts.
+         *
+         *     retrieve:
+         *     Returns the given event contact.
+         *
+         *     create:
+         *     Creates a new event contact instance.
+         *
+         *     update:
+         *     Updates a given event contact.
+         *
+         *     partial_update:
+         *     Updates a given event contact.
+         *
+         *     destroy:
+         *     Removes the given event contact.
+         */
+        delete: operations["api_eventcontacts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for event contacts.
+         *
+         *     list:
+         *     Returns a list of all the existing event contacts.
+         *
+         *     retrieve:
+         *     Returns the given event contact.
+         *
+         *     create:
+         *     Creates a new event contact instance.
+         *
+         *     update:
+         *     Updates a given event contact.
+         *
+         *     partial_update:
+         *     Updates a given event contact.
+         *
+         *     destroy:
+         *     Removes the given event contact.
+         */
+        patch: operations["api_eventcontacts_partial_update"];
+        trace?: never;
+    };
+    "/api/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for events.
+         *
+         *     list:
+         *     Returns a list of all the existing events.
+         *
+         *     retrieve:
+         *     Returns the given event.
+         *
+         *     create:
+         *     Creates a new event instance.
+         *
+         *     update:
+         *     Updates a given event.
+         *
+         *     partial_update:
+         *     Updates a given event.
+         *
+         *     destroy:
+         *     Removes the given event.
+         */
+        get: operations["api_events_list"];
+        put?: never;
+        /**
+         * @description API endpoint for events.
+         *
+         *     list:
+         *     Returns a list of all the existing events.
+         *
+         *     retrieve:
+         *     Returns the given event.
+         *
+         *     create:
+         *     Creates a new event instance.
+         *
+         *     update:
+         *     Updates a given event.
+         *
+         *     partial_update:
+         *     Updates a given event.
+         *
+         *     destroy:
+         *     Removes the given event.
+         */
+        post: operations["api_events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for events.
+         *
+         *     list:
+         *     Returns a list of all the existing events.
+         *
+         *     retrieve:
+         *     Returns the given event.
+         *
+         *     create:
+         *     Creates a new event instance.
+         *
+         *     update:
+         *     Updates a given event.
+         *
+         *     partial_update:
+         *     Updates a given event.
+         *
+         *     destroy:
+         *     Removes the given event.
+         */
+        get: operations["api_events_retrieve"];
+        /**
+         * @description API endpoint for events.
+         *
+         *     list:
+         *     Returns a list of all the existing events.
+         *
+         *     retrieve:
+         *     Returns the given event.
+         *
+         *     create:
+         *     Creates a new event instance.
+         *
+         *     update:
+         *     Updates a given event.
+         *
+         *     partial_update:
+         *     Updates a given event.
+         *
+         *     destroy:
+         *     Removes the given event.
+         */
+        put: operations["api_events_update"];
+        post?: never;
+        /**
+         * @description API endpoint for events.
+         *
+         *     list:
+         *     Returns a list of all the existing events.
+         *
+         *     retrieve:
+         *     Returns the given event.
+         *
+         *     create:
+         *     Creates a new event instance.
+         *
+         *     update:
+         *     Updates a given event.
+         *
+         *     partial_update:
+         *     Updates a given event.
+         *
+         *     destroy:
+         *     Removes the given event.
+         */
+        delete: operations["api_events_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for events.
+         *
+         *     list:
+         *     Returns a list of all the existing events.
+         *
+         *     retrieve:
+         *     Returns the given event.
+         *
+         *     create:
+         *     Creates a new event instance.
+         *
+         *     update:
+         *     Updates a given event.
+         *
+         *     partial_update:
+         *     Updates a given event.
+         *
+         *     destroy:
+         *     Removes the given event.
+         */
+        patch: operations["api_events_partial_update"];
+        trace?: never;
+    };
+    "/api/organizations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for organizations.
+         *
+         *     list:
+         *     Returns a list of all the existing organizations.
+         *
+         *     retrieve:
+         *     Returns the given organization.
+         *
+         *     create:
+         *     Creates a new organization instance.
+         *
+         *     update:
+         *     Updates a given organization.
+         *
+         *     partial_update:
+         *     Updates a given organization.
+         *
+         *     destroy:
+         *     Removes the given organization.
+         */
+        get: operations["api_organizations_list"];
+        put?: never;
+        /**
+         * @description API endpoint for organizations.
+         *
+         *     list:
+         *     Returns a list of all the existing organizations.
+         *
+         *     retrieve:
+         *     Returns the given organization.
+         *
+         *     create:
+         *     Creates a new organization instance.
+         *
+         *     update:
+         *     Updates a given organization.
+         *
+         *     partial_update:
+         *     Updates a given organization.
+         *
+         *     destroy:
+         *     Removes the given organization.
+         */
+        post: operations["api_organizations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for organizations.
+         *
+         *     list:
+         *     Returns a list of all the existing organizations.
+         *
+         *     retrieve:
+         *     Returns the given organization.
+         *
+         *     create:
+         *     Creates a new organization instance.
+         *
+         *     update:
+         *     Updates a given organization.
+         *
+         *     partial_update:
+         *     Updates a given organization.
+         *
+         *     destroy:
+         *     Removes the given organization.
+         */
+        get: operations["api_organizations_retrieve"];
+        /**
+         * @description API endpoint for organizations.
+         *
+         *     list:
+         *     Returns a list of all the existing organizations.
+         *
+         *     retrieve:
+         *     Returns the given organization.
+         *
+         *     create:
+         *     Creates a new organization instance.
+         *
+         *     update:
+         *     Updates a given organization.
+         *
+         *     partial_update:
+         *     Updates a given organization.
+         *
+         *     destroy:
+         *     Removes the given organization.
+         */
+        put: operations["api_organizations_update"];
+        post?: never;
+        /**
+         * @description API endpoint for organizations.
+         *
+         *     list:
+         *     Returns a list of all the existing organizations.
+         *
+         *     retrieve:
+         *     Returns the given organization.
+         *
+         *     create:
+         *     Creates a new organization instance.
+         *
+         *     update:
+         *     Updates a given organization.
+         *
+         *     partial_update:
+         *     Updates a given organization.
+         *
+         *     destroy:
+         *     Removes the given organization.
+         */
+        delete: operations["api_organizations_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for organizations.
+         *
+         *     list:
+         *     Returns a list of all the existing organizations.
+         *
+         *     retrieve:
+         *     Returns the given organization.
+         *
+         *     create:
+         *     Creates a new organization instance.
+         *
+         *     update:
+         *     Updates a given organization.
+         *
+         *     partial_update:
+         *     Updates a given organization.
+         *
+         *     destroy:
+         *     Removes the given organization.
+         */
+        patch: operations["api_organizations_partial_update"];
+        trace?: never;
+    };
+    "/api/partialresults/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for partial results.
+         *
+         *     list:
+         *     Returns a list of all the existing partial results.
+         *
+         *     retrieve:
+         *     Returns the given partial result.
+         *
+         *     create:
+         *     Creates a new partial result instance.
+         *
+         *     update:
+         *     Updates a given partial result.
+         *
+         *     partial_update:
+         *     Updates a given partial result.
+         *
+         *     destroy:
+         *     Removes the given partial result.
+         */
+        get: operations["api_partialresults_list"];
+        put?: never;
+        /**
+         * @description API endpoint for partial results.
+         *
+         *     list:
+         *     Returns a list of all the existing partial results.
+         *
+         *     retrieve:
+         *     Returns the given partial result.
+         *
+         *     create:
+         *     Creates a new partial result instance.
+         *
+         *     update:
+         *     Updates a given partial result.
+         *
+         *     partial_update:
+         *     Updates a given partial result.
+         *
+         *     destroy:
+         *     Removes the given partial result.
+         */
+        post: operations["api_partialresults_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partialresults/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for partial results.
+         *
+         *     list:
+         *     Returns a list of all the existing partial results.
+         *
+         *     retrieve:
+         *     Returns the given partial result.
+         *
+         *     create:
+         *     Creates a new partial result instance.
+         *
+         *     update:
+         *     Updates a given partial result.
+         *
+         *     partial_update:
+         *     Updates a given partial result.
+         *
+         *     destroy:
+         *     Removes the given partial result.
+         */
+        get: operations["api_partialresults_retrieve"];
+        /**
+         * @description API endpoint for partial results.
+         *
+         *     list:
+         *     Returns a list of all the existing partial results.
+         *
+         *     retrieve:
+         *     Returns the given partial result.
+         *
+         *     create:
+         *     Creates a new partial result instance.
+         *
+         *     update:
+         *     Updates a given partial result.
+         *
+         *     partial_update:
+         *     Updates a given partial result.
+         *
+         *     destroy:
+         *     Removes the given partial result.
+         */
+        put: operations["api_partialresults_update"];
+        post?: never;
+        /**
+         * @description API endpoint for partial results.
+         *
+         *     list:
+         *     Returns a list of all the existing partial results.
+         *
+         *     retrieve:
+         *     Returns the given partial result.
+         *
+         *     create:
+         *     Creates a new partial result instance.
+         *
+         *     update:
+         *     Updates a given partial result.
+         *
+         *     partial_update:
+         *     Updates a given partial result.
+         *
+         *     destroy:
+         *     Removes the given partial result.
+         */
+        delete: operations["api_partialresults_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for partial results.
+         *
+         *     list:
+         *     Returns a list of all the existing partial results.
+         *
+         *     retrieve:
+         *     Returns the given partial result.
+         *
+         *     create:
+         *     Creates a new partial result instance.
+         *
+         *     update:
+         *     Updates a given partial result.
+         *
+         *     partial_update:
+         *     Updates a given partial result.
+         *
+         *     destroy:
+         *     Removes the given partial result.
+         */
+        patch: operations["api_partialresults_partial_update"];
+        trace?: never;
+    };
+    "/api/recordlevels/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for record levels.
+         *
+         *     list:
+         *     Returns a list of all the existing record levels.
+         *
+         *     retrieve:
+         *     Returns the given record level.
+         *
+         *     create:
+         *     Creates a new record level instance.
+         *
+         *     update:
+         *     Updates a given record level.
+         *
+         *     partial_update:
+         *     Updates a given record level.
+         *
+         *     destroy:
+         *     Removes the given record level.
+         */
+        get: operations["api_recordlevels_list"];
+        put?: never;
+        /**
+         * @description API endpoint for record levels.
+         *
+         *     list:
+         *     Returns a list of all the existing record levels.
+         *
+         *     retrieve:
+         *     Returns the given record level.
+         *
+         *     create:
+         *     Creates a new record level instance.
+         *
+         *     update:
+         *     Updates a given record level.
+         *
+         *     partial_update:
+         *     Updates a given record level.
+         *
+         *     destroy:
+         *     Removes the given record level.
+         */
+        post: operations["api_recordlevels_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recordlevels/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for record levels.
+         *
+         *     list:
+         *     Returns a list of all the existing record levels.
+         *
+         *     retrieve:
+         *     Returns the given record level.
+         *
+         *     create:
+         *     Creates a new record level instance.
+         *
+         *     update:
+         *     Updates a given record level.
+         *
+         *     partial_update:
+         *     Updates a given record level.
+         *
+         *     destroy:
+         *     Removes the given record level.
+         */
+        get: operations["api_recordlevels_retrieve"];
+        /**
+         * @description API endpoint for record levels.
+         *
+         *     list:
+         *     Returns a list of all the existing record levels.
+         *
+         *     retrieve:
+         *     Returns the given record level.
+         *
+         *     create:
+         *     Creates a new record level instance.
+         *
+         *     update:
+         *     Updates a given record level.
+         *
+         *     partial_update:
+         *     Updates a given record level.
+         *
+         *     destroy:
+         *     Removes the given record level.
+         */
+        put: operations["api_recordlevels_update"];
+        post?: never;
+        /**
+         * @description API endpoint for record levels.
+         *
+         *     list:
+         *     Returns a list of all the existing record levels.
+         *
+         *     retrieve:
+         *     Returns the given record level.
+         *
+         *     create:
+         *     Creates a new record level instance.
+         *
+         *     update:
+         *     Updates a given record level.
+         *
+         *     partial_update:
+         *     Updates a given record level.
+         *
+         *     destroy:
+         *     Removes the given record level.
+         */
+        delete: operations["api_recordlevels_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for record levels.
+         *
+         *     list:
+         *     Returns a list of all the existing record levels.
+         *
+         *     retrieve:
+         *     Returns the given record level.
+         *
+         *     create:
+         *     Creates a new record level instance.
+         *
+         *     update:
+         *     Updates a given record level.
+         *
+         *     partial_update:
+         *     Updates a given record level.
+         *
+         *     destroy:
+         *     Removes the given record level.
+         */
+        patch: operations["api_recordlevels_partial_update"];
+        trace?: never;
+    };
+    "/api/recordlist/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for retrieving record list.
+         *
+         *     retrieve:
+         *     Returns the record list, filtered by fields.
+         */
+        get: operations["api_recordlist_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/records/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for records.
+         *
+         *     list:
+         *     Returns a list of all the existing records.
+         *
+         *     retrieve:
+         *     Returns the given record.
+         *
+         *     create:
+         *     Creates a new record instance.
+         *
+         *     update:
+         *     Updates a given record.
+         *
+         *     partial_update:
+         *     Updates a given record.
+         *
+         *     destroy:
+         *     Removes the given record.
+         */
+        get: operations["api_records_list"];
+        put?: never;
+        /**
+         * @description API endpoint for records.
+         *
+         *     list:
+         *     Returns a list of all the existing records.
+         *
+         *     retrieve:
+         *     Returns the given record.
+         *
+         *     create:
+         *     Creates a new record instance.
+         *
+         *     update:
+         *     Updates a given record.
+         *
+         *     partial_update:
+         *     Updates a given record.
+         *
+         *     destroy:
+         *     Removes the given record.
+         */
+        post: operations["api_records_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/records/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for records.
+         *
+         *     list:
+         *     Returns a list of all the existing records.
+         *
+         *     retrieve:
+         *     Returns the given record.
+         *
+         *     create:
+         *     Creates a new record instance.
+         *
+         *     update:
+         *     Updates a given record.
+         *
+         *     partial_update:
+         *     Updates a given record.
+         *
+         *     destroy:
+         *     Removes the given record.
+         */
+        get: operations["api_records_retrieve"];
+        /**
+         * @description API endpoint for records.
+         *
+         *     list:
+         *     Returns a list of all the existing records.
+         *
+         *     retrieve:
+         *     Returns the given record.
+         *
+         *     create:
+         *     Creates a new record instance.
+         *
+         *     update:
+         *     Updates a given record.
+         *
+         *     partial_update:
+         *     Updates a given record.
+         *
+         *     destroy:
+         *     Removes the given record.
+         */
+        put: operations["api_records_update"];
+        post?: never;
+        /**
+         * @description API endpoint for records.
+         *
+         *     list:
+         *     Returns a list of all the existing records.
+         *
+         *     retrieve:
+         *     Returns the given record.
+         *
+         *     create:
+         *     Creates a new record instance.
+         *
+         *     update:
+         *     Updates a given record.
+         *
+         *     partial_update:
+         *     Updates a given record.
+         *
+         *     destroy:
+         *     Removes the given record.
+         */
+        delete: operations["api_records_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for records.
+         *
+         *     list:
+         *     Returns a list of all the existing records.
+         *
+         *     retrieve:
+         *     Returns the given record.
+         *
+         *     create:
+         *     Creates a new record instance.
+         *
+         *     update:
+         *     Updates a given record.
+         *
+         *     partial_update:
+         *     Updates a given record.
+         *
+         *     destroy:
+         *     Removes the given record.
+         */
+        patch: operations["api_records_partial_update"];
+        trace?: never;
+    };
+    "/api/resultdetail/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for retrieving detailed result information.
+         *
+         *     retrieve:
+         *     Returns the detailed information, including partial results, for a single result.
+         */
+        get: operations["api_resultdetail_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/resultlist/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for retrieving result lists.
+         *
+         *     group_results returns limited information, including only athlete and result.
+         *
+         *     retrieve:
+         *     Returns the result list
+         */
+        get: operations["api_resultlist_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/results/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for results.
+         *
+         *     list:
+         *     Returns a list of all the existing results.
+         *
+         *     retrieve:
+         *     Returns the given result.
+         *
+         *     create:
+         *     Creates a new result instance.
+         *
+         *     update:
+         *     Updates a given result.
+         *
+         *     partial_update:
+         *     Updates a given result.
+         *
+         *     destroy:
+         *     Removes the given result.
+         */
+        get: operations["api_results_list"];
+        put?: never;
+        /**
+         * @description API endpoint for results.
+         *
+         *     list:
+         *     Returns a list of all the existing results.
+         *
+         *     retrieve:
+         *     Returns the given result.
+         *
+         *     create:
+         *     Creates a new result instance.
+         *
+         *     update:
+         *     Updates a given result.
+         *
+         *     partial_update:
+         *     Updates a given result.
+         *
+         *     destroy:
+         *     Removes the given result.
+         */
+        post: operations["api_results_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/results/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for results.
+         *
+         *     list:
+         *     Returns a list of all the existing results.
+         *
+         *     retrieve:
+         *     Returns the given result.
+         *
+         *     create:
+         *     Creates a new result instance.
+         *
+         *     update:
+         *     Updates a given result.
+         *
+         *     partial_update:
+         *     Updates a given result.
+         *
+         *     destroy:
+         *     Removes the given result.
+         */
+        get: operations["api_results_retrieve"];
+        /**
+         * @description API endpoint for results.
+         *
+         *     list:
+         *     Returns a list of all the existing results.
+         *
+         *     retrieve:
+         *     Returns the given result.
+         *
+         *     create:
+         *     Creates a new result instance.
+         *
+         *     update:
+         *     Updates a given result.
+         *
+         *     partial_update:
+         *     Updates a given result.
+         *
+         *     destroy:
+         *     Removes the given result.
+         */
+        put: operations["api_results_update"];
+        post?: never;
+        /**
+         * @description API endpoint for results.
+         *
+         *     list:
+         *     Returns a list of all the existing results.
+         *
+         *     retrieve:
+         *     Returns the given result.
+         *
+         *     create:
+         *     Creates a new result instance.
+         *
+         *     update:
+         *     Updates a given result.
+         *
+         *     partial_update:
+         *     Updates a given result.
+         *
+         *     destroy:
+         *     Removes the given result.
+         */
+        delete: operations["api_results_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for results.
+         *
+         *     list:
+         *     Returns a list of all the existing results.
+         *
+         *     retrieve:
+         *     Returns the given result.
+         *
+         *     create:
+         *     Creates a new result instance.
+         *
+         *     update:
+         *     Updates a given result.
+         *
+         *     partial_update:
+         *     Updates a given result.
+         *
+         *     destroy:
+         *     Removes the given result.
+         */
+        patch: operations["api_results_partial_update"];
+        trace?: never;
+    };
+    "/api/sal/pohjolanmalja/{year}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Calculates organization points from SM competitions.
+         *
+         *     First athlete or team per category gets 8 points for the organization
+         *     they represent, second gets 7 and so on until 8th get 1 point.
+         *
+         *     All SM competitions during a calendar year are counted.
+         */
+        get: operations["api_sal_pohjolanmalja_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for sports.
+         *
+         *     list:
+         *     Returns a list of all the existing sports.
+         *
+         *     retrieve:
+         *     Returns the given sport.
+         *
+         *     create:
+         *     Creates a new sport instance.
+         *
+         *     update:
+         *     Updates a given sport.
+         *
+         *     partial_update:
+         *     Updates a given sport.
+         *
+         *     destroy:
+         *     Removes the given sport.
+         */
+        get: operations["api_sports_list"];
+        put?: never;
+        /**
+         * @description API endpoint for sports.
+         *
+         *     list:
+         *     Returns a list of all the existing sports.
+         *
+         *     retrieve:
+         *     Returns the given sport.
+         *
+         *     create:
+         *     Creates a new sport instance.
+         *
+         *     update:
+         *     Updates a given sport.
+         *
+         *     partial_update:
+         *     Updates a given sport.
+         *
+         *     destroy:
+         *     Removes the given sport.
+         */
+        post: operations["api_sports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sports/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for sports.
+         *
+         *     list:
+         *     Returns a list of all the existing sports.
+         *
+         *     retrieve:
+         *     Returns the given sport.
+         *
+         *     create:
+         *     Creates a new sport instance.
+         *
+         *     update:
+         *     Updates a given sport.
+         *
+         *     partial_update:
+         *     Updates a given sport.
+         *
+         *     destroy:
+         *     Removes the given sport.
+         */
+        get: operations["api_sports_retrieve"];
+        /**
+         * @description API endpoint for sports.
+         *
+         *     list:
+         *     Returns a list of all the existing sports.
+         *
+         *     retrieve:
+         *     Returns the given sport.
+         *
+         *     create:
+         *     Creates a new sport instance.
+         *
+         *     update:
+         *     Updates a given sport.
+         *
+         *     partial_update:
+         *     Updates a given sport.
+         *
+         *     destroy:
+         *     Removes the given sport.
+         */
+        put: operations["api_sports_update"];
+        post?: never;
+        /**
+         * @description API endpoint for sports.
+         *
+         *     list:
+         *     Returns a list of all the existing sports.
+         *
+         *     retrieve:
+         *     Returns the given sport.
+         *
+         *     create:
+         *     Creates a new sport instance.
+         *
+         *     update:
+         *     Updates a given sport.
+         *
+         *     partial_update:
+         *     Updates a given sport.
+         *
+         *     destroy:
+         *     Removes the given sport.
+         */
+        delete: operations["api_sports_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for sports.
+         *
+         *     list:
+         *     Returns a list of all the existing sports.
+         *
+         *     retrieve:
+         *     Returns the given sport.
+         *
+         *     create:
+         *     Creates a new sport instance.
+         *
+         *     update:
+         *     Updates a given sport.
+         *
+         *     partial_update:
+         *     Updates a given sport.
+         *
+         *     destroy:
+         *     Removes the given sport.
+         */
+        patch: operations["api_sports_partial_update"];
+        trace?: never;
+    };
+    "/api/statisticslinks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for statistics links.
+         *
+         *     list:
+         *     Returns a list of all the existing statistics links.
+         *
+         *     retrieve:
+         *     Returns the given statistics link.
+         *
+         *     create:
+         *     Creates a new statistics link instance.
+         *
+         *     update:
+         *     Updates a given statistics link.
+         *
+         *     partial_update:
+         *     Updates a given statistics link.
+         *
+         *     destroy:
+         *     Removes the given statistics link.
+         */
+        get: operations["api_statisticslinks_list"];
+        put?: never;
+        /**
+         * @description API endpoint for statistics links.
+         *
+         *     list:
+         *     Returns a list of all the existing statistics links.
+         *
+         *     retrieve:
+         *     Returns the given statistics link.
+         *
+         *     create:
+         *     Creates a new statistics link instance.
+         *
+         *     update:
+         *     Updates a given statistics link.
+         *
+         *     partial_update:
+         *     Updates a given statistics link.
+         *
+         *     destroy:
+         *     Removes the given statistics link.
+         */
+        post: operations["api_statisticslinks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/statisticslinks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description API endpoint for statistics links.
+         *
+         *     list:
+         *     Returns a list of all the existing statistics links.
+         *
+         *     retrieve:
+         *     Returns the given statistics link.
+         *
+         *     create:
+         *     Creates a new statistics link instance.
+         *
+         *     update:
+         *     Updates a given statistics link.
+         *
+         *     partial_update:
+         *     Updates a given statistics link.
+         *
+         *     destroy:
+         *     Removes the given statistics link.
+         */
+        get: operations["api_statisticslinks_retrieve"];
+        /**
+         * @description API endpoint for statistics links.
+         *
+         *     list:
+         *     Returns a list of all the existing statistics links.
+         *
+         *     retrieve:
+         *     Returns the given statistics link.
+         *
+         *     create:
+         *     Creates a new statistics link instance.
+         *
+         *     update:
+         *     Updates a given statistics link.
+         *
+         *     partial_update:
+         *     Updates a given statistics link.
+         *
+         *     destroy:
+         *     Removes the given statistics link.
+         */
+        put: operations["api_statisticslinks_update"];
+        post?: never;
+        /**
+         * @description API endpoint for statistics links.
+         *
+         *     list:
+         *     Returns a list of all the existing statistics links.
+         *
+         *     retrieve:
+         *     Returns the given statistics link.
+         *
+         *     create:
+         *     Creates a new statistics link instance.
+         *
+         *     update:
+         *     Updates a given statistics link.
+         *
+         *     partial_update:
+         *     Updates a given statistics link.
+         *
+         *     destroy:
+         *     Removes the given statistics link.
+         */
+        delete: operations["api_statisticslinks_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description API endpoint for statistics links.
+         *
+         *     list:
+         *     Returns a list of all the existing statistics links.
+         *
+         *     retrieve:
+         *     Returns the given statistics link.
+         *
+         *     create:
+         *     Creates a new statistics link instance.
+         *
+         *     update:
+         *     Updates a given statistics link.
+         *
+         *     partial_update:
+         *     Updates a given statistics link.
+         *
+         *     destroy:
+         *     Removes the given statistics link.
+         */
+        patch: operations["api_statisticslinks_partial_update"];
+        trace?: never;
+    };
+    "/api/users/current/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description User info endpoint. */
+        get: operations["api_users_current_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
-export type webhooks = Record<string, never>
+export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** @description Serializer for organizational area */
-    Area: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      group?: number | null
-      readonly permissions: string
-    }
-    /** @description Serializer for athletes. */
-    Athlete: {
-      readonly id: number
-      first_name: string
-      last_name: string
-      sport_id?: string | null
-      organization: number
-      readonly organization_info: components['schemas']['Organization']
-      additional_organizations?: number[]
-      /** Format: date */
-      date_of_birth?: string | null
-      gender: components['schemas']['AthleteGenderEnum']
-      readonly info: components['schemas']['AthleteInformation'][]
-      readonly permissions: string
-    }
-    /**
-     * @description * `M` - Man
-     *     * `W` - Woman
-     *     * `O` - Other
-     *     * `U` - Unknown
-     * @enum {string}
-     */
-    AthleteGenderEnum: 'M' | 'W' | 'O' | 'U'
-    /** @description Serializer for athletes additional information. */
-    AthleteInformation: {
-      readonly id: number
-      athlete: number
-      sport: string | null
-      type: string
-      value: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start?: string | null
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string | null
-      visibility?: components['schemas']['VisibilityEnum']
-      readonly permissions: string
-    }
-    /** @description Serializer for athletes to users without staff permissions */
-    AthleteLimited: {
-      readonly id: number
-      first_name: string
-      last_name: string
-      sport_id?: string | null
-      organization: number
-      readonly organization_info: components['schemas']['Organization']
-      additional_organizations?: number[]
-      readonly info: components['schemas']['AthleteInformation'][]
-    }
-    /** @description Serializer for athlete name and sport ID */
-    AthleteName: {
-      readonly id: number
-      first_name: string
-      last_name: string
-      sport_id?: string | null
-    }
-    /** @enum {unknown} */
-    BlankEnum: ''
-    /** @description Serializer for categories */
-    Category: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      division: number
-      readonly division_info: components['schemas']['Division']
-      /** Minimum age */
-      min_age?: number | null
-      /** Maximum age */
-      max_age?: number | null
-      gender?:
-        | components['schemas']['CategoryGenderEnum']
-        | components['schemas']['BlankEnum']
-        | components['schemas']['NullEnum']
-      /** Team category */
-      team?: boolean
-      /** Number of team members */
-      team_size?: number | null
-      historical?: boolean
-      readonly permissions: string
-    }
-    /**
-     * @description * `M` - Man
-     *     * `W` - Woman
-     *     * `O` - Other
-     * @enum {string}
-     */
-    CategoryGenderEnum: 'M' | 'W' | 'O'
-    /** @description Serializer for competitions */
-    Competition: {
-      readonly id: number
-      name: string
-      description?: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end: string
-      location: string
-      organization: number
-      readonly organization_info: components['schemas']['Organization']
-      event: number
-      readonly event_info: components['schemas']['EventLimited']
-      type: number
-      readonly type_info: components['schemas']['CompetitionType']
-      level: number
-      readonly level_info: components['schemas']['CompetitionLevel']
-      /** Layout type */
-      layout?: number
-      /** Edit lock */
-      locked?: boolean
-      public?: boolean
-      /** Trial competition */
-      trial?: boolean
-      approved?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for competition info in events */
-    CompetitionInfo: {
-      readonly id: number
-      date_start?: string
-      date_end?: string
-      readonly type: string
-      readonly level: string
-      public?: boolean
-    }
-    /** @description Serializer for competition layouts */
-    CompetitionLayout: {
-      readonly id: number
-      /** Layout type */
-      type: number
-      label: string
-      /** Result type name */
-      name: string
-      block: number
-      row: number
-      /** Column */
-      col: number
-      order?: number | null
-      /** Hide on smaller screen */
-      hide?: components['schemas']['HideEnum'] | components['schemas']['BlankEnum']
-      /** Show on larger screen */
-      show?: components['schemas']['ShowEnum'] | components['schemas']['BlankEnum']
-      readonly permissions: string
-    }
-    /** @description Serializer for competition levels */
-    CompetitionLevel: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      area_competition?: boolean
-      historical?: boolean
-      order?: number
-      requirements?: string
-      readonly permissions: string
-    }
-    /** @description Serializer for limited competition results */
-    CompetitionLimited: {
-      readonly id: number
-      name: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end: string
-      type: number
-      readonly type_info: components['schemas']['CompetitionType']
-      level: number
-      readonly level_info: components['schemas']['CompetitionLevel']
-      /** Edit lock */
-      locked?: boolean
-      public?: boolean
-      /** Trial competition */
-      trial?: boolean
-    }
-    /** @description Serializer for competition result types */
-    CompetitionResultType: {
-      readonly id: number
-      competition_type: number
-      name: string
-      abbreviation: string
-      /**
-       * Maximum result
-       * Format: decimal
-       */
-      max_result?: string | null
-      /**
-       * Minimum result
-       * Format: decimal
-       */
-      min_result?: string | null
-      readonly permissions: string
-    }
-    /** @description Limited serializer for competition result types */
-    CompetitionResultTypeLimited: {
-      readonly id: number
-      name: string
-      abbreviation: string
-    }
-    /** @description Serializer for competition types */
-    CompetitionType: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      number_of_rounds: number
-      /**
-       * Maximum result
-       * Format: decimal
-       */
-      max_result?: string | null
-      /**
-       * Minimum result
-       * Format: decimal
-       */
-      min_result?: string | null
-      sport?: number | null
-      /** Personal competition */
-      personal?: boolean
-      /** Team competition */
-      team?: boolean
-      /** Layout type */
-      layout?: number
-      requirements?: string
-      historical?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for divisions */
-    Division: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      sport?: number | null
-      order?: number
-      historical?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for events */
-    Event: {
-      readonly id: number
-      name: string
-      description?: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end: string
-      location: string
-      organization: number
-      readonly organization_info: components['schemas']['Organization']
-      public?: boolean
-      readonly competitions: components['schemas']['CompetitionInfo'][]
-      /** Edit lock */
-      locked?: boolean
-      approved?: boolean
-      readonly permissions: string
-      /** Competition categories */
-      categories?: string
-      optional_dates?: string
-      /** Format: uri */
-      web_page?: string
-      /**
-       * Invitation URL
-       * Format: uri
-       */
-      invitation?: string
-      /** Generic notes */
-      notes?: string
-      /** International competition */
-      international?: boolean
-      /** Safety plan exists */
-      safety_plan?: boolean
-      /** Terms and Conditions agreement */
-      toc_agreement?: boolean
-      include_competitions?: boolean
-    }
-    /** @description Serializer for event contacts */
-    EventContact: {
-      readonly id: number
-      event: number
-      readonly event_info: components['schemas']['EventLimited']
-      /** Contact type */
-      type: components['schemas']['TypeEnum']
-      athlete?: number | null
-      readonly athlete_info: components['schemas']['AthleteLimited']
-      first_name: string
-      last_name: string
-      /**
-       * Email address
-       * Format: email
-       */
-      email?: string
-      /** Phone number */
-      phone?: string
-    }
-    /** @description Limited info serializer for events */
-    EventLimited: {
-      readonly id: number
-      name: string
-      description?: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end: string
-    }
-    /**
-     * @description * `sm` - Small
-     *     * `md` - Medium
-     *     * `lg` - Large
-     *     * `xl` - Extra large
-     * @enum {string}
-     */
-    HideEnum: 'sm' | 'md' | 'lg' | 'xl'
-    /** @enum {unknown} */
-    NullEnum: null
-    /** @description Serializer for organizations */
-    Organization: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      external?: boolean
-      areas?: number[]
-      group?: number | null
-      sport_id?: string | null
-      historical?: boolean
-      readonly permissions: string
-    }
-    PaginatedAreaList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Area'][]
-    }
-    PaginatedAthleteInformationList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['AthleteInformation'][]
-    }
-    PaginatedAthleteLimitedList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=4
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=2
-       */
-      previous?: string | null
-      results: components['schemas']['AthleteLimited'][]
-    }
-    PaginatedCategoryList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Category'][]
-    }
-    PaginatedCompetitionLayoutList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['CompetitionLayout'][]
-    }
-    PaginatedCompetitionLevelList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['CompetitionLevel'][]
-    }
-    PaginatedCompetitionList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=4
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=2
-       */
-      previous?: string | null
-      results: components['schemas']['Competition'][]
-    }
-    PaginatedCompetitionResultTypeList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['CompetitionResultType'][]
-    }
-    PaginatedCompetitionTypeList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['CompetitionType'][]
-    }
-    PaginatedDivisionList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Division'][]
-    }
-    PaginatedEventContactList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['EventContact'][]
-    }
-    PaginatedEventList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=4
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=2
-       */
-      page: number
-      limit: number
-      previous?: string | null
-      results: components['schemas']['Event'][]
-    }
-    PaginatedOrganizationList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Organization'][]
-    }
-    PaginatedRecordLevelList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['RecordLevel'][]
-    }
-    PaginatedRecordList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Record'][]
-    }
-    PaginatedRecordListList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['RecordList'][]
-    }
-    PaginatedResultLimitedList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=4
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?page=2
-       */
-      previous?: string | null
-      results: components['schemas']['ResultLimited'][]
-    }
-    PaginatedResultList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Result'][]
-    }
-    PaginatedResultPartialList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['ResultPartial'][]
-    }
-    PaginatedSportList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['Sport'][]
-    }
-    PaginatedStatisticsLinkList: {
-      /** @example 123 */
-      count: number
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=400&limit=100
-       */
-      next?: string | null
-      /**
-       * Format: uri
-       * @example http://api.example.org/accounts/?offset=200&limit=100
-       */
-      previous?: string | null
-      results: components['schemas']['StatisticsLink'][]
-    }
-    /** @description Serializer for organizational area */
-    PatchedArea: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      group?: number | null
-      readonly permissions?: string
-    }
-    /** @description Serializer for athletes additional information. */
-    PatchedAthleteInformation: {
-      readonly id?: number
-      athlete?: number
-      sport?: string | null
-      type?: string
-      value?: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start?: string | null
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string | null
-      visibility?: components['schemas']['VisibilityEnum']
-      readonly permissions?: string
-    }
-    /** @description Serializer for athletes to users without staff permissions */
-    PatchedAthleteLimited: {
-      readonly id?: number
-      first_name?: string
-      last_name?: string
-      sport_id?: string | null
-      organization?: number
-      readonly organization_info?: components['schemas']['Organization']
-      additional_organizations?: number[]
-      readonly info?: components['schemas']['AthleteInformation'][]
-    }
-    /** @description Serializer for categories */
-    PatchedCategory: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      division?: number
-      readonly division_info?: components['schemas']['Division']
-      /** Minimum age */
-      min_age?: number | null
-      /** Maximum age */
-      max_age?: number | null
-      gender?:
-        | components['schemas']['CategoryGenderEnum']
-        | components['schemas']['BlankEnum']
-        | components['schemas']['NullEnum']
-      /** Team category */
-      team?: boolean
-      /** Number of team members */
-      team_size?: number | null
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for competitions */
-    PatchedCompetition: {
-      readonly id?: number
-      name?: string
-      description?: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start?: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string
-      location?: string
-      organization?: number
-      readonly organization_info?: components['schemas']['Organization']
-      event?: number
-      readonly event_info?: components['schemas']['EventLimited']
-      type?: number
-      readonly type_info?: components['schemas']['CompetitionType']
-      level?: number
-      readonly level_info?: components['schemas']['CompetitionLevel']
-      /** Layout type */
-      layout?: number
-      /** Edit lock */
-      locked?: boolean
-      public?: boolean
-      /** Trial competition */
-      trial?: boolean
-      approved?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for competition layouts */
-    PatchedCompetitionLayout: {
-      readonly id?: number
-      /** Layout type */
-      type?: number
-      label?: string
-      /** Result type name */
-      name?: string
-      block?: number
-      row?: number
-      /** Column */
-      col?: number
-      order?: number | null
-      /** Hide on smaller screen */
-      hide?: components['schemas']['HideEnum'] | components['schemas']['BlankEnum']
-      /** Show on larger screen */
-      show?: components['schemas']['ShowEnum'] | components['schemas']['BlankEnum']
-      readonly permissions?: string
-    }
-    /** @description Serializer for competition levels */
-    PatchedCompetitionLevel: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      area_competition?: boolean
-      historical?: boolean
-      order?: number
-      requirements?: string
-      readonly permissions?: string
-    }
-    /** @description Serializer for competition result types */
-    PatchedCompetitionResultType: {
-      readonly id?: number
-      competition_type?: number
-      name?: string
-      abbreviation?: string
-      /**
-       * Maximum result
-       * Format: decimal
-       */
-      max_result?: string | null
-      /**
-       * Minimum result
-       * Format: decimal
-       */
-      min_result?: string | null
-      readonly permissions?: string
-    }
-    /** @description Serializer for competition types */
-    PatchedCompetitionType: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      number_of_rounds?: number
-      /**
-       * Maximum result
-       * Format: decimal
-       */
-      max_result?: string | null
-      /**
-       * Minimum result
-       * Format: decimal
-       */
-      min_result?: string | null
-      sport?: number | null
-      /** Personal competition */
-      personal?: boolean
-      /** Team competition */
-      team?: boolean
-      /** Layout type */
-      layout?: number
-      requirements?: string
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for divisions */
-    PatchedDivision: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      sport?: number | null
-      order?: number
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for events */
-    PatchedEvent: {
-      readonly id?: number
-      name?: string
-      description?: string
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start?: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string
-      location?: string
-      organization?: number
-      readonly organization_info?: components['schemas']['Organization']
-      public?: boolean
-      readonly competitions?: components['schemas']['CompetitionInfo'][]
-      /** Edit lock */
-      locked?: boolean
-      approved?: boolean
-      readonly permissions?: string
-      /** Competition categories */
-      categories?: string
-      optional_dates?: string
-      /** Format: uri */
-      web_page?: string
-      /**
-       * Invitation URL
-       * Format: uri
-       */
-      invitation?: string
-      /** Generic notes */
-      notes?: string
-      /** International competition */
-      international?: boolean
-      /** Safety plan exists */
-      safety_plan?: boolean
-      /** Terms and Conditions agreement */
-      toc_agreement?: boolean
-    }
-    /** @description Serializer for event contacts */
-    PatchedEventContact: {
-      readonly id?: number
-      event?: number
-      readonly event_info?: components['schemas']['EventLimited']
-      /** Contact type */
-      type?: components['schemas']['TypeEnum']
-      athlete?: number | null
-      readonly athlete_info?: components['schemas']['AthleteLimited']
-      first_name?: string
-      last_name?: string
-      /**
-       * Email address
-       * Format: email
-       */
-      email?: string
-      /** Phone number */
-      phone?: string
-    }
-    /** @description Serializer for organizations */
-    PatchedOrganization: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      external?: boolean
-      areas?: number[]
-      group?: number | null
-      sport_id?: string | null
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for records. */
-    PatchedRecord: {
-      readonly id?: number
-      result?: number
-      partial_result?: number | null
-      level?: number
-      type?: number
-      category?: number
-      approved?: boolean
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start?: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string | null
-      info?: string
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for record levels. */
-    PatchedRecordLevel: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      levels?: number[]
-      types?: number[]
-      personal?: boolean
-      team?: boolean
-      decimals?: boolean
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for results */
-    PatchedResult: {
-      readonly id?: number
-      competition?: number
-      athlete?: number | null
-      team_members?: number[]
-      first_name?: string | null
-      last_name?: string | null
-      organization?: number | null
-      category?: number
-      elimination_category?: number | null
-      /** Format: decimal */
-      result?: string | null
-      /** Result decimals */
-      decimals?: number
-      result_code?: string
-      position?: number | null
-      /** Preliminary position */
-      position_pre?: number | null
-      approved?: boolean
-      /** Additional information */
-      info?: string | null
-      /** Team result */
-      team?: boolean
-      partial?: components['schemas']['ResultPartialNested'][]
-      readonly permissions?: string
-      dry_run?: boolean
-    }
-    /** @description Serializer for partial results */
-    PatchedResultPartial: {
-      readonly id?: number
-      result?: number
-      type?: number
-      order?: number
-      /** Format: decimal */
-      value?: string | null
-      /** Value decimals */
-      decimals?: number
-      code?: string
-      /** Format: time */
-      time?: string | null
-      /** Text value */
-      text?: string | null
-      readonly permissions?: string
-    }
-    /** @description Serializer for sports */
-    PatchedSport: {
-      readonly id?: number
-      name?: string
-      abbreviation?: string
-      suomisport_id?: number | null
-      order?: number
-      historical?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for statistics links */
-    PatchedStatisticsLink: {
-      readonly id?: number
-      group?: string
-      name?: string
-      description?: string
-      link?: string
-      highlight?: number | null
-      order?: number
-      public?: boolean
-      readonly permissions?: string
-    }
-    /** @description Serializer for records. */
-    Record: {
-      readonly id: number
-      result: number
-      partial_result?: number | null
-      level: number
-      type: number
-      category: number
-      approved?: boolean
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string | null
-      info?: string
-      historical?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for record levels. */
-    RecordLevel: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      levels: number[]
-      types: number[]
-      personal?: boolean
-      team?: boolean
-      decimals?: boolean
-      historical?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for limited records. */
-    RecordLimited: {
-      readonly id: number
-      readonly level: string
-      approved?: boolean
-      partial_result?: number | null
-      readonly category: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string | null
-      historical?: boolean
-    }
-    /** @description Serializer for listing records. */
-    RecordList: {
-      readonly id: number
-      readonly result: components['schemas']['ResultRecordList']
-      readonly partial_result: components['schemas']['ResultPartialLimited']
-      readonly level: string
-      type: number
-      readonly category: string
-      approved?: boolean
-      /**
-       * Start date
-       * Format: date
-       */
-      date_start: string
-      /**
-       * End date
-       * Format: date
-       */
-      date_end?: string | null
-      info?: string
-      historical?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for results */
-    Result: {
-      readonly id: number
-      competition: number
-      athlete?: number | null
-      team_members?: number[]
-      first_name?: string | null
-      last_name?: string | null
-      organization?: number | null
-      category: number
-      elimination_category?: number | null
-      /** Format: decimal */
-      result?: string | null
-      /** Result decimals */
-      decimals?: number
-      result_code?: string
-      position?: number | null
-      /** Preliminary position */
-      position_pre?: number | null
-      approved?: boolean
-      public?: boolean
-      /** Additional information */
-      info?: string | null
-      /** Team result */
-      team?: boolean
-      partial?: components['schemas']['ResultPartialNested'][]
-      readonly permissions: string
-      dry_run?: boolean
-    }
-    /** @description Serializer for a detailed information about single result */
-    ResultDetail: {
-      readonly id: number
-      readonly competition: components['schemas']['Competition']
-      readonly athlete: components['schemas']['Athlete']
-      readonly organization: string
-      readonly category: string
-      readonly elimination_category: string
-      /** Format: decimal */
-      result?: string | null
-      result_code?: string
-      position?: number | null
-      approved?: boolean
-      /** Additional information */
-      info?: string | null
-      readonly partial: components['schemas']['ResultPartial'][]
-    }
-    /** @description Serializer for limited result information */
-    ResultLimited: {
-      readonly id: number
-      readonly athlete: components['schemas']['AthleteLimited']
-      first_name?: string | null
-      last_name?: string | null
-      readonly team_members: components['schemas']['AthleteName'][]
-      readonly competition: components['schemas']['CompetitionLimited']
-      readonly organization: string
-      readonly category: string
-      readonly elimination_category: string
-      /** Format: decimal */
-      result?: string | null
-      result_code?: string
-      /** Result decimals */
-      decimals?: number
-      position?: number | null
-      /** Preliminary position */
-      position_pre?: number | null
-      readonly partial: components['schemas']['ResultPartialLimited'][]
-      approved?: boolean
-      public?: boolean
-      /** Team result */
-      team?: boolean
-      /** Additional information */
-      info?: string | null
-      readonly record: components['schemas']['RecordLimited'][]
-    }
-    /** @description Serializer for partial results */
-    ResultPartial: {
-      readonly id: number
-      result: number
-      type: number
-      order: number
-      /** Format: decimal */
-      value?: string | null
-      /** Value decimals */
-      decimals?: number
-      code?: string
-      /** Format: time */
-      time?: string | null
-      /** Text value */
-      text?: string | null
-      readonly permissions: string
-    }
-    /** @description Serializer for partial results with limited information */
-    ResultPartialLimited: {
-      readonly id: number
-      readonly type: components['schemas']['CompetitionResultTypeLimited']
-      order: number
-      /** Format: decimal */
-      value?: string | null
-      /** Value decimals */
-      decimals?: number
-      code?: string
-      /** Format: time */
-      time?: string | null
-      /** Text value */
-      text?: string | null
-    }
-    /** @description Serializer for nested partial result updates where validation is done in results serializer */
-    ResultPartialNested: {
-      readonly id: number
-      type: number
-      order: number
-      /** Format: decimal */
-      value?: string | null
-      /** Value decimals */
-      decimals?: number
-      code?: string
-      /** Format: time */
-      time?: string | null
-      /** Text value */
-      text?: string | null
-      readonly permissions: string
-    }
-    /** @description Serializer for limited result information */
-    ResultRecordList: {
-      readonly id: number
-      readonly athlete: components['schemas']['AthleteLimited']
-      first_name?: string | null
-      last_name?: string | null
-      readonly competition: components['schemas']['CompetitionLimited']
-      readonly organization: string
-      category: number
-      /** Format: decimal */
-      result?: string | null
-      /** Result decimals */
-      decimals?: number
-      /** Team result */
-      team?: boolean
-      readonly team_members: components['schemas']['AthleteLimited'][]
-      approved?: boolean
-    }
-    /**
-     * @description * `sm` - Small
-     *     * `md` - Medium
-     *     * `lg` - Large
-     *     * `xl` - Extra large
-     * @enum {string}
-     */
-    ShowEnum: 'sm' | 'md' | 'lg' | 'xl'
-    /** @description Serializer for sports */
-    Sport: {
-      readonly id: number
-      name: string
-      abbreviation: string
-      suomisport_id?: number | null
-      order?: number
-      historical?: boolean
-      readonly permissions: string
-    }
-    /** @description Serializer for statistics links */
-    StatisticsLink: {
-      readonly id: number
-      group: string
-      name: string
-      description?: string
-      link: string
-      highlight?: number | null
-      order?: number
-      public?: boolean
-      readonly permissions: string
-    }
-    CurrentUser: {
-      is_authenticated: boolean
-      is_superuser: boolean
-      is_staff: boolean
-      first_name: string
-      last_name: string
-      email: string
-      area_manager: number[]
-      sport_manager: number[]
-    }
-    /**
-     * @description * `contact` - Generic contact
-     *     * `manager` - Competition manager
-     *     * `chiefjudge` - Chief judge
-     *     * `chiefrange` - Chief range officer
-     *     * `technical` - Technical manager
-     *     * `range` - Range officer
-     * @enum {string}
-     */
-    TypeEnum: 'contact' | 'manager' | 'chiefjudge' | 'chiefrange' | 'technical' | 'range'
-    /**
-     * @description * `P` - Public
-     *     * `A` - Authenticated users
-     *     * `S` - Staff users
-     *     * `U` - Superuser only
-     * @enum {string}
-     */
-    VisibilityEnum: 'P' | 'A' | 'S' | 'U'
-  }
-  responses: never
-  parameters: never
-  requestBodies: never
-  headers: never
-  pathItems: never
-}
-export type $defs = Record<string, never>
-export interface operations {
-  api_areas_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedAreaList']
-        }
-      }
-    }
-  }
-  api_areas_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Area']
-        'application/x-www-form-urlencoded': components['schemas']['Area']
-        'multipart/form-data': components['schemas']['Area']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Area']
-        }
-      }
-    }
-  }
-  api_areas_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Area. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Area']
-        }
-      }
-    }
-  }
-  api_areas_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Area. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Area']
-        'application/x-www-form-urlencoded': components['schemas']['Area']
-        'multipart/form-data': components['schemas']['Area']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Area']
-        }
-      }
-    }
-  }
-  api_areas_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Area. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_areas_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Area. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedArea']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedArea']
-        'multipart/form-data': components['schemas']['PatchedArea']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Area']
-        }
-      }
-    }
-  }
-  api_athleteinformation_list: {
-    parameters: {
-      query?: {
-        athlete?: number
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedAthleteInformationList']
-        }
-      }
-    }
-  }
-  api_athleteinformation_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AthleteInformation']
-        'application/x-www-form-urlencoded': components['schemas']['AthleteInformation']
-        'multipart/form-data': components['schemas']['AthleteInformation']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteInformation']
-        }
-      }
-    }
-  }
-  api_athleteinformation_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this athlete information. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteInformation']
-        }
-      }
-    }
-  }
-  api_athleteinformation_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this athlete information. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AthleteInformation']
-        'application/x-www-form-urlencoded': components['schemas']['AthleteInformation']
-        'multipart/form-data': components['schemas']['AthleteInformation']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteInformation']
-        }
-      }
-    }
-  }
-  api_athleteinformation_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this athlete information. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_athleteinformation_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this athlete information. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedAthleteInformation']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedAthleteInformation']
-        'multipart/form-data': components['schemas']['PatchedAthleteInformation']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteInformation']
-        }
-      }
-    }
-  }
-  api_athletes_list: {
-    parameters: {
-      query?: {
-        first_name?: string
-        last_name?: string
-        /** @description Number of results to return per page. */
-        limit?: number
-        organization__abbreviation?: string
-        organization__id?: number
-        /** @description A page number within the paginated result set. */
-        page?: number
-        /** @description A search term. */
-        search?: string
-        sport_id?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedAthleteLimitedList']
-        }
-      }
-    }
-  }
-  api_athletes_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AthleteLimited']
-        'application/x-www-form-urlencoded': components['schemas']['AthleteLimited']
-        'multipart/form-data': components['schemas']['AthleteLimited']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteLimited']
-        }
-      }
-    }
-  }
-  api_athletes_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Athlete. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteLimited']
-        }
-      }
-    }
-  }
-  api_athletes_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Athlete. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AthleteLimited']
-        'application/x-www-form-urlencoded': components['schemas']['AthleteLimited']
-        'multipart/form-data': components['schemas']['AthleteLimited']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteLimited']
-        }
-      }
-    }
-  }
-  api_athletes_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Athlete. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_athletes_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Athlete. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedAthleteLimited']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedAthleteLimited']
-        'multipart/form-data': components['schemas']['PatchedAthleteLimited']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AthleteLimited']
-        }
-      }
-    }
-  }
-  api_categories_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-        sport?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedCategoryList']
-        }
-      }
-    }
-  }
-  api_categories_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Category']
-        'application/x-www-form-urlencoded': components['schemas']['Category']
-        'multipart/form-data': components['schemas']['Category']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Category']
-        }
-      }
-    }
-  }
-  api_categories_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Category. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Category']
-        }
-      }
-    }
-  }
-  api_categories_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Category. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Category']
-        'application/x-www-form-urlencoded': components['schemas']['Category']
-        'multipart/form-data': components['schemas']['Category']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Category']
-        }
-      }
-    }
-  }
-  api_categories_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Category. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_categories_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Category. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedCategory']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedCategory']
-        'multipart/form-data': components['schemas']['PatchedCategory']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Category']
-        }
-      }
-    }
-  }
-  api_competitionlayouts_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-        type?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedCompetitionLayoutList']
-        }
-      }
-    }
-  }
-  api_competitionlayouts_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionLayout']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionLayout']
-        'multipart/form-data': components['schemas']['CompetitionLayout']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLayout']
-        }
-      }
-    }
-  }
-  api_competitionlayouts_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition layout. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLayout']
-        }
-      }
-    }
-  }
-  api_competitionlayouts_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition layout. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionLayout']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionLayout']
-        'multipart/form-data': components['schemas']['CompetitionLayout']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLayout']
-        }
-      }
-    }
-  }
-  api_competitionlayouts_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition layout. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_competitionlayouts_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition layout. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedCompetitionLayout']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedCompetitionLayout']
-        'multipart/form-data': components['schemas']['PatchedCompetitionLayout']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLayout']
-        }
-      }
-    }
-  }
-  api_competitionlevels_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedCompetitionLevelList']
-        }
-      }
-    }
-  }
-  api_competitionlevels_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionLevel']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionLevel']
-        'multipart/form-data': components['schemas']['CompetitionLevel']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLevel']
-        }
-      }
-    }
-  }
-  api_competitionlevels_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLevel']
-        }
-      }
-    }
-  }
-  api_competitionlevels_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionLevel']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionLevel']
-        'multipart/form-data': components['schemas']['CompetitionLevel']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLevel']
-        }
-      }
-    }
-  }
-  api_competitionlevels_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_competitionlevels_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedCompetitionLevel']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedCompetitionLevel']
-        'multipart/form-data': components['schemas']['PatchedCompetitionLevel']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionLevel']
-        }
-      }
-    }
-  }
-  api_competitionresulttypes_list: {
-    parameters: {
-      query?: {
-        competition_type?: number
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedCompetitionResultTypeList']
-        }
-      }
-    }
-  }
-  api_competitionresulttypes_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionResultType']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionResultType']
-        'multipart/form-data': components['schemas']['CompetitionResultType']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionResultType']
-        }
-      }
-    }
-  }
-  api_competitionresulttypes_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionResultType']
-        }
-      }
-    }
-  }
-  api_competitionresulttypes_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionResultType']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionResultType']
-        'multipart/form-data': components['schemas']['CompetitionResultType']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionResultType']
-        }
-      }
-    }
-  }
-  api_competitionresulttypes_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_competitionresulttypes_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedCompetitionResultType']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedCompetitionResultType']
-        'multipart/form-data': components['schemas']['PatchedCompetitionResultType']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionResultType']
-        }
-      }
-    }
-  }
-  api_competitions_list: {
-    parameters: {
-      query?: {
-        approved?: boolean
-        end?: string
-        event?: number
-        /** @description Multiple values may be separated by commas. */
-        level?: number[]
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description Which field to use when ordering the results. */
-        ordering?: string
-        organization?: number
-        /** @description A page number within the paginated result set. */
-        page?: number
-        public?: boolean
-        /** @description A search term. */
-        search?: string
-        /** @description Multiple values may be separated by commas. */
-        sport?: number[]
-        start?: string
-        trial?: boolean
-        /** @description Multiple values may be separated by commas. */
-        type?: number[]
-        until?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedCompetitionList']
-        }
-      }
-    }
-  }
-  api_competitions_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Competition']
-        'application/x-www-form-urlencoded': components['schemas']['Competition']
-        'multipart/form-data': components['schemas']['Competition']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Competition']
-        }
-      }
-    }
-  }
-  api_competitions_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Competition']
-        }
-      }
-    }
-  }
-  api_competitions_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Competition']
-        'application/x-www-form-urlencoded': components['schemas']['Competition']
-        'multipart/form-data': components['schemas']['Competition']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Competition']
-        }
-      }
-    }
-  }
-  api_competitions_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_competitions_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedCompetition']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedCompetition']
-        'multipart/form-data': components['schemas']['PatchedCompetition']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Competition']
-        }
-      }
-    }
-  }
-  api_competitiontypes_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-        sport?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedCompetitionTypeList']
-        }
-      }
-    }
-  }
-  api_competitiontypes_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionType']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionType']
-        'multipart/form-data': components['schemas']['CompetitionType']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionType']
-        }
-      }
-    }
-  }
-  api_competitiontypes_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionType']
-        }
-      }
-    }
-  }
-  api_competitiontypes_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CompetitionType']
-        'application/x-www-form-urlencoded': components['schemas']['CompetitionType']
-        'multipart/form-data': components['schemas']['CompetitionType']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionType']
-        }
-      }
-    }
-  }
-  api_competitiontypes_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_competitiontypes_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Competition type. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedCompetitionType']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedCompetitionType']
-        'multipart/form-data': components['schemas']['PatchedCompetitionType']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CompetitionType']
-        }
-      }
-    }
-  }
-  api_divisions_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-        sport?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedDivisionList']
-        }
-      }
-    }
-  }
-  api_divisions_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Division']
-        'application/x-www-form-urlencoded': components['schemas']['Division']
-        'multipart/form-data': components['schemas']['Division']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Division']
-        }
-      }
-    }
-  }
-  api_divisions_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Division. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Division']
-        }
-      }
-    }
-  }
-  api_divisions_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Division. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Division']
-        'application/x-www-form-urlencoded': components['schemas']['Division']
-        'multipart/form-data': components['schemas']['Division']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Division']
-        }
-      }
-    }
-  }
-  api_divisions_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Division. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_divisions_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Division. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedDivision']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedDivision']
-        'multipart/form-data': components['schemas']['PatchedDivision']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Division']
-        }
-      }
-    }
-  }
-  api_eventcontacts_list: {
-    parameters: {
-      query?: {
-        athlete?: number
-        event?: number
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-        /** @description * `contact` - Generic contact
+    schemas: {
+        /** @description Serializer for organizational area */
+        Area: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            manager?: number | null;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for athletes. */
+        Athlete: {
+            readonly id: number;
+            first_name: string;
+            last_name: string;
+            sport_id?: string | null;
+            organization: number;
+            readonly organization_info: components["schemas"]["Organization"];
+            additional_organizations?: number[];
+            /** Format: date */
+            date_of_birth?: string | null;
+            gender: components["schemas"]["AthleteGenderEnum"];
+            readonly info: components["schemas"]["AthleteInformation"][];
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /**
+         * @description * `M` - Man
+         *     * `W` - Woman
+         *     * `O` - Other
+         *     * `U` - Unknown
+         * @enum {string}
+         */
+        AthleteGenderEnum: "M" | "W" | "O" | "U";
+        /** @description Serializer for athletes additional information. */
+        AthleteInformation: {
+            readonly id: number;
+            athlete: number;
+            sport: string | null;
+            type: string;
+            value: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start?: string | null;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string | null;
+            visibility?: components["schemas"]["VisibilityEnum"];
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for athletes to users without staff permissions */
+        AthleteLimited: {
+            readonly id: number;
+            first_name: string;
+            last_name: string;
+            sport_id?: string | null;
+            organization: number;
+            readonly organization_info: components["schemas"]["Organization"];
+            additional_organizations?: number[];
+            readonly info: components["schemas"]["AthleteInformation"][];
+        };
+        /** @description Serializer for athlete name and sport ID */
+        AthleteName: {
+            readonly id: number;
+            first_name: string;
+            last_name: string;
+            sport_id?: string | null;
+        };
+        /** @enum {unknown} */
+        BlankEnum: "";
+        /** @description Serializer for categories */
+        Category: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            division: number;
+            readonly division_info: components["schemas"]["Division"];
+            /** Minimum age */
+            min_age?: number | null;
+            /** Maximum age */
+            max_age?: number | null;
+            gender?: (components["schemas"]["CategoryGenderEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Team category */
+            team?: boolean;
+            /** Number of team members */
+            team_size?: number | null;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /**
+         * @description * `M` - Man
+         *     * `W` - Woman
+         *     * `O` - Other
+         * @enum {string}
+         */
+        CategoryGenderEnum: "M" | "W" | "O";
+        /** @description Serializer for competitions */
+        Competition: {
+            readonly id: number;
+            name: string;
+            description?: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end: string;
+            location: string;
+            organization: number;
+            readonly organization_info: components["schemas"]["Organization"];
+            event: number;
+            readonly event_info: components["schemas"]["EventLimited"];
+            type: number;
+            readonly type_info: components["schemas"]["CompetitionType"];
+            level: number;
+            readonly level_info: components["schemas"]["CompetitionLevel"];
+            /** Layout type */
+            layout?: number;
+            /** Edit lock */
+            locked?: boolean;
+            public?: boolean;
+            /** Trial competition */
+            trial?: boolean;
+            approved?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+            /** Has public results */
+            readonly has_results: boolean;
+        };
+        /** @description Serializer for competition info in events */
+        CompetitionInfo: {
+            readonly id: number;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end: string;
+            readonly type: string;
+            readonly sport: number;
+            readonly level: string;
+            approved?: boolean;
+            public?: boolean;
+        };
+        /** @description Serializer for competition layouts */
+        CompetitionLayout: {
+            readonly id: number;
+            /** Layout type */
+            type: number;
+            label: string;
+            /** Result type name */
+            name: string;
+            block: number;
+            row: number;
+            /** Column */
+            col: number;
+            order?: number | null;
+            /** Hide on smaller screen */
+            hide?: components["schemas"]["SizeChoicesEnum"] | components["schemas"]["BlankEnum"];
+            /** Show on larger screen */
+            show?: components["schemas"]["SizeChoicesEnum"] | components["schemas"]["BlankEnum"];
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for competition levels */
+        CompetitionLevel: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            area_competition?: boolean;
+            historical?: boolean;
+            order?: number;
+            requirements?: string;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for limited competition results */
+        CompetitionLimited: {
+            readonly id: number;
+            name: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end: string;
+            type: number;
+            readonly type_info: components["schemas"]["CompetitionType"];
+            level: number;
+            readonly level_info: components["schemas"]["CompetitionLevel"];
+            /** Edit lock */
+            locked?: boolean;
+            public?: boolean;
+            /** Trial competition */
+            trial?: boolean;
+        };
+        /** @description Serializer for competition result types */
+        CompetitionResultType: {
+            readonly id: number;
+            competition_type: number;
+            name: string;
+            abbreviation: string;
+            /**
+             * Maximum result
+             * Format: decimal
+             */
+            max_result?: string | null;
+            /**
+             * Minimum result
+             * Format: decimal
+             */
+            min_result?: string | null;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Limited serializer for competition result types */
+        CompetitionResultTypeLimited: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+        };
+        /** @description Serializer for competition types */
+        CompetitionType: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            number_of_rounds: number;
+            /**
+             * Maximum result
+             * Format: decimal
+             */
+            max_result?: string | null;
+            /**
+             * Minimum result
+             * Format: decimal
+             */
+            min_result?: string | null;
+            sport?: number | null;
+            /** Personal competition */
+            personal?: boolean;
+            /** Team competition */
+            team?: boolean;
+            /** Layout type */
+            layout?: number;
+            requirements?: string;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for divisions */
+        Division: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            sport?: number | null;
+            order?: number;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for events */
+        Event: {
+            readonly id: number;
+            name: string;
+            description?: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end: string;
+            location: string;
+            organization: number;
+            readonly organization_info: components["schemas"]["Organization"];
+            public?: boolean;
+            readonly competitions: components["schemas"]["CompetitionInfo"][];
+            /** Edit lock */
+            locked?: boolean;
+            approved?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+            /** Competition categories */
+            categories?: string;
+            optional_dates?: string;
+            web_page?: string;
+            /** Invitation URL */
+            invitation?: string;
+            /** Generic notes */
+            notes?: string;
+            /** International competition */
+            international?: boolean;
+            /** Safety plan exists */
+            safety_plan?: boolean;
+            /** Terms and Conditions agreement */
+            toc_agreement?: boolean;
+            /** Has public results */
+            readonly has_results: boolean;
+        };
+        /** @description Serializer for event contacts */
+        EventContact: {
+            readonly id: number;
+            event: number;
+            readonly event_info: components["schemas"]["EventLimited"];
+            /** Contact type */
+            type: components["schemas"]["TypeEnum"];
+            athlete?: number | null;
+            readonly athlete_info: components["schemas"]["AthleteLimited"];
+            first_name: string;
+            last_name: string;
+            /** Email address */
+            email?: string;
+            /** Phone number */
+            phone?: string;
+        };
+        /** @description Limited info serializer for events */
+        EventLimited: {
+            readonly id: number;
+            name: string;
+            description?: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end: string;
+        };
+        /** @enum {unknown} */
+        NullEnum: null;
+        /** @description Serializer for organizations */
+        Organization: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            external?: boolean;
+            areas?: number[];
+            group?: number | null;
+            sport_id?: string | null;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        PaginatedAreaList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Area"][];
+        };
+        PaginatedAthleteInformationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["AthleteInformation"][];
+        };
+        PaginatedAthleteLimitedList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AthleteLimited"][];
+        };
+        PaginatedCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Category"][];
+        };
+        PaginatedCompetitionLayoutList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["CompetitionLayout"][];
+        };
+        PaginatedCompetitionLevelList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["CompetitionLevel"][];
+        };
+        PaginatedCompetitionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Competition"][];
+        };
+        PaginatedCompetitionResultTypeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["CompetitionResultType"][];
+        };
+        PaginatedCompetitionTypeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["CompetitionType"][];
+        };
+        PaginatedDivisionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Division"][];
+        };
+        PaginatedEventContactList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["EventContact"][];
+        };
+        PaginatedEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Event"][];
+        };
+        PaginatedOrganizationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Organization"][];
+        };
+        PaginatedRecordLevelList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["RecordLevel"][];
+        };
+        PaginatedRecordList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Record"][];
+        };
+        PaginatedRecordListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["RecordList"][];
+        };
+        PaginatedResultLimitedList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ResultLimited"][];
+        };
+        PaginatedResultList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Result"][];
+        };
+        PaginatedResultPartialList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["ResultPartial"][];
+        };
+        PaginatedSportList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["Sport"][];
+        };
+        PaginatedStatisticsLinkList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=400&limit=100
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?offset=200&limit=100
+             */
+            previous?: string | null;
+            results: components["schemas"]["StatisticsLink"][];
+        };
+        /** @description Serializer for organizational area */
+        PatchedArea: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            manager?: number | null;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for athletes additional information. */
+        PatchedAthleteInformation: {
+            readonly id?: number;
+            athlete?: number;
+            sport?: string | null;
+            type?: string;
+            value?: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start?: string | null;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string | null;
+            visibility?: components["schemas"]["VisibilityEnum"];
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for athletes to users without staff permissions */
+        PatchedAthleteLimited: {
+            readonly id?: number;
+            first_name?: string;
+            last_name?: string;
+            sport_id?: string | null;
+            organization?: number;
+            readonly organization_info?: components["schemas"]["Organization"];
+            additional_organizations?: number[];
+            readonly info?: components["schemas"]["AthleteInformation"][];
+        };
+        /** @description Serializer for categories */
+        PatchedCategory: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            division?: number;
+            readonly division_info?: components["schemas"]["Division"];
+            /** Minimum age */
+            min_age?: number | null;
+            /** Maximum age */
+            max_age?: number | null;
+            gender?: (components["schemas"]["CategoryGenderEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Team category */
+            team?: boolean;
+            /** Number of team members */
+            team_size?: number | null;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for competitions */
+        PatchedCompetition: {
+            readonly id?: number;
+            name?: string;
+            description?: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start?: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string;
+            location?: string;
+            organization?: number;
+            readonly organization_info?: components["schemas"]["Organization"];
+            event?: number;
+            readonly event_info?: components["schemas"]["EventLimited"];
+            type?: number;
+            readonly type_info?: components["schemas"]["CompetitionType"];
+            level?: number;
+            readonly level_info?: components["schemas"]["CompetitionLevel"];
+            /** Layout type */
+            layout?: number;
+            /** Edit lock */
+            locked?: boolean;
+            public?: boolean;
+            /** Trial competition */
+            trial?: boolean;
+            approved?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+            /** Has public results */
+            readonly has_results?: boolean;
+        };
+        /** @description Serializer for competition layouts */
+        PatchedCompetitionLayout: {
+            readonly id?: number;
+            /** Layout type */
+            type?: number;
+            label?: string;
+            /** Result type name */
+            name?: string;
+            block?: number;
+            row?: number;
+            /** Column */
+            col?: number;
+            order?: number | null;
+            /** Hide on smaller screen */
+            hide?: components["schemas"]["SizeChoicesEnum"] | components["schemas"]["BlankEnum"];
+            /** Show on larger screen */
+            show?: components["schemas"]["SizeChoicesEnum"] | components["schemas"]["BlankEnum"];
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for competition levels */
+        PatchedCompetitionLevel: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            area_competition?: boolean;
+            historical?: boolean;
+            order?: number;
+            requirements?: string;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for competition result types */
+        PatchedCompetitionResultType: {
+            readonly id?: number;
+            competition_type?: number;
+            name?: string;
+            abbreviation?: string;
+            /**
+             * Maximum result
+             * Format: decimal
+             */
+            max_result?: string | null;
+            /**
+             * Minimum result
+             * Format: decimal
+             */
+            min_result?: string | null;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for competition types */
+        PatchedCompetitionType: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            number_of_rounds?: number;
+            /**
+             * Maximum result
+             * Format: decimal
+             */
+            max_result?: string | null;
+            /**
+             * Minimum result
+             * Format: decimal
+             */
+            min_result?: string | null;
+            sport?: number | null;
+            /** Personal competition */
+            personal?: boolean;
+            /** Team competition */
+            team?: boolean;
+            /** Layout type */
+            layout?: number;
+            requirements?: string;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for divisions */
+        PatchedDivision: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            sport?: number | null;
+            order?: number;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for event contacts */
+        PatchedEventContact: {
+            readonly id?: number;
+            event?: number;
+            readonly event_info?: components["schemas"]["EventLimited"];
+            /** Contact type */
+            type?: components["schemas"]["TypeEnum"];
+            athlete?: number | null;
+            readonly athlete_info?: components["schemas"]["AthleteLimited"];
+            first_name?: string;
+            last_name?: string;
+            /** Email address */
+            email?: string;
+            /** Phone number */
+            phone?: string;
+        };
+        /** @description Serializer for events */
+        PatchedEventPatchSchema: {
+            readonly id?: number;
+            name?: string;
+            description?: string;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start?: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string;
+            location?: string;
+            organization?: number;
+            readonly organization_info?: components["schemas"]["Organization"];
+            public?: boolean;
+            readonly competitions?: components["schemas"]["CompetitionInfo"][];
+            /** Edit lock */
+            locked?: boolean;
+            approved?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+            /** Competition categories */
+            categories?: string;
+            optional_dates?: string;
+            web_page?: string;
+            /** Invitation URL */
+            invitation?: string;
+            /** Generic notes */
+            notes?: string;
+            /** International competition */
+            international?: boolean;
+            /** Safety plan exists */
+            safety_plan?: boolean;
+            /** Terms and Conditions agreement */
+            toc_agreement?: boolean;
+            /** Has public results */
+            readonly has_results?: boolean;
+            /** @description Apply public, locked, and approved changes to competitions too. */
+            include_competitions?: boolean;
+        };
+        /** @description Serializer for organizations */
+        PatchedOrganization: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            external?: boolean;
+            areas?: number[];
+            group?: number | null;
+            sport_id?: string | null;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for records. */
+        PatchedRecord: {
+            readonly id?: number;
+            result?: number;
+            partial_result?: number | null;
+            level?: number;
+            type?: number;
+            category?: number;
+            approved?: boolean;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start?: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string | null;
+            info?: string;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for record levels. */
+        PatchedRecordLevel: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            levels?: number[];
+            types?: number[];
+            personal?: boolean;
+            team?: boolean;
+            decimals?: boolean;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for results */
+        PatchedResult: {
+            readonly id?: number;
+            competition?: number;
+            athlete?: number | null;
+            team_members?: number[];
+            first_name?: string | null;
+            last_name?: string | null;
+            organization?: number | null;
+            category?: number;
+            elimination_category?: number | null;
+            /** Format: decimal */
+            result?: string | null;
+            /** Result decimals */
+            decimals?: number;
+            result_code?: string;
+            position?: number | null;
+            /** Preliminary position */
+            position_pre?: number | null;
+            approved?: boolean;
+            public?: boolean;
+            /** Additional information */
+            info?: string | null;
+            /** Team result */
+            team?: boolean;
+            partial?: components["schemas"]["ResultPartialNested"][];
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+            dry_run?: boolean;
+        };
+        /** @description Serializer for partial results */
+        PatchedResultPartial: {
+            readonly id?: number;
+            result?: number;
+            type?: number;
+            order?: number;
+            /** Format: decimal */
+            value?: string | null;
+            /** Value decimals */
+            decimals?: number;
+            code?: string;
+            /** Format: time */
+            time?: string | null;
+            /** Text value */
+            text?: string | null;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for sports */
+        PatchedSport: {
+            readonly id?: number;
+            name?: string;
+            abbreviation?: string;
+            suomisport_id?: number | null;
+            order?: number;
+            historical?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for statistics links */
+        PatchedStatisticsLink: {
+            readonly id?: number;
+            group?: string;
+            name?: string;
+            description?: string;
+            link?: string;
+            highlight?: number | null;
+            order?: number;
+            public?: boolean;
+            readonly permissions?: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for records. */
+        Record: {
+            readonly id: number;
+            result: number;
+            partial_result?: number | null;
+            level: number;
+            type: number;
+            category: number;
+            approved?: boolean;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string | null;
+            info?: string;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for record levels. */
+        RecordLevel: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            levels: number[];
+            types: number[];
+            personal?: boolean;
+            team?: boolean;
+            decimals?: boolean;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for limited records. */
+        RecordLimited: {
+            readonly id: number;
+            readonly level: string;
+            approved?: boolean;
+            partial_result?: number | null;
+            readonly category: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string | null;
+            historical?: boolean;
+        };
+        /** @description Serializer for listing records. */
+        RecordList: {
+            readonly id: number;
+            readonly result: components["schemas"]["ResultRecordList"];
+            readonly partial_result: components["schemas"]["ResultPartialLimited"];
+            readonly level: string;
+            type: number;
+            readonly category: string;
+            approved?: boolean;
+            /**
+             * Start date
+             * Format: date
+             */
+            date_start: string;
+            /**
+             * End date
+             * Format: date
+             */
+            date_end?: string | null;
+            info?: string;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for results */
+        Result: {
+            readonly id: number;
+            competition: number;
+            athlete?: number | null;
+            team_members?: number[];
+            first_name?: string | null;
+            last_name?: string | null;
+            organization?: number | null;
+            category: number;
+            elimination_category?: number | null;
+            /** Format: decimal */
+            result?: string | null;
+            /** Result decimals */
+            decimals?: number;
+            result_code?: string;
+            position?: number | null;
+            /** Preliminary position */
+            position_pre?: number | null;
+            approved?: boolean;
+            public?: boolean;
+            /** Additional information */
+            info?: string | null;
+            /** Team result */
+            team?: boolean;
+            partial?: components["schemas"]["ResultPartialNested"][];
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+            dry_run?: boolean;
+        };
+        /** @description Serializer for a detailed information about single result */
+        ResultDetail: {
+            readonly id: number;
+            readonly competition: components["schemas"]["Competition"];
+            readonly athlete: components["schemas"]["Athlete"];
+            readonly organization: string;
+            readonly category: string;
+            readonly elimination_category: string;
+            /** Format: decimal */
+            result?: string | null;
+            result_code?: string;
+            position?: number | null;
+            approved?: boolean;
+            /** Additional information */
+            info?: string | null;
+            readonly partial: components["schemas"]["ResultPartial"][];
+        };
+        /** @description Serializer for limited result information */
+        ResultLimited: {
+            readonly id: number;
+            readonly athlete: components["schemas"]["AthleteLimited"];
+            first_name?: string | null;
+            last_name?: string | null;
+            readonly team_members: components["schemas"]["AthleteName"][];
+            readonly competition: components["schemas"]["CompetitionLimited"];
+            readonly organization: string;
+            readonly category: string;
+            readonly elimination_category: string;
+            /** Format: decimal */
+            result?: string | null;
+            result_code?: string;
+            /** Result decimals */
+            decimals?: number;
+            position?: number | null;
+            /** Preliminary position */
+            position_pre?: number | null;
+            readonly partial: components["schemas"]["ResultPartialLimited"][];
+            approved?: boolean;
+            public?: boolean;
+            /** Team result */
+            team?: boolean;
+            /** Additional information */
+            info?: string | null;
+            readonly record: components["schemas"]["RecordLimited"][];
+        };
+        /** @description Serializer for partial results */
+        ResultPartial: {
+            readonly id: number;
+            result: number;
+            type: number;
+            order: number;
+            /** Format: decimal */
+            value?: string | null;
+            /** Value decimals */
+            decimals?: number;
+            code?: string;
+            /** Format: time */
+            time?: string | null;
+            /** Text value */
+            text?: string | null;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for partial results with limited information */
+        ResultPartialLimited: {
+            readonly id: number;
+            readonly type: components["schemas"]["CompetitionResultTypeLimited"];
+            order: number;
+            /** Format: decimal */
+            value?: string | null;
+            /** Value decimals */
+            decimals?: number;
+            code?: string;
+            /** Format: time */
+            time?: string | null;
+            /** Text value */
+            text?: string | null;
+        };
+        /** @description Serializer for nested partial result updates where validation is done in results serializer */
+        ResultPartialNested: {
+            readonly id: number;
+            type: number;
+            order: number;
+            /** Format: decimal */
+            value?: string | null;
+            /** Value decimals */
+            decimals?: number;
+            code?: string;
+            /** Format: time */
+            time?: string | null;
+            /** Text value */
+            text?: string | null;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for limited result information */
+        ResultRecordList: {
+            readonly id: number;
+            readonly athlete: components["schemas"]["AthleteLimited"];
+            first_name?: string | null;
+            last_name?: string | null;
+            readonly competition: components["schemas"]["CompetitionLimited"];
+            readonly organization: string;
+            category: number;
+            /** Format: decimal */
+            result?: string | null;
+            /** Result decimals */
+            decimals?: number;
+            /** Team result */
+            team?: boolean;
+            readonly team_members: components["schemas"]["AthleteLimited"][];
+            approved?: boolean;
+        };
+        /**
+         * @description * `sm` - Small
+         *     * `md` - Medium
+         *     * `lg` - Large
+         *     * `xl` - Extra large
+         * @enum {string}
+         */
+        SizeChoicesEnum: "sm" | "md" | "lg" | "xl";
+        /** @description Serializer for sports */
+        Sport: {
+            readonly id: number;
+            name: string;
+            abbreviation: string;
+            suomisport_id?: number | null;
+            order?: number;
+            historical?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /** @description Serializer for statistics links */
+        StatisticsLink: {
+            readonly id: number;
+            group: string;
+            name: string;
+            description?: string;
+            link: string;
+            highlight?: number | null;
+            order?: number;
+            public?: boolean;
+            readonly permissions: {
+                create?: boolean;
+                update?: boolean;
+                write?: boolean;
+                read?: boolean;
+            };
+        };
+        /**
+         * @description * `contact` - Generic contact
          *     * `manager` - Competition manager
          *     * `chiefjudge` - Chief judge
          *     * `chiefrange` - Chief range officer
          *     * `technical` - Technical manager
-         *     * `range` - Range officer */
-        type?: 'chiefjudge' | 'chiefrange' | 'contact' | 'manager' | 'range' | 'technical'
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedEventContactList']
-        }
-      }
-    }
-  }
-  api_eventcontacts_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['EventContact']
-        'application/x-www-form-urlencoded': components['schemas']['EventContact']
-        'multipart/form-data': components['schemas']['EventContact']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['EventContact']
-        }
-      }
-    }
-  }
-  api_eventcontacts_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this event contact. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['EventContact']
-        }
-      }
-    }
-  }
-  api_eventcontacts_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this event contact. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['EventContact']
-        'application/x-www-form-urlencoded': components['schemas']['EventContact']
-        'multipart/form-data': components['schemas']['EventContact']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['EventContact']
-        }
-      }
-    }
-  }
-  api_eventcontacts_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this event contact. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_eventcontacts_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this event contact. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedEventContact']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedEventContact']
-        'multipart/form-data': components['schemas']['PatchedEventContact']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['EventContact']
-        }
-      }
-    }
-  }
-  api_events_list: {
-    parameters: {
-      query?: {
-        approved?: boolean
-        end?: string
-        /** @description Multiple values may be separated by commas. */
-        level?: number[]
-        /** @description Number of results to return per page. */
-        limit?: number
-        name?: string
-        /** @description Which field to use when ordering the results. */
-        ordering?: string
-        organization?: number
-        /** @description A page number within the paginated result set. */
-        page?: number
-        public?: boolean
-        /** @description A search term. */
-        search?: string
-        /** @description Multiple values may be separated by commas. */
-        sport?: number[]
-        start?: string
-        /** @description Multiple values may be separated by commas. */
-        type?: number[]
-        until?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedEventList']
-        }
-      }
-    }
-  }
-  api_events_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Event']
-        'application/x-www-form-urlencoded': components['schemas']['Event']
-        'multipart/form-data': components['schemas']['Event']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Event']
-        }
-      }
-    }
-  }
-  api_events_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Event. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Event']
-        }
-      }
-    }
-  }
-  api_events_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Event. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Event']
-        'application/x-www-form-urlencoded': components['schemas']['Event']
-        'multipart/form-data': components['schemas']['Event']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Event']
-        }
-      }
-    }
-  }
-  api_events_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Event. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_events_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Event. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedEvent']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedEvent']
-        'multipart/form-data': components['schemas']['PatchedEvent']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Event']
-        }
-      }
-    }
-  }
-  api_organizations_list: {
-    parameters: {
-      query?: {
-        abbreviation?: string
-        external?: boolean
-        historical?: boolean
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedOrganizationList']
-        }
-      }
-    }
-  }
-  api_organizations_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Organization']
-        'application/x-www-form-urlencoded': components['schemas']['Organization']
-        'multipart/form-data': components['schemas']['Organization']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Organization']
-        }
-      }
-    }
-  }
-  api_organizations_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Organization. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Organization']
-        }
-      }
-    }
-  }
-  api_organizations_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Organization. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Organization']
-        'application/x-www-form-urlencoded': components['schemas']['Organization']
-        'multipart/form-data': components['schemas']['Organization']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Organization']
-        }
-      }
-    }
-  }
-  api_organizations_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Organization. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_organizations_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Organization. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedOrganization']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedOrganization']
-        'multipart/form-data': components['schemas']['PatchedOrganization']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Organization']
-        }
-      }
-    }
-  }
-  api_partialresults_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedResultPartialList']
-        }
-      }
-    }
-  }
-  api_partialresults_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ResultPartial']
-        'application/x-www-form-urlencoded': components['schemas']['ResultPartial']
-        'multipart/form-data': components['schemas']['ResultPartial']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ResultPartial']
-        }
-      }
-    }
-  }
-  api_partialresults_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Partial result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ResultPartial']
-        }
-      }
-    }
-  }
-  api_partialresults_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Partial result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ResultPartial']
-        'application/x-www-form-urlencoded': components['schemas']['ResultPartial']
-        'multipart/form-data': components['schemas']['ResultPartial']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ResultPartial']
-        }
-      }
-    }
-  }
-  api_partialresults_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Partial result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_partialresults_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Partial result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedResultPartial']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedResultPartial']
-        'multipart/form-data': components['schemas']['PatchedResultPartial']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ResultPartial']
-        }
-      }
-    }
-  }
-  api_recordlevels_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedRecordLevelList']
-        }
-      }
-    }
-  }
-  api_recordlevels_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RecordLevel']
-        'application/x-www-form-urlencoded': components['schemas']['RecordLevel']
-        'multipart/form-data': components['schemas']['RecordLevel']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['RecordLevel']
-        }
-      }
-    }
-  }
-  api_recordlevels_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['RecordLevel']
-        }
-      }
-    }
-  }
-  api_recordlevels_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RecordLevel']
-        'application/x-www-form-urlencoded': components['schemas']['RecordLevel']
-        'multipart/form-data': components['schemas']['RecordLevel']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['RecordLevel']
-        }
-      }
-    }
-  }
-  api_recordlevels_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_recordlevels_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record level. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedRecordLevel']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedRecordLevel']
-        'multipart/form-data': components['schemas']['PatchedRecordLevel']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['RecordLevel']
-        }
-      }
-    }
-  }
-  api_recordlist_list: {
-    parameters: {
-      query?: {
-        approved?: boolean
-        /** @description Multiple values may be separated by commas. */
-        category?: number[]
-        /** @description Multiple values may be separated by commas. */
-        division?: number[]
-        end?: string
-        historical?: boolean
-        /** @description Multiple values may be separated by commas. */
-        level?: number[]
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description Ordering
-         *
-         *     * `type` - Type
-         *     * `-type` - Type (descending)
-         *     * `category` - Category
-         *     * `-category` - Category (descending)
-         *     * `approved` - Approved
-         *     * `-approved` - Approved (descending)
-         *     * `level` - Level
-         *     * `-level` - Level (descending) */
-        o?: (
-          | '-approved'
-          | '-category'
-          | '-level'
-          | '-type'
-          | 'approved'
-          | 'category'
-          | 'level'
-          | 'type'
-        )[]
-        /** @description The initial index from which to return the results. */
-        offset?: number
-        /** @description Multiple values may be separated by commas. */
-        sport?: number[]
-        start?: string
-        /** @description Multiple values may be separated by commas. */
-        type?: number[]
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedRecordListList']
-        }
-      }
-    }
-  }
-  api_records_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedRecordList']
-        }
-      }
-    }
-  }
-  api_records_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Record']
-        'application/x-www-form-urlencoded': components['schemas']['Record']
-        'multipart/form-data': components['schemas']['Record']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Record']
-        }
-      }
-    }
-  }
-  api_records_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Record']
-        }
-      }
-    }
-  }
-  api_records_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Record']
-        'application/x-www-form-urlencoded': components['schemas']['Record']
-        'multipart/form-data': components['schemas']['Record']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Record']
-        }
-      }
-    }
-  }
-  api_records_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_records_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Record. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedRecord']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedRecord']
-        'multipart/form-data': components['schemas']['PatchedRecord']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Record']
-        }
-      }
-    }
-  }
-  api_resultdetail_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ResultDetail']
-        }
-      }
-    }
-  }
-  api_resultlist_list: {
-    parameters: {
-      query?: {
-        /** @description Limit to approved results. */
-        approved?: boolean
-        /** @description Multiple values may be separated by commas. */
-        athlete?: number
-        /** @description Multiple values may be separated by commas. */
-        category?: number
-        /** @description Multiple values may be separated by commas. */
-        competition?: number
-        /** @description Multiple values may be separated by commas. */
-        division?: number
-        /** @description Date in %Y-%m-%d (i.e. 2019-01-01) format. */
-        end_date?: string
-        /** @description Include external athletes. */
-        external?: boolean
-        /** @description Include only fields in results. Use != for excluding fields. */
-        fields?: string
-        /** @description Sum of x best results by athlete. */
-        group_results?: number
-        /** @description Multiple values may be separated by commas. */
-        level?: number
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description Which field to use when ordering the results. */
-        ordering?: string
-        /** @description Multiple values may be separated by commas. */
-        organization?: number
-        /** @description A page number within the paginated result set. */
-        page?: number
-        /** @description Result greater or equal than. */
-        result_gte?: number
-        /** @description Result less or equal than. */
-        result_lte?: number
-        /** @description Multiple values may be separated by commas. */
-        sport?: number
-        /** @description Date in %Y-%m-%d (i.e. 2019-01-01) format. */
-        start_date?: string
-        /** @description Limit to trial competitions. */
-        trial?: boolean
-        /** @description Multiple values may be separated by commas. */
-        type?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedResultLimitedList']
-        }
-      }
-    }
-  }
-  api_results_list: {
-    parameters: {
-      query?: {
-        competition?: number
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedResultList']
-        }
-      }
-    }
-  }
-  api_results_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Result']
-        'application/x-www-form-urlencoded': components['schemas']['Result']
-        'multipart/form-data': components['schemas']['Result']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Result']
-        }
-      }
-    }
-  }
-  api_results_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Result']
-        }
-      }
-    }
-  }
-  api_results_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Result']
-        'application/x-www-form-urlencoded': components['schemas']['Result']
-        'multipart/form-data': components['schemas']['Result']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Result']
-        }
-      }
-    }
-  }
-  api_results_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_results_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Result. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedResult']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedResult']
-        'multipart/form-data': components['schemas']['PatchedResult']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Result']
-        }
-      }
-    }
-  }
-  api_sal_pohjolanmalja_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        year: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': {
-            results?: {
-              organization?: {
-                id?: number
-                name?: string
-                abbreviation?: string
-              }
-              value?: number
-            }[]
-          }
-        }
-      }
-    }
-  }
-  api_sports_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedSportList']
-        }
-      }
-    }
-  }
-  api_sports_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Sport']
-        'application/x-www-form-urlencoded': components['schemas']['Sport']
-        'multipart/form-data': components['schemas']['Sport']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Sport']
-        }
-      }
-    }
-  }
-  api_sports_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Sport. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Sport']
-        }
-      }
-    }
-  }
-  api_sports_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Sport. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['Sport']
-        'application/x-www-form-urlencoded': components['schemas']['Sport']
-        'multipart/form-data': components['schemas']['Sport']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Sport']
-        }
-      }
-    }
-  }
-  api_sports_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Sport. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_sports_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Sport. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedSport']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedSport']
-        'multipart/form-data': components['schemas']['PatchedSport']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Sport']
-        }
-      }
-    }
-  }
-  api_statisticslinks_list: {
-    parameters: {
-      query?: {
-        /** @description Number of results to return per page. */
-        limit?: number
-        /** @description The initial index from which to return the results. */
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['PaginatedStatisticsLinkList']
-        }
-      }
-    }
-  }
-  api_statisticslinks_create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StatisticsLink']
-        'application/x-www-form-urlencoded': components['schemas']['StatisticsLink']
-        'multipart/form-data': components['schemas']['StatisticsLink']
-      }
-    }
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['StatisticsLink']
-        }
-      }
-    }
-  }
-  api_statisticslinks_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Statistics link. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['StatisticsLink']
-        }
-      }
-    }
-  }
-  api_statisticslinks_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Statistics link. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StatisticsLink']
-        'application/x-www-form-urlencoded': components['schemas']['StatisticsLink']
-        'multipart/form-data': components['schemas']['StatisticsLink']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['StatisticsLink']
-        }
-      }
-    }
-  }
-  api_statisticslinks_destroy: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Statistics link. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  api_statisticslinks_partial_update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /** @description A unique integer value identifying this Statistics link. */
-        id: number
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['PatchedStatisticsLink']
-        'application/x-www-form-urlencoded': components['schemas']['PatchedStatisticsLink']
-        'multipart/form-data': components['schemas']['PatchedStatisticsLink']
-      }
-    }
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['StatisticsLink']
-        }
-      }
-    }
-  }
-  api_users_current_retrieve: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['CurrentUser']
-        }
-      }
-    }
-  }
+         *     * `range` - Range officer
+         * @enum {string}
+         */
+        TypeEnum: "contact" | "manager" | "chiefjudge" | "chiefrange" | "technical" | "range";
+        /**
+         * @description * `P` - Public
+         *     * `A` - Authenticated users
+         *     * `S` - Staff users
+         *     * `U` - Superuser only
+         * @enum {string}
+         */
+        VisibilityEnum: "P" | "A" | "S" | "U";
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    api_areas_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAreaList"];
+                };
+            };
+        };
+    };
+    api_areas_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Area"];
+                "application/x-www-form-urlencoded": components["schemas"]["Area"];
+                "multipart/form-data": components["schemas"]["Area"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
+    api_areas_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Area. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
+    api_areas_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Area. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Area"];
+                "application/x-www-form-urlencoded": components["schemas"]["Area"];
+                "multipart/form-data": components["schemas"]["Area"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
+    api_areas_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Area. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_areas_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Area. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedArea"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedArea"];
+                "multipart/form-data": components["schemas"]["PatchedArea"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
+    api_athleteinformation_list: {
+        parameters: {
+            query?: {
+                athlete?: number;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAthleteInformationList"];
+                };
+            };
+        };
+    };
+    api_athleteinformation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteInformation"];
+                "application/x-www-form-urlencoded": components["schemas"]["AthleteInformation"];
+                "multipart/form-data": components["schemas"]["AthleteInformation"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteInformation"];
+                };
+            };
+        };
+    };
+    api_athleteinformation_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this athlete information. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteInformation"];
+                };
+            };
+        };
+    };
+    api_athleteinformation_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this athlete information. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteInformation"];
+                "application/x-www-form-urlencoded": components["schemas"]["AthleteInformation"];
+                "multipart/form-data": components["schemas"]["AthleteInformation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteInformation"];
+                };
+            };
+        };
+    };
+    api_athleteinformation_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this athlete information. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_athleteinformation_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this athlete information. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAthleteInformation"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAthleteInformation"];
+                "multipart/form-data": components["schemas"]["PatchedAthleteInformation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteInformation"];
+                };
+            };
+        };
+    };
+    api_athletes_list: {
+        parameters: {
+            query?: {
+                first_name?: string;
+                last_name?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                organization__abbreviation?: string;
+                organization__id?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description A search term. */
+                search?: string;
+                sport_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAthleteLimitedList"];
+                };
+            };
+        };
+    };
+    api_athletes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteLimited"];
+                "application/x-www-form-urlencoded": components["schemas"]["AthleteLimited"];
+                "multipart/form-data": components["schemas"]["AthleteLimited"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteLimited"];
+                };
+            };
+        };
+    };
+    api_athletes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Athlete. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteLimited"];
+                };
+            };
+        };
+    };
+    api_athletes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Athlete. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteLimited"];
+                "application/x-www-form-urlencoded": components["schemas"]["AthleteLimited"];
+                "multipart/form-data": components["schemas"]["AthleteLimited"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteLimited"];
+                };
+            };
+        };
+    };
+    api_athletes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Athlete. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_athletes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Athlete. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAthleteLimited"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAthleteLimited"];
+                "multipart/form-data": components["schemas"]["PatchedAthleteLimited"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteLimited"];
+                };
+            };
+        };
+    };
+    api_categories_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+                sport?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCategoryList"];
+                };
+            };
+        };
+    };
+    api_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Category"];
+                "application/x-www-form-urlencoded": components["schemas"]["Category"];
+                "multipart/form-data": components["schemas"]["Category"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    api_categories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    api_categories_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Category"];
+                "application/x-www-form-urlencoded": components["schemas"]["Category"];
+                "multipart/form-data": components["schemas"]["Category"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    api_categories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCategory"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCategory"];
+                "multipart/form-data": components["schemas"]["PatchedCategory"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    api_competitionlayouts_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+                type?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompetitionLayoutList"];
+                };
+            };
+        };
+    };
+    api_competitionlayouts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionLayout"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionLayout"];
+                "multipart/form-data": components["schemas"]["CompetitionLayout"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLayout"];
+                };
+            };
+        };
+    };
+    api_competitionlayouts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition layout. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLayout"];
+                };
+            };
+        };
+    };
+    api_competitionlayouts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition layout. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionLayout"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionLayout"];
+                "multipart/form-data": components["schemas"]["CompetitionLayout"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLayout"];
+                };
+            };
+        };
+    };
+    api_competitionlayouts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition layout. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_competitionlayouts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition layout. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompetitionLayout"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompetitionLayout"];
+                "multipart/form-data": components["schemas"]["PatchedCompetitionLayout"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLayout"];
+                };
+            };
+        };
+    };
+    api_competitionlevels_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompetitionLevelList"];
+                };
+            };
+        };
+    };
+    api_competitionlevels_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionLevel"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionLevel"];
+                "multipart/form-data": components["schemas"]["CompetitionLevel"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLevel"];
+                };
+            };
+        };
+    };
+    api_competitionlevels_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLevel"];
+                };
+            };
+        };
+    };
+    api_competitionlevels_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionLevel"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionLevel"];
+                "multipart/form-data": components["schemas"]["CompetitionLevel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLevel"];
+                };
+            };
+        };
+    };
+    api_competitionlevels_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_competitionlevels_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompetitionLevel"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompetitionLevel"];
+                "multipart/form-data": components["schemas"]["PatchedCompetitionLevel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionLevel"];
+                };
+            };
+        };
+    };
+    api_competitionresulttypes_list: {
+        parameters: {
+            query?: {
+                competition_type?: number;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompetitionResultTypeList"];
+                };
+            };
+        };
+    };
+    api_competitionresulttypes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionResultType"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionResultType"];
+                "multipart/form-data": components["schemas"]["CompetitionResultType"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionResultType"];
+                };
+            };
+        };
+    };
+    api_competitionresulttypes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionResultType"];
+                };
+            };
+        };
+    };
+    api_competitionresulttypes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionResultType"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionResultType"];
+                "multipart/form-data": components["schemas"]["CompetitionResultType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionResultType"];
+                };
+            };
+        };
+    };
+    api_competitionresulttypes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_competitionresulttypes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompetitionResultType"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompetitionResultType"];
+                "multipart/form-data": components["schemas"]["PatchedCompetitionResultType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionResultType"];
+                };
+            };
+        };
+    };
+    api_competitions_list: {
+        parameters: {
+            query?: {
+                approved?: boolean;
+                end?: string;
+                event?: number;
+                /** @description Multiple values may be separated by commas. */
+                level?: number[];
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                organization?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                public?: boolean;
+                /** @description A search term. */
+                search?: string;
+                /** @description Multiple values may be separated by commas. */
+                sport?: number[];
+                start?: string;
+                trial?: boolean;
+                /** @description Multiple values may be separated by commas. */
+                type?: number[];
+                until?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompetitionList"];
+                };
+            };
+        };
+    };
+    api_competitions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Competition"];
+                "application/x-www-form-urlencoded": components["schemas"]["Competition"];
+                "multipart/form-data": components["schemas"]["Competition"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Competition"];
+                };
+            };
+        };
+    };
+    api_competitions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Competition"];
+                };
+            };
+        };
+    };
+    api_competitions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Competition"];
+                "application/x-www-form-urlencoded": components["schemas"]["Competition"];
+                "multipart/form-data": components["schemas"]["Competition"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Competition"];
+                };
+            };
+        };
+    };
+    api_competitions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_competitions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompetition"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompetition"];
+                "multipart/form-data": components["schemas"]["PatchedCompetition"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Competition"];
+                };
+            };
+        };
+    };
+    api_competitiontypes_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+                sport?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCompetitionTypeList"];
+                };
+            };
+        };
+    };
+    api_competitiontypes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionType"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionType"];
+                "multipart/form-data": components["schemas"]["CompetitionType"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionType"];
+                };
+            };
+        };
+    };
+    api_competitiontypes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionType"];
+                };
+            };
+        };
+    };
+    api_competitiontypes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitionType"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompetitionType"];
+                "multipart/form-data": components["schemas"]["CompetitionType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionType"];
+                };
+            };
+        };
+    };
+    api_competitiontypes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_competitiontypes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Competition type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompetitionType"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompetitionType"];
+                "multipart/form-data": components["schemas"]["PatchedCompetitionType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitionType"];
+                };
+            };
+        };
+    };
+    api_divisions_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+                sport?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDivisionList"];
+                };
+            };
+        };
+    };
+    api_divisions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Division"];
+                "application/x-www-form-urlencoded": components["schemas"]["Division"];
+                "multipart/form-data": components["schemas"]["Division"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Division"];
+                };
+            };
+        };
+    };
+    api_divisions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Division. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Division"];
+                };
+            };
+        };
+    };
+    api_divisions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Division. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Division"];
+                "application/x-www-form-urlencoded": components["schemas"]["Division"];
+                "multipart/form-data": components["schemas"]["Division"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Division"];
+                };
+            };
+        };
+    };
+    api_divisions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Division. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_divisions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Division. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDivision"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDivision"];
+                "multipart/form-data": components["schemas"]["PatchedDivision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Division"];
+                };
+            };
+        };
+    };
+    api_eventcontacts_list: {
+        parameters: {
+            query?: {
+                athlete?: number;
+                event?: number;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+                /**
+                 * @description * `contact` - Generic contact
+                 *     * `manager` - Competition manager
+                 *     * `chiefjudge` - Chief judge
+                 *     * `chiefrange` - Chief range officer
+                 *     * `technical` - Technical manager
+                 *     * `range` - Range officer
+                 */
+                type?: "chiefjudge" | "chiefrange" | "contact" | "manager" | "range" | "technical";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEventContactList"];
+                };
+            };
+        };
+    };
+    api_eventcontacts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventContact"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventContact"];
+                "multipart/form-data": components["schemas"]["EventContact"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventContact"];
+                };
+            };
+        };
+    };
+    api_eventcontacts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event contact. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventContact"];
+                };
+            };
+        };
+    };
+    api_eventcontacts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event contact. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventContact"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventContact"];
+                "multipart/form-data": components["schemas"]["EventContact"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventContact"];
+                };
+            };
+        };
+    };
+    api_eventcontacts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event contact. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_eventcontacts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event contact. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEventContact"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEventContact"];
+                "multipart/form-data": components["schemas"]["PatchedEventContact"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventContact"];
+                };
+            };
+        };
+    };
+    api_events_list: {
+        parameters: {
+            query?: {
+                approved?: boolean;
+                end?: string;
+                /** @description Multiple values may be separated by commas. */
+                level?: number[];
+                /** @description Number of results to return per page. */
+                limit?: number;
+                name?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                organization?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                public?: boolean;
+                /** @description A search term. */
+                search?: string;
+                /** @description Multiple values may be separated by commas. */
+                sport?: number[];
+                start?: string;
+                /** @description Multiple values may be separated by commas. */
+                type?: number[];
+                until?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEventList"];
+                };
+            };
+        };
+    };
+    api_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Event"];
+                "application/x-www-form-urlencoded": components["schemas"]["Event"];
+                "multipart/form-data": components["schemas"]["Event"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+        };
+    };
+    api_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+        };
+    };
+    api_events_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Event"];
+                "application/x-www-form-urlencoded": components["schemas"]["Event"];
+                "multipart/form-data": components["schemas"]["Event"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+        };
+    };
+    api_events_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_events_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEventPatchSchema"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEventPatchSchema"];
+                "multipart/form-data": components["schemas"]["PatchedEventPatchSchema"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+        };
+    };
+    api_organizations_list: {
+        parameters: {
+            query?: {
+                abbreviation?: string;
+                external?: boolean;
+                historical?: boolean;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrganizationList"];
+                };
+            };
+        };
+    };
+    api_organizations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Organization"];
+                "application/x-www-form-urlencoded": components["schemas"]["Organization"];
+                "multipart/form-data": components["schemas"]["Organization"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    api_organizations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Organization. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    api_organizations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Organization. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Organization"];
+                "application/x-www-form-urlencoded": components["schemas"]["Organization"];
+                "multipart/form-data": components["schemas"]["Organization"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    api_organizations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Organization. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_organizations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Organization. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOrganization"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOrganization"];
+                "multipart/form-data": components["schemas"]["PatchedOrganization"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+        };
+    };
+    api_partialresults_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResultPartialList"];
+                };
+            };
+        };
+    };
+    api_partialresults_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultPartial"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResultPartial"];
+                "multipart/form-data": components["schemas"]["ResultPartial"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultPartial"];
+                };
+            };
+        };
+    };
+    api_partialresults_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Partial result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultPartial"];
+                };
+            };
+        };
+    };
+    api_partialresults_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Partial result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultPartial"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResultPartial"];
+                "multipart/form-data": components["schemas"]["ResultPartial"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultPartial"];
+                };
+            };
+        };
+    };
+    api_partialresults_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Partial result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_partialresults_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Partial result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedResultPartial"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedResultPartial"];
+                "multipart/form-data": components["schemas"]["PatchedResultPartial"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultPartial"];
+                };
+            };
+        };
+    };
+    api_recordlevels_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecordLevelList"];
+                };
+            };
+        };
+    };
+    api_recordlevels_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordLevel"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecordLevel"];
+                "multipart/form-data": components["schemas"]["RecordLevel"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLevel"];
+                };
+            };
+        };
+    };
+    api_recordlevels_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLevel"];
+                };
+            };
+        };
+    };
+    api_recordlevels_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordLevel"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecordLevel"];
+                "multipart/form-data": components["schemas"]["RecordLevel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLevel"];
+                };
+            };
+        };
+    };
+    api_recordlevels_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_recordlevels_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record level. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecordLevel"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecordLevel"];
+                "multipart/form-data": components["schemas"]["PatchedRecordLevel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordLevel"];
+                };
+            };
+        };
+    };
+    api_recordlist_list: {
+        parameters: {
+            query?: {
+                approved?: boolean;
+                /** @description Multiple values may be separated by commas. */
+                category?: number[];
+                /** @description Multiple values may be separated by commas. */
+                division?: number[];
+                end?: string;
+                historical?: boolean;
+                /** @description Multiple values may be separated by commas. */
+                level?: number[];
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /**
+                 * @description Ordering
+                 *
+                 *     * `type` - Type
+                 *     * `-type` - Type (descending)
+                 *     * `category` - Category
+                 *     * `-category` - Category (descending)
+                 *     * `approved` - Approved
+                 *     * `-approved` - Approved (descending)
+                 *     * `level` - Level
+                 *     * `-level` - Level (descending)
+                 */
+                o?: ("-approved" | "-category" | "-level" | "-type" | "approved" | "category" | "level" | "type")[];
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+                /** @description Multiple values may be separated by commas. */
+                sport?: number[];
+                start?: string;
+                /** @description Multiple values may be separated by commas. */
+                type?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecordListList"];
+                };
+            };
+        };
+    };
+    api_records_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecordList"];
+                };
+            };
+        };
+    };
+    api_records_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Record"];
+                "application/x-www-form-urlencoded": components["schemas"]["Record"];
+                "multipart/form-data": components["schemas"]["Record"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+        };
+    };
+    api_records_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+        };
+    };
+    api_records_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Record"];
+                "application/x-www-form-urlencoded": components["schemas"]["Record"];
+                "multipart/form-data": components["schemas"]["Record"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+        };
+    };
+    api_records_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_records_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Record. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecord"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecord"];
+                "multipart/form-data": components["schemas"]["PatchedRecord"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Record"];
+                };
+            };
+        };
+    };
+    api_resultdetail_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultDetail"];
+                };
+            };
+        };
+    };
+    api_resultlist_list: {
+        parameters: {
+            query?: {
+                /** @description Limit to approved results. */
+                approved?: boolean;
+                /** @description Multiple values may be separated by commas. */
+                athlete?: number;
+                /** @description Multiple values may be separated by commas. */
+                category?: number;
+                /** @description Multiple values may be separated by commas. */
+                competition?: number;
+                /** @description Multiple values may be separated by commas. */
+                division?: number;
+                /** @description Date in %Y-%m-%d (i.e. 2019-01-01) format. */
+                end_date?: string;
+                /** @description Include external athletes. */
+                external?: boolean;
+                /** @description Include only fields in results. Use != for excluding fields. */
+                fields?: string;
+                /** @description Sum of x best results by athlete. */
+                group_results?: number;
+                /** @description Multiple values may be separated by commas. */
+                level?: number;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description Multiple values may be separated by commas. */
+                organization?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Result greater or equal than. */
+                result_gte?: number;
+                /** @description Result less or equal than. */
+                result_lte?: number;
+                /** @description Multiple values may be separated by commas. */
+                sport?: number;
+                /** @description Date in %Y-%m-%d (i.e. 2019-01-01) format. */
+                start_date?: string;
+                /** @description Limit to trial competitions. */
+                trial?: boolean;
+                /** @description Multiple values may be separated by commas. */
+                type?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResultLimitedList"];
+                };
+            };
+        };
+    };
+    api_results_list: {
+        parameters: {
+            query?: {
+                competition?: number;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResultList"];
+                };
+            };
+        };
+    };
+    api_results_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Result"];
+                "application/x-www-form-urlencoded": components["schemas"]["Result"];
+                "multipart/form-data": components["schemas"]["Result"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+        };
+    };
+    api_results_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+        };
+    };
+    api_results_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Result"];
+                "application/x-www-form-urlencoded": components["schemas"]["Result"];
+                "multipart/form-data": components["schemas"]["Result"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+        };
+    };
+    api_results_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_results_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Result. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedResult"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedResult"];
+                "multipart/form-data": components["schemas"]["PatchedResult"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+        };
+    };
+    api_sal_pohjolanmalja_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results?: {
+                            organization?: {
+                                id?: number;
+                                name?: string;
+                                abbreviation?: string;
+                            };
+                            value?: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    api_sports_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSportList"];
+                };
+            };
+        };
+    };
+    api_sports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Sport"];
+                "application/x-www-form-urlencoded": components["schemas"]["Sport"];
+                "multipart/form-data": components["schemas"]["Sport"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sport"];
+                };
+            };
+        };
+    };
+    api_sports_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Sport. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sport"];
+                };
+            };
+        };
+    };
+    api_sports_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Sport. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Sport"];
+                "application/x-www-form-urlencoded": components["schemas"]["Sport"];
+                "multipart/form-data": components["schemas"]["Sport"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sport"];
+                };
+            };
+        };
+    };
+    api_sports_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Sport. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_sports_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Sport. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSport"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSport"];
+                "multipart/form-data": components["schemas"]["PatchedSport"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sport"];
+                };
+            };
+        };
+    };
+    api_statisticslinks_list: {
+        parameters: {
+            query?: {
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description The initial index from which to return the results. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStatisticsLinkList"];
+                };
+            };
+        };
+    };
+    api_statisticslinks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatisticsLink"];
+                "application/x-www-form-urlencoded": components["schemas"]["StatisticsLink"];
+                "multipart/form-data": components["schemas"]["StatisticsLink"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatisticsLink"];
+                };
+            };
+        };
+    };
+    api_statisticslinks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Statistics link. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatisticsLink"];
+                };
+            };
+        };
+    };
+    api_statisticslinks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Statistics link. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatisticsLink"];
+                "application/x-www-form-urlencoded": components["schemas"]["StatisticsLink"];
+                "multipart/form-data": components["schemas"]["StatisticsLink"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatisticsLink"];
+                };
+            };
+        };
+    };
+    api_statisticslinks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Statistics link. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_statisticslinks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this Statistics link. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStatisticsLink"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStatisticsLink"];
+                "multipart/form-data": components["schemas"]["PatchedStatisticsLink"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatisticsLink"];
+                };
+            };
+        };
+    };
+    api_users_current_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        is_authenticated?: boolean;
+                        is_superuser?: boolean;
+                        is_staff?: boolean;
+                        first_name?: string;
+                        last_name?: string;
+                        email?: string;
+                        /** @deprecated */
+                        manager?: number[];
+                        area_manager?: number[];
+                        sport_manager?: number[];
+                    };
+                };
+            };
+        };
+    };
 }

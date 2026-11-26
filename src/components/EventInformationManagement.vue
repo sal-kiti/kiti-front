@@ -37,6 +37,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { components } from '@/services/kiti/schema'
+import type { EventPatch } from '@/services/kiti/events'
 import { useAppStore } from '@/stores/app'
 const app = useAppStore()
 type Event = components['schemas']['Event']
@@ -47,12 +48,12 @@ const lockIncludeCompetitions = ref(false)
 const props = defineProps<{
   event: Event
 }>()
-const emit = defineEmits<{ 'update:event': [value: Event] }>()
+const emit = defineEmits<{ 'update:event': [value: EventPatch] }>()
 const approveModel = computed<boolean>({
   get: () => !!props.event.approved,
   set: (val) =>
     emit('update:event', {
-      ...props.event,
+      id: props.event.id,
       approved: val,
       include_competitions: approveIncludeCompetitions.value,
     }),
@@ -62,7 +63,7 @@ const publishModel = computed<boolean>({
   get: () => !!props.event.public,
   set: (val) =>
     emit('update:event', {
-      ...props.event,
+      id: props.event.id,
       public: val,
       include_competitions: publishIncludeCompetitions.value,
     }),
@@ -71,7 +72,7 @@ const lockModel = computed<boolean>({
   get: () => !!props.event.locked,
   set: (val) =>
     emit('update:event', {
-      ...props.event,
+      id: props.event.id,
       locked: val,
       include_competitions: lockIncludeCompetitions.value,
     }),

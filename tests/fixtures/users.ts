@@ -1,6 +1,4 @@
-import type { components } from '@/services/kiti/schema'
-
-type CurrentUser = components['schemas']['CurrentUser']
+import type { CurrentUser } from '@/services/kiti/users'
 
 export const authenticatedUser: CurrentUser = {
   is_authenticated: true,
