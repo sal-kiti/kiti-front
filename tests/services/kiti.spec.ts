@@ -16,7 +16,13 @@ vi.mock('@/boot/axios', () => ({
 
 import eventsAPI from '@/services/kiti/events'
 import { getCurrentUser } from '@/services/kiti/users'
-import { getCompetition, getCompetitions } from '@/services/kiti/competitions'
+import {
+  getCompetition,
+  getCompetitionLevels,
+  getCompetitionTypes,
+  getCompetitions,
+  getSports,
+} from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
 
 describe('Kiti services', () => {
@@ -85,6 +91,42 @@ describe('Kiti services', () => {
     await expect(getCompetition(1)).rejects.toBe(error)
   })
 
+  it('serializes competition filter arrays as comma-separated values', async () => {
+    get.mockResolvedValueOnce({ data: { count: 0, results: [] } })
+    await getCompetitions({ level: [1, 2], sport: [3], type: [4, 5], page: 1 })
+    expect(get).toHaveBeenCalledWith('competitions/', {
+      params: { level: '1,2', sport: '3', type: '4,5', page: 1 },
+    })
+  })
+
+  it('loads all competition level pages and reports incomplete pages or errors', async () => {
+    get.mockResolvedValueOnce({ data: { count: 2, results: [{ id: 1 }] } })
+    get.mockResolvedValueOnce({ data: { count: 2, results: [{ id: 2 }] } })
+    await expect(getCompetitionLevels()).resolves.toEqual([{ id: 1 }, { id: 2 }])
+    expect(get).toHaveBeenNthCalledWith(1, 'competitionlevels/', {
+      params: { limit: 500, offset: 0 },
+    })
+    expect(get).toHaveBeenNthCalledWith(2, 'competitionlevels/', {
+      params: { limit: 500, offset: 1 },
+    })
+    get.mockResolvedValueOnce({ data: { count: 1, results: [] } })
+    await expect(getCompetitionLevels()).rejects.toThrow(
+      'Incomplete pagination for competitionlevels/',
+    )
+    get.mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(getCompetitionLevels()).rejects.toThrow('Forbidden')
+  })
+
+  it('fetches paginated sports and sport-specific competition types', async () => {
+    get.mockResolvedValueOnce({ data: { count: 1, results: [{ id: 1 }] } })
+    get.mockResolvedValueOnce({ data: { count: 1, results: [{ id: 3 }] } })
+    await expect(getSports()).resolves.toEqual([{ id: 1 }])
+    await expect(getCompetitionTypes(1)).resolves.toEqual([{ id: 3 }])
+    expect(get).toHaveBeenNthCalledWith(1, 'sports/', { params: { limit: 500, offset: 0 } })
+    expect(get).toHaveBeenNthCalledWith(2, 'competitiontypes/', {
+      params: { sport: 1, limit: 500, offset: 0 },
+    })
+  })
   it('returns the current user body and propagates request failures', async () => {
     get.mockResolvedValueOnce({ data: authenticatedUser })
     await expect(getCurrentUser()).resolves.toEqual(authenticatedUser)

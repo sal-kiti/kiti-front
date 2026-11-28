@@ -4,13 +4,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeCompetition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
 
-const route = reactive<{ query: Record<string, string> }>({ query: {} })
-const { getCompetitions } = vi.hoisted(() => ({ getCompetitions: vi.fn() }))
+const route = reactive<{ query: Record<string, string | string[]> }>({ query: {} })
+const { getCompetitions, getCompetitionLevels, getSports, getCompetitionTypes } = vi.hoisted(
+  () => ({
+    getCompetitions: vi.fn(),
+    getCompetitionLevels: vi.fn(),
+    getSports: vi.fn(),
+    getCompetitionTypes: vi.fn(),
+  }),
+)
 const push = vi.fn(async (location: { query?: Record<string, string> }) => {
   if (location.query) route.query = location.query
 })
 vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }))
-vi.mock('@/services/kiti/competitions', () => ({ getCompetitions }))
+vi.mock('@/services/kiti/competitions', () => ({
+  getCompetitions,
+  getCompetitionLevels,
+  getSports,
+  getCompetitionTypes,
+}))
 import CompetitionSearch from '@/pages/CompetitionSearch.vue'
 
 enableAutoUnmount(afterEach)
@@ -28,13 +40,25 @@ describe('CompetitionSearch', () => {
     route.query = {}
     vi.resetAllMocks()
     getCompetitions.mockResolvedValue({ count: 1, results: [fakeCompetition] })
+    getCompetitionLevels.mockResolvedValue([
+      { id: 1, name: 'Open' },
+      { id: 2, name: 'National' },
+    ])
+    getSports.mockResolvedValue([
+      { id: 1, name: 'Shooting' },
+      { id: 2, name: 'Other' },
+    ])
+    getCompetitionTypes.mockResolvedValue([
+      { id: 3, name: 'Rifle' },
+      { id: 4, name: 'Pistol' },
+    ])
   })
 
   it('waits for submission, restores the search from the route and shows results', async () => {
     const wrapper = mountPage()
     expect(wrapper.text()).toContain('competition.search_prompt')
     expect(getCompetitions).not.toHaveBeenCalled()
-    await wrapper.find('input').setValue('test')
+    await wrapper.get('.keyword-selection input').setValue('test')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(push).toHaveBeenCalledWith({
@@ -120,6 +144,67 @@ describe('CompetitionSearch', () => {
     })
   })
 
+  it('restores multiple saved levels and retains submitted levels when paging', async () => {
+    route.query = { load: '1', level: '1,2', future: '1' }
+    getCompetitions.mockResolvedValue({ count: 26, results: [fakeCompetition] })
+    const wrapper = mountPage()
+    await flushPromises()
+    const select = wrapper.get<HTMLSelectElement>('#competition-levels')
+    expect(Array.from(select.element.selectedOptions, (option) => option.value)).toEqual(['1', '2'])
+    expect(getCompetitions).toHaveBeenCalledWith({ limit: 25, page: 1, level: [1, 2] })
+    await select.setValue(['2'])
+    await wrapper.findAll('button').at(-1)!.trigger('click')
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({ limit: 25, page: 2, level: [1, 2] })
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith({
+      name: 'competition-search',
+      query: { level: '2', future: '1', load: '1' },
+    })
+    expect(getCompetitions).toHaveBeenLastCalledWith({ limit: 25, page: 1, level: [2] })
+  })
+
+  it('blocks malformed saved levels rather than broadening the search', async () => {
+    route.query = { load: '1', level: '1,invalid' }
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('competition.unsupported_query')
+    expect(getCompetitions).not.toHaveBeenCalled()
+  })
+
+  it('restores repeated saved level parameters including an unknown level', async () => {
+    route.query = { load: '1', level: ['1', '7'], future: '1' }
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenCalledWith({ limit: 25, page: 1, level: [1, 7] })
+    const select = wrapper.get<HTMLSelectElement>('#competition-levels')
+    expect(Array.from(select.element.selectedOptions, (option) => option.value)).toEqual(['1', '7'])
+    expect(select.text()).toContain('competition.level (7)')
+  })
+
+  it('surfaces level loading failures and retries', async () => {
+    getCompetitionLevels.mockRejectedValueOnce(new Error('403'))
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('competition.levels_error')
+    expect(wrapper.get<HTMLButtonElement>('button[type="submit"]').element.disabled).toBe(true)
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('#competition-levels').findAll('option')).toHaveLength(2)
+    expect(wrapper.get<HTMLButtonElement>('button[type="submit"]').element.disabled).toBe(false)
+  })
+
+  it('reports an empty level list while allowing an unfiltered search', async () => {
+    getCompetitionLevels.mockResolvedValue([])
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.text()).toContain('competition.levels_empty')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenCalledOnce()
+  })
+
   it('surfaces errors and retries without losing the search', async () => {
     route.query = { load: '1', search: 'test' }
     getCompetitions.mockRejectedValueOnce(new Error('403'))
@@ -140,8 +225,8 @@ describe('CompetitionSearch', () => {
     expect(getCompetitions).not.toHaveBeenCalled()
   })
 
-  it('does not silently ignore unsupported saved filters', async () => {
-    route.query = { load: '1', sport: '1' }
+  it('does not silently ignore invalid saved sport filters', async () => {
+    route.query = { load: '1', sport: '1,2' }
     const wrapper = mountPage()
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toContain('competition.unsupported_query')
@@ -149,6 +234,141 @@ describe('CompetitionSearch', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(getCompetitions).toHaveBeenCalledOnce()
+  })
+
+  it('restores sport and types, retains submitted filters when paging, and changes sport', async () => {
+    route.query = { load: '1', sport: '1', type: '3,4', level: '2', future: '1' }
+    getCompetitions.mockResolvedValue({ count: 26, results: [fakeCompetition] })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(getCompetitionTypes).toHaveBeenCalledWith(1)
+    expect(getCompetitions).toHaveBeenCalledWith({
+      limit: 25,
+      page: 1,
+      sport: [1],
+      type: [3, 4],
+      level: [2],
+    })
+    const sportButtons = wrapper.get('.sport-selection').findAll('button')
+    expect(sportButtons[1]!.attributes('aria-pressed')).toBe('true')
+    expect(sportButtons[0]!.attributes('aria-pressed')).toBe('false')
+    await sportButtons[1]!.trigger('click')
+    expect(getCompetitionTypes).toHaveBeenCalledOnce()
+    const select = wrapper.get<HTMLSelectElement>('#competition-types')
+    expect(Array.from(select.element.selectedOptions, (option) => option.value)).toEqual(['3', '4'])
+    await select.setValue(['4'])
+    await wrapper.findAll('button').at(-1)!.trigger('click')
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({
+      limit: 25,
+      page: 2,
+      sport: [1],
+      type: [3, 4],
+      level: [2],
+    })
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(push).toHaveBeenLastCalledWith({
+      name: 'competition-search',
+      query: { future: '1', level: '2', sport: '1', type: '4', load: '1' },
+    })
+    await sportButtons[2]!.trigger('click')
+    await flushPromises()
+    expect(sportButtons[2]!.attributes('aria-pressed')).toBe('true')
+    expect(getCompetitionTypes).toHaveBeenLastCalledWith(2)
+    expect(
+      Array.from(wrapper.get<HTMLSelectElement>('#competition-types').element.selectedOptions),
+    ).toHaveLength(0)
+  })
+
+  it('restores type-only searches and preserves unknown values', async () => {
+    route.query = { load: '1', type: '9', future: '1' }
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(getCompetitionTypes).toHaveBeenCalledWith(undefined)
+    expect(getCompetitions).toHaveBeenCalledWith({ limit: 25, page: 1, type: [9] })
+    expect(wrapper.get('#competition-types').text()).toContain('competition.type (9)')
+  })
+
+  it('reports reference data errors and retries without losing selections', async () => {
+    route.query = { load: '1', sport: '1', type: '3' }
+    getSports.mockRejectedValueOnce(new Error('403'))
+    getCompetitionTypes.mockRejectedValueOnce(new Error('403'))
+    const wrapper = mountPage()
+    await flushPromises()
+    const alerts = wrapper.findAll('[role="alert"]')
+    expect(alerts[0]!.text()).toContain('competition.sports_error')
+    expect(alerts[1]!.text()).toContain('competition.types_error')
+    expect(wrapper.get<HTMLButtonElement>('button[type="submit"]').element.disabled).toBe(true)
+    await alerts[0]!.get('button').trigger('click')
+    await alerts[1]!.get('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.sport-selection').findAll('button')[1]!.attributes('aria-pressed')).toBe(
+      'true',
+    )
+    expect(wrapper.get<HTMLSelectElement>('#competition-types').element.value).toBe('3')
+  })
+
+  it('discards stale type responses after sport changes', async () => {
+    let resolve!: (types: { id: number; name: string }[]) => void
+    getCompetitionTypes.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    getCompetitionTypes.mockResolvedValueOnce([{ id: 5, name: 'New type' }])
+    const wrapper = mountPage()
+    await flushPromises()
+    const sportButtons = wrapper.get('.sport-selection').findAll('button')
+    await sportButtons[1]!.trigger('click')
+    await sportButtons[2]!.trigger('click')
+    await flushPromises()
+    resolve([{ id: 3, name: 'Old type' }])
+    await flushPromises()
+    expect(wrapper.get('#competition-types').text()).toContain('New type')
+    expect(wrapper.get('#competition-types').text()).not.toContain('Old type')
+  })
+
+  it('sets the current year and resets legacy form fields', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.get('.sport-selection').findAll('button')[1]!.trigger('click')
+    await flushPromises()
+    await wrapper.get('#competition-levels').setValue(['1'])
+    await wrapper.get('#competition-types').setValue(['3'])
+    await wrapper.get('.keyword-selection input').setValue('test')
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'competition.current_year')!
+      .trigger('click')
+    const year = new Date().getFullYear()
+    const dates = wrapper.findAll<HTMLInputElement>('input[type="date"]')
+    expect(dates.map((date) => date.element.value)).toEqual([`${year}-01-01`, `${year}-12-31`])
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'competition.reset')!
+      .trigger('click')
+    expect(dates.map((date) => date.element.value)).toEqual(['', ''])
+    expect(wrapper.get<HTMLInputElement>('.keyword-selection input').element.value).toBe('')
+    expect(wrapper.get('.sport-selection').findAll('button')[1]!.attributes('aria-pressed')).toBe(
+      'true',
+    )
+    expect(
+      wrapper.get<HTMLSelectElement>('#competition-types').element.selectedOptions,
+    ).toHaveLength(0)
+  })
+
+  it('labels date and other filter groups', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('.date-selection').attributes('aria-labelledby')).toBe(
+      'competition-date-heading',
+    )
+    expect(wrapper.get('#competition-date-heading').text()).toBe('date')
+    expect(wrapper.get('.keyword-selection').attributes('aria-labelledby')).toBe(
+      'competition-other-heading',
+    )
+    expect(wrapper.get('#competition-other-heading').text()).toBe('competition.other_filters')
   })
 
   it('discards stale responses and displays the empty state', async () => {

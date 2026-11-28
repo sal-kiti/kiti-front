@@ -1,25 +1,137 @@
 <template>
   <q-page padding :aria-busy="loading">
     <h1>{{ $t('competition.title', 2) }}</h1>
-    <p>{{ $t('competition.search_pending') }}</p>
     <q-banner v-if="unsupported" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.unsupported_query') }}
     </q-banner>
     <q-banner v-if="navigationError" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
     </q-banner>
+    <p v-if="levelsLoading" role="status">{{ $t('competition.loading_levels') }}</p>
+    <q-banner v-else-if="levelsError" class="text-negative q-mb-md" role="alert">
+      {{ $t('competition.levels_error') }}
+      <template #action><q-btn flat :label="$t('retry')" @click="loadLevels" /></template>
+    </q-banner>
+    <p v-else-if="levels.length === 0" role="status">{{ $t('competition.levels_empty') }}</p>
+    <p v-if="sportsLoading" role="status">{{ $t('competition.loading_sports') }}</p>
+    <q-banner v-else-if="sportsError" class="text-negative q-mb-md" role="alert">
+      {{ $t('competition.sports_error') }}
+      <template #action><q-btn flat :label="$t('retry')" @click="loadSports" /></template>
+    </q-banner>
+    <p v-else-if="sports.length === 0" role="status">{{ $t('competition.sports_empty') }}</p>
+    <p v-if="typesLoading" role="status">{{ $t('competition.loading_types') }}</p>
+    <q-banner v-else-if="typesError" class="text-negative q-mb-md" role="alert">
+      {{ $t('competition.types_error') }}
+      <template #action><q-btn flat :label="$t('retry')" @click="loadTypes" /></template>
+    </q-banner>
+    <p v-else-if="showTypes && types.length === 0" role="status">
+      {{ $t('competition.types_empty') }}
+    </p>
     <form class="search-form" @submit.prevent="submitSearch">
-      <q-input v-model="search" :label="$t('competition.search_label')" outlined />
-      <q-input
-        v-model="start"
-        type="date"
-        :label="$t('competition.date_start')"
-        stack-label
-        outlined
-      />
-      <q-input v-model="end" type="date" :label="$t('competition.date_end')" stack-label outlined />
-      <q-checkbox v-model="future" :label="$t('competition.include_future')" />
-      <q-btn type="submit" color="primary" :label="$t('search')" />
+      <div class="sport-selection" role="group" :aria-label="$t('competition.sport')">
+        <q-btn
+          type="button"
+          :outline="selectedSport !== ''"
+          :unelevated="selectedSport === ''"
+          :color="selectedSport === '' ? 'primary' : undefined"
+          :aria-pressed="selectedSport === ''"
+          :label="$t('competition.all_sports')"
+          :disable="sportsLoading || sportsError"
+          @click="changeSport('')"
+        />
+        <q-btn
+          v-for="sport in sportOptions"
+          :key="sport.id"
+          type="button"
+          :outline="selectedSport !== String(sport.id)"
+          :unelevated="selectedSport === String(sport.id)"
+          :color="selectedSport === String(sport.id) ? 'primary' : undefined"
+          :aria-pressed="selectedSport === String(sport.id)"
+          :label="sport.name"
+          :disable="sportsLoading || sportsError"
+          @click="changeSport(String(sport.id))"
+        />
+      </div>
+      <div>
+        <label for="competition-levels">{{ $t('competition.level') }}</label>
+        <select
+          id="competition-levels"
+          v-model="selectedLevels"
+          class="filter-select multi-select"
+          multiple
+          size="10"
+          :disabled="levelsLoading || levelsError"
+          aria-describedby="competition-levels-help"
+        >
+          <option v-for="level in levelOptions" :key="level.id" :value="String(level.id)">
+            {{ level.name }}
+          </option>
+        </select>
+        <div id="competition-levels-help">{{ $t('competition.levels_help') }}</div>
+      </div>
+      <div v-if="showTypes">
+        <label for="competition-types">{{ $t('competition.type') }}</label>
+        <select
+          id="competition-types"
+          v-model="selectedTypes"
+          class="filter-select multi-select"
+          multiple
+          size="10"
+          :disabled="typesLoading || typesError"
+          aria-describedby="competition-types-help"
+        >
+          <option v-for="type in typeOptions" :key="type.id" :value="String(type.id)">
+            {{ type.name }}
+          </option>
+        </select>
+        <div id="competition-types-help">{{ $t('competition.levels_help') }}</div>
+      </div>
+      <div class="date-selection" role="group" aria-labelledby="competition-date-heading">
+        <div id="competition-date-heading" class="filter-heading">{{ $t('date') }}</div>
+        <q-input
+          v-model="start"
+          type="date"
+          :label="$t('competition.date_start')"
+          stack-label
+          outlined
+        />
+        <q-input
+          v-model="end"
+          type="date"
+          :label="$t('competition.date_end')"
+          stack-label
+          outlined
+        />
+        <q-btn
+          type="button"
+          outline
+          :label="$t('competition.current_year')"
+          @click="setCurrentYear"
+        />
+      </div>
+      <div class="keyword-selection" role="group" aria-labelledby="competition-other-heading">
+        <div id="competition-other-heading" class="filter-heading">
+          {{ $t('competition.other_filters') }}
+        </div>
+        <q-input v-model="search" :label="$t('competition.keywords')" outlined />
+        <q-checkbox v-model="future" :label="$t('competition.include_future')" />
+      </div>
+      <div class="search-actions">
+        <q-btn
+          type="submit"
+          color="primary"
+          :label="$t('search')"
+          :disable="
+            levelsLoading ||
+            levelsError ||
+            sportsLoading ||
+            sportsError ||
+            typesLoading ||
+            typesError
+          "
+        />
+        <q-btn type="button" outline :label="$t('competition.reset')" @click="resetFilters" />
+      </div>
     </form>
     <p v-if="!searched" role="status">{{ $t('competition.search_prompt') }}</p>
     <p v-else-if="loading" role="status">{{ $t('competition.loading') }}</p>
@@ -92,7 +204,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import EventDateRange from '@/components/EventDateRange.vue'
-import { getCompetitions } from '@/services/kiti/competitions'
+import {
+  getCompetitionLevels,
+  getCompetitionTypes,
+  getCompetitions,
+  getSports,
+} from '@/services/kiti/competitions'
 
 const route = useRoute()
 const router = useRouter()
@@ -102,6 +219,42 @@ const search = ref('')
 const start = ref('')
 const end = ref('')
 const future = ref(false)
+const selectedLevels = ref<string[]>([])
+const selectedSport = ref('')
+const selectedTypes = ref<string[]>([])
+const levels = ref<Awaited<ReturnType<typeof getCompetitionLevels>>>([])
+const sports = ref<Awaited<ReturnType<typeof getSports>>>([])
+const types = ref<Awaited<ReturnType<typeof getCompetitionTypes>>>([])
+const levelsLoading = ref(false)
+const levelsError = ref(false)
+const sportsLoading = ref(false)
+const sportsError = ref(false)
+const typesLoading = ref(false)
+const typesError = ref(false)
+const showTypes = computed(() => !!selectedSport.value || selectedTypes.value.length > 0)
+const sportOptions = computed(() => [
+  ...sports.value,
+  ...(selectedSport.value && !sports.value.some((sport) => String(sport.id) === selectedSport.value)
+    ? [
+        {
+          id: Number(selectedSport.value),
+          name: `${t('competition.sport')} (${selectedSport.value})`,
+        },
+      ]
+    : []),
+])
+const typeOptions = computed(() => [
+  ...types.value,
+  ...selectedTypes.value
+    .filter((id) => !types.value.some((type) => String(type.id) === id))
+    .map((id) => ({ id: Number(id), name: `${t('competition.type')} (${id})` })),
+])
+const levelOptions = computed(() => [
+  ...levels.value,
+  ...selectedLevels.value
+    .filter((id) => !levels.value.some((level) => String(level.id) === id))
+    .map((id) => ({ id: Number(id), name: `${t('competition.level')} (${id})` })),
+])
 const searched = ref(false)
 const unsupported = ref(false)
 const navigationError = ref(false)
@@ -137,10 +290,98 @@ const columns = computed<QTableColumn[]>(() => [
   },
 ])
 let latestRequest = 0
+let latestLevelsRequest = 0
+let latestSportsRequest = 0
+let latestTypesRequest = 0
+
+function parseIds(value: string | null | (string | null)[] | undefined): string[] | null {
+  if (value === undefined) return []
+  const values = (Array.isArray(value) ? value : [value]).flatMap(
+    (part) => part?.split(',') ?? [''],
+  )
+  if (values.some((id) => !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))) return null
+  return [...new Set(values)]
+}
+
+async function loadLevels() {
+  const request = ++latestLevelsRequest
+  levelsLoading.value = true
+  levelsError.value = false
+  try {
+    const result = await getCompetitionLevels()
+    if (request === latestLevelsRequest) levels.value = result
+  } catch {
+    if (request === latestLevelsRequest) levelsError.value = true
+  } finally {
+    if (request === latestLevelsRequest) levelsLoading.value = false
+  }
+}
+
+void loadLevels()
+
+async function loadSports() {
+  const request = ++latestSportsRequest
+  sportsLoading.value = true
+  sportsError.value = false
+  try {
+    const result = await getSports()
+    if (request === latestSportsRequest) sports.value = result
+  } catch {
+    if (request === latestSportsRequest) sportsError.value = true
+  } finally {
+    if (request === latestSportsRequest) sportsLoading.value = false
+  }
+}
+
+async function loadTypes() {
+  const request = ++latestTypesRequest
+  typesLoading.value = true
+  typesError.value = false
+  try {
+    const result = await getCompetitionTypes(
+      selectedSport.value ? Number(selectedSport.value) : undefined,
+    )
+    if (request === latestTypesRequest) types.value = result
+  } catch {
+    if (request === latestTypesRequest) typesError.value = true
+  } finally {
+    if (request === latestTypesRequest) typesLoading.value = false
+  }
+}
+
+void loadSports()
+
+function changeSport(sport: string) {
+  if (selectedSport.value === sport) return
+  selectedSport.value = sport
+  selectedTypes.value = []
+  types.value = []
+  typesError.value = false
+  latestTypesRequest++
+  typesLoading.value = false
+  if (selectedSport.value) void loadTypes()
+}
+
+function setCurrentYear() {
+  const year = new Date().getFullYear()
+  start.value = `${year}-01-01`
+  end.value = `${year}-12-31`
+}
+
+function resetFilters() {
+  search.value = ''
+  start.value = ''
+  end.value = ''
+  selectedLevels.value = []
+  selectedTypes.value = []
+}
 
 async function loadPage() {
   const request = ++latestRequest
   const query = route.query
+  const queryLevels = parseIds(query.level)
+  const querySports = parseIds(query.sport)
+  const queryTypes = parseIds(query.type)
   loading.value = true
   error.value = false
   try {
@@ -150,6 +391,9 @@ async function loadPage() {
       ...(typeof query.search === 'string' && query.search ? { search: query.search } : {}),
       ...(typeof query.start === 'string' && query.start ? { start: query.start } : {}),
       ...(typeof query.end === 'string' && query.end ? { end: query.end } : {}),
+      ...(queryLevels?.length ? { level: queryLevels.map(Number) } : {}),
+      ...(querySports?.length ? { sport: querySports.map(Number) } : {}),
+      ...(queryTypes?.length ? { type: queryTypes.map(Number) } : {}),
       ...(query.future === '1' ? {} : { until: new Date().toISOString().slice(0, 10) }),
     })
     if (request !== latestRequest) return
@@ -171,6 +415,9 @@ async function submitSearch() {
     ...(start.value ? { start: start.value } : {}),
     ...(end.value ? { end: end.value } : {}),
     ...(future.value ? { future: '1' } : {}),
+    ...(selectedLevels.value.length ? { level: selectedLevels.value.join(',') } : {}),
+    ...(selectedSport.value ? { sport: selectedSport.value } : {}),
+    ...(selectedTypes.value.length ? { type: selectedTypes.value.join(',') } : {}),
     load: '1',
   }
   if (
@@ -179,6 +426,9 @@ async function submitSearch() {
     search.value === (route.query.search ?? '') &&
     start.value === (route.query.start ?? '') &&
     end.value === (route.query.end ?? '') &&
+    selectedLevels.value.join(',') === (parseIds(route.query.level) ?? []).join(',') &&
+    selectedSport.value === (parseIds(route.query.sport) ?? []).join(',') &&
+    selectedTypes.value.join(',') === (parseIds(route.query.type) ?? []).join(',') &&
     future.value === (route.query.future === '1')
   ) {
     page.value = 1
@@ -209,7 +459,22 @@ watch(
     start.value = typeof query.start === 'string' ? query.start : ''
     end.value = typeof query.end === 'string' ? query.end : ''
     future.value = query.future === '1'
-    unsupported.value = ['sport', 'level', 'type'].some((key) => key in query)
+    const parsedLevels = parseIds(query.level)
+    const parsedSports = parseIds(query.sport)
+    const parsedTypes = parseIds(query.type)
+    selectedLevels.value = parsedLevels ?? []
+    selectedSport.value = parsedSports?.length === 1 ? parsedSports[0]! : ''
+    selectedTypes.value = parsedTypes ?? []
+    unsupported.value =
+      parsedLevels === null ||
+      parsedSports === null ||
+      parsedSports.length > 1 ||
+      parsedTypes === null
+    latestTypesRequest++
+    types.value = []
+    typesLoading.value = false
+    typesError.value = false
+    if (showTypes.value) void loadTypes()
     searched.value = query.load === '1' && !unsupported.value
     page.value = 1
     count.value = 0
@@ -222,6 +487,9 @@ watch(
 )
 onUnmounted(() => {
   latestRequest++
+  latestLevelsRequest++
+  latestSportsRequest++
+  latestTypesRequest++
 })
 </script>
 
@@ -229,9 +497,53 @@ onUnmounted(() => {
 .search-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  align-items: center;
+  align-items: start;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.sport-selection {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sport-selection :deep(.q-btn) {
+  max-width: 100%;
+}
+
+.sport-selection :deep(.q-btn__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.date-selection,
+.keyword-selection {
+  min-width: 0;
+}
+
+.date-selection :deep(.q-field + .q-field),
+.date-selection :deep(.q-field + .q-btn),
+.keyword-selection :deep(.q-field + .q-checkbox) {
+  margin-top: 1rem;
+}
+
+.search-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-select {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+
+.multi-select {
+  min-height: 5rem;
 }
 
 .competition-results :deep(table) {
