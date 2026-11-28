@@ -1,0 +1,29 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import routes from '@/router/routes'
+
+vi.unmock('vue-i18n')
+
+describe('application routes', () => {
+  const router = createRouter({ history: createMemoryHistory('/new/'), routes })
+
+  it('resolves event routes and their accessible page titles under a public base path', () => {
+    expect(router.resolve('/events').meta).toMatchObject({
+      titleKey: 'event.title',
+      titleCount: 2,
+    })
+    const detail = router.resolve({ name: 'event-details', params: { id: 42 } })
+    expect(detail.href).toBe('/new/events/42')
+    expect(detail.meta.titleKey).toBe('event.title')
+  })
+
+  it('resolves unmatched paths to the not-found page', () => {
+    expect(router.resolve('/missing').meta.titleKey).toBe('error_404')
+  })
+
+  it('loads the event list page when navigating to it', async () => {
+    await router.push('/events')
+    expect(router.currentRoute.value.path).toBe('/events')
+    expect(router.currentRoute.value.meta.titleKey).toBe('event.title')
+  })
+})
