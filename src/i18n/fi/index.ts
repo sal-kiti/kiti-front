@@ -56,6 +56,11 @@ export default {
     title: 'Kilpailu | Kilpailut',
     type: 'Laji',
     level: 'Luokitus',
+    loading: 'Ladataan kilpailuja',
+    empty: 'Kilpailuja ei löytynyt.',
+    previous: 'Edelliset kilpailut',
+    next: 'Seuraavat kilpailut',
+    page: 'Sivu {page} / {total}',
   },
   contact: {
     title: 'Vastuuhenkilöt',

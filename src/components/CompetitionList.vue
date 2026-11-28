@@ -1,42 +1,123 @@
 <template>
-  <q-table
-    ref="tableRef"
-    flat
-    :rows="props.competitions"
-    :columns="columns"
-    :hide-bottom="props.competitions.length <= 50"
-    :rows-per-page-options="[50]"
-    row-key="id"
-    binary-state-sort
-    class="hide-side-borders"
-  >
-    <template #body-cell-date="data">
-      <td class="align-top wrap-text" style="width: 250px">
-        <span>{{ data.row.date_start }}</span>
-        <span v-if="data.row.date_end && data.row.date_end !== data.row.date_start">
-          - {{ data.row.date_end }}
-        </span>
-      </td>
-    </template>
-  </q-table>
+  <div :aria-busy="loading">
+    <p v-if="loading" role="status">{{ $t('competition.loading') }}</p>
+    <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
+      {{ $t('error_loading') }}
+      <template #action>
+        <q-btn flat :label="$t('retry')" @click="loadCompetitions" />
+      </template>
+    </q-banner>
+    <p v-else-if="competitions.length === 0" role="status">{{ $t('competition.empty') }}</p>
+    <q-table
+      v-else
+      flat
+      :rows="competitions"
+      :columns="columns"
+      row-key="id"
+      :pagination="{ rowsPerPage: 0 }"
+      hide-bottom
+      class="hide-side-borders"
+    >
+      <template #body-cell-date="data">
+        <td class="align-top wrap-text">
+          <EventDateRange :start="data.row.date_start" :end="data.row.date_end" />
+        </td>
+      </template>
+    </q-table>
+    <div v-if="count > pageSize" class="row q-gutter-sm q-mb-md">
+      <q-btn
+        flat
+        :label="$t('competition.previous')"
+        :disable="loading || page === 1"
+        @click="changePage(-1)"
+      />
+      <span class="self-center" role="status">{{
+        $t('competition.page', { page, total: Math.ceil(count / pageSize) })
+      }}</span>
+      <q-btn
+        flat
+        :label="$t('competition.next')"
+        :disable="loading || page * pageSize >= count"
+        @click="changePage(1)"
+      />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-
 import type { QTableColumn } from 'quasar'
 import type { components } from '@/services/kiti/schema'
+import { getCompetitions } from '@/services/kiti/competitions'
+import EventDateRange from '@/components/EventDateRange.vue'
 
+const props = defineProps<{ eventId: number; revision: number }>()
 const { t } = useI18n()
+const pageSize = 100
+const page = ref(1)
+const count = ref(0)
+const loading = ref(false)
+const error = ref(false)
+const competitions = ref<components['schemas']['Competition'][]>([])
+let latestRequest = 0
 
 const columns = computed<QTableColumn[]>(() => [
-  { name: 'date', label: t('date'), field: 'date_start', align: 'left', style: 'width: 150px;' },
-  { name: 'type', label: t('competition.type'), field: 'type', align: 'left' },
-  { name: 'level', label: t('competition.level'), field: 'level', align: 'left' },
+  { name: 'date', label: t('date'), field: 'date_start', align: 'left' },
+  {
+    name: 'type',
+    label: t('competition.type'),
+    field: (row: components['schemas']['Competition']) => row.type_info.name,
+    align: 'left',
+    classes: 'wrap-text align-top',
+  },
+  {
+    name: 'level',
+    label: t('competition.level'),
+    field: (row: components['schemas']['Competition']) => row.level_info.name,
+    align: 'left',
+    classes: 'wrap-text align-top',
+  },
 ])
 
-const props = defineProps<{
-  competitions: components['schemas']['CompetitionInfo'][]
-}>()
+async function loadCompetitions() {
+  const request = ++latestRequest
+  loading.value = true
+  error.value = false
+  try {
+    const result = await getCompetitions({
+      event: props.eventId,
+      limit: pageSize,
+      page: page.value,
+    })
+    if (request !== latestRequest) return
+    competitions.value = result.results
+    count.value = result.count
+  } catch {
+    if (request !== latestRequest) return
+    competitions.value = []
+    error.value = true
+  } finally {
+    if (request === latestRequest) loading.value = false
+  }
+}
+
+function changePage(direction: -1 | 1) {
+  page.value += direction
+  void loadCompetitions()
+}
+
+watch(
+  () => [props.eventId, props.revision],
+  () => {
+    page.value = 1
+    count.value = 0
+    competitions.value = []
+    void loadCompetitions()
+  },
+  { immediate: true },
+)
+onUnmounted(() => {
+  latestRequest++
+})
 </script>

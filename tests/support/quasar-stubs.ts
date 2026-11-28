@@ -20,8 +20,8 @@ export const languageSwitcherStub = {
 }
 
 export const competitionListStub = {
-  props: ['competitions'],
-  template: '<div data-testid="competition-list">{{ competitions.length }}</div>',
+  props: ['eventId', 'revision'],
+  template: '<div data-testid="competition-list">{{ eventId }}</div>',
 }
 
 export const eventInformationBasicStub = {

@@ -56,6 +56,11 @@ export default {
     title: 'Competition | Competitions',
     type: 'Type',
     level: 'Level',
+    loading: 'Loading competitions',
+    empty: 'No competitions found.',
+    previous: 'Previous competitions',
+    next: 'Next competitions',
+    page: 'Page {page} of {total}',
   },
   contact: {
     title: 'Contacts',

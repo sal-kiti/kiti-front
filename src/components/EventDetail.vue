@@ -44,7 +44,7 @@
           <h2 class="heading-background">{{ $t('competition.title', 2) }}</h2>
         </div>
         <div class="col-12">
-          <CompetitionList :competitions="event?.competitions || []" />
+          <CompetitionList :event-id="event.id" :revision="competitionRevision" />
         </div>
       </div>
     </div>
@@ -75,6 +75,7 @@ const loading = ref(true)
 const error = ref<'error_404' | 'error_loading' | null>(null)
 const event = ref<Event | null>(null)
 const saving = ref(false)
+const competitionRevision = ref(0)
 
 function showUnknownLoadError() {
   Notify.create({
@@ -143,6 +144,7 @@ async function handleEventUpdate(updated: EventPatch) {
   try {
     const res = await eventsAPI.patchEvent(Number(updated.id), updated)
     event.value = res.data
+    competitionRevision.value++
   } catch (err) {
     if (axios.isAxiosError(err) && [401, 403].includes(err.response?.status ?? 0)) {
       Notify.create({
