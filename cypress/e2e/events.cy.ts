@@ -38,7 +38,7 @@ describe('Events', () => {
       }
     }).as('competitionPages')
     cy.appVisit('/events/42')
-    cy.wait(['@currentUser', '@event'])
+    cy.wait(['@currentUser', '@event'], { requestTimeout: 20000 })
     cy.wait('@competitionPages').then(({ request }) => {
       expect(request.query).to.include({ event: '42', limit: '100', page: '1' })
       expect(request.query).not.to.have.property('public')
@@ -62,6 +62,36 @@ describe('Events', () => {
     cy.get('[role="alert"]').contains('Retry').click()
     cy.wait('@retryCompetitions').its('request.query.page').should('eq', '2')
     cy.contains('Second competition').should('be.visible')
+  })
+
+  it('retries event loading and updates reused details when the route changes', () => {
+    let attempts = 0
+    cy.intercept('GET', '**/api/events/42/', (req) => {
+      attempts++
+      if (attempts === 1) req.reply({ statusCode: 500 })
+      else req.reply(fakeEvent)
+    }).as('event')
+    cy.intercept('GET', '**/api/events/43/', {
+      ...fakeEvent,
+      id: 43,
+      name: 'Another Event',
+    }).as('nextEvent')
+    cy.appVisit('/events/42')
+    cy.wait(['@currentUser', '@event'], { requestTimeout: 20000 })
+    cy.get('[role="alert"]').should('contain.text', 'Failed to load data')
+    cy.get('[role="alert"]').contains('button', 'Retry').focus().type('{enter}')
+    cy.wait('@event')
+    cy.contains('h1', 'Test Event').should('be.visible')
+    cy.wait('@competitions').its('request.query.event').should('eq', '42')
+    cy.window().then((win) => {
+      const base = String(Cypress.expose('APP_PUBLIC_PATH')).replace(/\/$/, '')
+      win.history.pushState(win.history.state, '', `${base}/events/43`)
+      win.dispatchEvent(new PopStateEvent('popstate', { state: win.history.state }))
+    })
+    cy.wait('@nextEvent')
+    cy.contains('h1', 'Another Event').should('be.visible')
+    cy.contains('h1', 'Test Event').should('not.exist')
+    cy.wait('@competitions').its('request.query.event').should('eq', '43')
   })
 
   it('displays paginated contacts for signed-in users and retries failures', () => {

@@ -1,5 +1,5 @@
 <template>
-  <q-page padding>
+  <q-page padding :aria-busy="loading">
     <q-breadcrumbs class="q-mb-md">
       <q-breadcrumbs-el :label="$t('event.title', 2)" to="/events" />
       <q-breadcrumbs-el :label="event?.name || '-'" />
@@ -8,8 +8,14 @@
     <q-inner-loading :showing="loading">
       <q-spinner />
     </q-inner-loading>
+    <p v-if="loading" role="status">{{ $t('event.loading_detail') }}</p>
 
-    <q-banner v-if="error" class="text-negative q-mb-md">{{ $t(error) }}</q-banner>
+    <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
+      {{ $t(error) }}
+      <template v-if="retryable" #action>
+        <q-btn flat :label="$t('retry')" @click="loadEvent" />
+      </template>
+    </q-banner>
 
     <div v-if="event">
       <div class="row">
@@ -54,7 +60,7 @@
 <script setup lang="ts">
 import axios from 'axios'
 import { Notify } from 'quasar'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
@@ -76,6 +82,8 @@ const error = ref<'error_404' | 'error_loading' | null>(null)
 const event = ref<Event | null>(null)
 const saving = ref(false)
 const competitionRevision = ref(0)
+const retryable = ref(false)
+let generation = 0
 
 function showUnknownLoadError() {
   Notify.create({
@@ -87,25 +95,39 @@ function showUnknownLoadError() {
   error.value = 'error_loading'
 }
 
-onMounted(async () => {
+async function loadEvent() {
+  const request = ++generation
+  const routeId = route.params.id
+  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : NaN
+  event.value = null
+  error.value = null
+  retryable.value = false
+  loading.value = true
+  saving.value = false
   try {
-    const routeId = route.params.id
-    const id = typeof routeId === 'string' ? Number(routeId) : Number.NaN
-    if (!Number.isInteger(id) || id < 1) {
+    if (!Number.isSafeInteger(id) || id < 1) {
       showUnknownLoadError()
       return
     }
     const res = await eventsAPI.getEvent(id)
+    if (request !== generation) return
     event.value = res.data
   } catch (err) {
+    if (request !== generation) return
     if (axios.isAxiosError(err) && err.response?.status === 404) {
       error.value = 'error_404'
     } else {
+      retryable.value = true
       showUnknownLoadError()
     }
   } finally {
-    loading.value = false
+    if (request === generation) loading.value = false
   }
+}
+
+watch(() => route.params.id, loadEvent, { immediate: true, flush: 'sync' })
+onUnmounted(() => {
+  generation++
 })
 
 const managePermission = computed(
@@ -139,10 +161,19 @@ const canManageStatus = computed(() => {
 })
 
 async function handleEventUpdate(updated: EventPatch) {
-  if (!event.value || !canManageStatus.value || !app.editMode || saving.value) return
+  if (
+    !event.value ||
+    updated.id !== event.value.id ||
+    !canManageStatus.value ||
+    !app.editMode ||
+    saving.value
+  )
+    return
+  const request = generation
   saving.value = true
   try {
     const res = await eventsAPI.patchEvent(Number(updated.id), updated)
+    if (request !== generation) return
     event.value = res.data
     competitionRevision.value++
   } catch (err) {
@@ -162,7 +193,7 @@ async function handleEventUpdate(updated: EventPatch) {
       })
     }
   } finally {
-    saving.value = false
+    if (request === generation) saving.value = false
   }
 }
 </script>

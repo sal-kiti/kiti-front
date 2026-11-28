@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { AxiosError } from 'axios'
 import { Notify } from 'quasar'
+import { reactive } from 'vue'
 
 import { mockGetEvent, mockPatchEvent, resetEventsAPIMock } from '../support/eventsAPI'
 import { mockUserStatus, resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
@@ -15,7 +16,7 @@ import {
   eventInformationManagementStub,
 } from '../support/quasar-stubs'
 
-const mockRoute = createMockRoute({ params: { id: '42' } })
+const mockRoute = reactive(createMockRoute({ params: { id: '42' } }))
 
 vi.mock('vue-router', () => ({
   useRoute: () => mockRoute,
@@ -23,6 +24,8 @@ vi.mock('vue-router', () => ({
 vi.mock('@/services/kiti/competitions', () => ({ getCompetitions: vi.fn() }))
 
 import EventDetail from '../../src/components/EventDetail.vue'
+
+enableAutoUnmount(afterEach)
 
 function mountComponent() {
   return mountWithDefaults(EventDetail, {
@@ -55,6 +58,7 @@ describe('EventDetail.vue', () => {
     mockGetEvent.mockImplementation(() => new Promise(() => {}))
     const wrapper = mountComponent()
     expect(wrapper.findComponent({ name: 'QInnerLoading' }).props('showing')).toBe(true)
+    expect(wrapper.get('[role="status"]').text()).toBe('event.loading_detail')
   })
 
   it('hides spinner and renders event name on success', async () => {
@@ -182,6 +186,90 @@ describe('EventDetail.vue', () => {
     await flushPromises()
 
     expect(wrapper.findComponent({ name: 'QBanner' }).exists()).toBe(true)
+    expect(wrapper.find('[role="alert"] button').exists()).toBe(false)
+    expect(Notify.create).not.toHaveBeenCalled()
+  })
+
+  it('retries a failed event request', async () => {
+    mockGetEvent.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('error_loading')
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(mockGetEvent).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Test Event')
+  })
+
+  it('clears the previous event and ignores late responses when the route changes', async () => {
+    let resolveOld!: (value: { data: typeof fakeEvent }) => void
+    let resolveNew!: (value: { data: typeof fakeEvent }) => void
+    mockGetEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveOld = resolve
+      }),
+    )
+    mockGetEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveNew = resolve
+      }),
+    )
+    const wrapper = mountComponent()
+    mockRoute.params.id = '43'
+    await wrapper.vm.$nextTick()
+    expect(mockGetEvent).toHaveBeenLastCalledWith(43)
+    expect(wrapper.find('[data-testid="event-contacts"]').exists()).toBe(false)
+    resolveOld({ data: fakeEvent })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Test Event')
+    expect(wrapper.findComponent({ name: 'QInnerLoading' }).props('showing')).toBe(true)
+    resolveNew({ data: { ...fakeEvent, id: 43, name: 'Another Event' } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Another Event')
+    expect(wrapper.getComponent(competitionListStub).props('eventId')).toBe(43)
+  })
+
+  it('ignores a stale load failure after navigating away', async () => {
+    let rejectOld!: (error: Error) => void
+    mockGetEvent.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        rejectOld = reject
+      }),
+    )
+    const wrapper = mountComponent()
+    mockRoute.params.id = '43'
+    await flushPromises()
+    rejectOld(new Error('offline'))
+    await flushPromises()
+    expect(wrapper.text()).toContain('Test Event')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(Notify.create).not.toHaveBeenCalled()
+  })
+
+  it('removes old details while a new event loads', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="event-contacts"]').exists()).toBe(true)
+    mockGetEvent.mockReturnValueOnce(new Promise(() => {}))
+    mockRoute.params.id = '43'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).not.toContain('Test Event')
+    expect(wrapper.find('[data-testid="event-contacts"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="competition-list"]').exists()).toBe(false)
+  })
+
+  it('does not apply load responses after unmounting', async () => {
+    let reject!: (error: Error) => void
+    mockGetEvent.mockReturnValueOnce(
+      new Promise((_resolve, fail) => {
+        reject = fail
+      }),
+    )
+    const wrapper = mountComponent()
+    wrapper.unmount()
+    reject(new Error('offline'))
+    await flushPromises()
     expect(Notify.create).not.toHaveBeenCalled()
   })
 
@@ -279,6 +367,76 @@ describe('EventDetail.vue', () => {
     expect(wrapper.getComponent(eventInformationManagementStub).props('saving')).toBe(false)
   })
 
+  it('does not let an earlier event update overwrite or unlock a new event', async () => {
+    let resolveOld!: (value: { data: typeof fakeEvent }) => void
+    let resolveNew!: (value: { data: typeof fakeEvent }) => void
+    mockPatchEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveOld = resolve
+      }),
+    )
+    mockPatchEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveNew = resolve
+      }),
+    )
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    mockGetEvent.mockResolvedValueOnce({
+      data: {
+        ...fakeEvent,
+        id: 43,
+        name: 'Another Event',
+        locked: false,
+        permissions: { update: true },
+      },
+    })
+    mockRoute.params.id = '43'
+    await flushPromises()
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    resolveOld({ data: fakeEventUpdated })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Another Event')
+    expect(wrapper.getComponent(eventInformationManagementStub).props('saving')).toBe(true)
+    expect(wrapper.getComponent(competitionListStub).props('revision')).toBe(0)
+    resolveNew({ data: { ...fakeEvent, id: 43, name: 'Updated Another Event' } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Updated Another Event')
+    expect(wrapper.getComponent(eventInformationManagementStub).props('saving')).toBe(false)
+  })
+
+  it('reports a denied update after navigating away without changing the new event', async () => {
+    let reject!: (error: AxiosError) => void
+    mockPatchEvent.mockReturnValueOnce(
+      new Promise((_resolve, fail) => {
+        reject = fail
+      }),
+    )
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    mockGetEvent.mockResolvedValueOnce({
+      data: {
+        ...fakeEvent,
+        id: 43,
+        name: 'Another Event',
+        locked: false,
+        permissions: { update: true },
+      },
+    })
+    mockRoute.params.id = '43'
+    await flushPromises()
+    const denied = new AxiosError('Forbidden')
+    denied.response = { status: 403 } as never
+    reject(denied)
+    await flushPromises()
+    expect(Notify.create).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'error_update_no_permission' }),
+    )
+    expect(wrapper.text()).toContain('Another Event')
+  })
+
   it('reports a non-permission update failure without changing the event', async () => {
     mockPatchEvent.mockRejectedValue(new Error('offline'))
     const wrapper = mountComponent()
@@ -307,5 +465,17 @@ describe('EventDetail.vue', () => {
     )
     expect(wrapper.findComponent({ name: 'QInnerLoading' }).props('showing')).toBe(false)
     expect(wrapper.text()).not.toContain('Test Event')
+    expect(wrapper.find('[role="alert"] button').exists()).toBe(false)
   })
+
+  it.each(['0', '-1', '1e2', '1.5', '9007199254740992'])(
+    'does not request invalid event id %s',
+    async (id) => {
+      mockRoute.params.id = id
+      const wrapper = mountComponent()
+      await flushPromises()
+      expect(mockGetEvent).not.toHaveBeenCalled()
+      expect(wrapper.get('[role="alert"]').text()).toContain('error_loading')
+    },
+  )
 })

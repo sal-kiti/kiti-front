@@ -90,6 +90,7 @@ export default {
     future: 'Future',
     applied: 'Show applied events',
     loading: 'Loading events',
+    loading_detail: 'Loading event',
     empty: 'No events found',
   },
 }
