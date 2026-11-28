@@ -112,6 +112,7 @@ describe('Events', () => {
         },
       ],
     }).as('competitionPage')
+    cy.intercept('GET', '**/api/competitions/1/', fakeCompetition).as('competitionDetail')
     cy.appVisit('/events/42')
     cy.wait(['@currentUser', '@event'], { requestTimeout: 20000 })
     cy.wait('@competitionPage')
@@ -155,6 +156,9 @@ describe('Events', () => {
       .should(($html) => {
         expect($html.scrollWidth).to.be.at.most($html.clientWidth)
       })
+    cy.get('.competition-table tbody .competition-level').click()
+    cy.wait('@competitionDetail')
+    cy.contains('h1', 'Test competition').should('be.visible')
   })
 
   it('navigates by keyboard to competition information and back to the event', () => {
@@ -183,6 +187,10 @@ describe('Events', () => {
     cy.press(Cypress.Keyboard.Keys.ENTER)
     cy.wait('@event')
     cy.contains('h1', 'Test Event').should('be.visible')
+    cy.wait('@competitionPage')
+    cy.get('.competition-mobile-level').click()
+    cy.wait('@competitionDetail')
+    cy.contains('h1', 'Test competition').should('be.visible')
   })
 
   it('shows competition access errors and retries without hiding results availability', () => {
