@@ -3,6 +3,8 @@ import { authenticatedUser, staffUser } from '../../tests/fixtures/users'
 
 describe('Competition detail status', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/api/resultlist/?*', []).as('results')
+    cy.intercept('GET', '**/api/competitionlayouts/?*', { count: 0, results: [] }).as('layout')
     cy.intercept('GET', '**/api/competitions/1/', {
       ...fakeCompetition,
       locked: true,
@@ -93,5 +95,117 @@ describe('Competition detail status', () => {
     cy.get('[role="switch"][aria-label="Edit mode"]').click()
     cy.get('[role="switch"][aria-label="Locked"]').should('not.exist')
     cy.get('.competition-details').contains('dt', 'Locked').next('dd').should('have.text', 'Locked')
+  })
+
+  it('displays competition results and retries a failed request', () => {
+    cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
+    cy.intercept('GET', '**/api/resultlist/?*', { statusCode: 403 }).as('denied')
+    cy.viewport(320, 800)
+    cy.appVisit('/competitions/1')
+    cy.wait(['@user', '@competition', '@denied'], { requestTimeout: 20000 })
+    cy.get('[role="alert"]').should('contain.text', 'Could not load competition results.')
+    cy.intercept('GET', '**/api/resultlist/?*', [
+      {
+        id: 1,
+        athlete: null,
+        first_name: 'Ada',
+        last_name: 'Example',
+        team_members: [],
+        organization: 'ABC',
+        category: 'W',
+        elimination_category: null,
+        result: '123.45',
+        decimals: 1,
+        position: 1,
+        partial: [],
+        record: [],
+        approved: true,
+      },
+    ]).as('retryResults')
+    cy.get('[role="alert"]').contains('Retry').click()
+    cy.wait('@retryResults').its('request.query').should('include', {
+      competition: '1',
+      external: '1',
+      ordering: 'category,position',
+      'fields!': 'competition',
+    })
+    cy.contains('h3', 'W').should('be.visible')
+    cy.contains('td', 'Ada Example').should('be.visible')
+    cy.contains('td', '123,5').should('be.visible')
+    cy.contains('Result details and management are not yet available.').should('be.visible')
+    cy.document()
+      .its('documentElement')
+      .should(($html) => {
+        expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+      })
+  })
+
+  it('renders the competition layout and partial scores responsively', () => {
+    cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
+    cy.intercept('GET', '**/api/competitions/1/', { ...fakeCompetition, layout: 4 }).as(
+      'competition',
+    )
+    cy.intercept('GET', '**/api/competitionlayouts/?*', {
+      count: 6,
+      results: [
+        { id: 1, type: 4, block: 0, row: 1, col: 0, name: 'nolimit', label: 'preliminary' },
+        { id: 5, type: 4, block: 0, row: 1, col: 1, name: 'fin', label: 'final' },
+        { id: 2, type: 4, block: 1, row: 1, col: 1, name: 'athlete', label: 'Athlete' },
+        { id: 3, type: 4, block: 1, row: 1, col: 2, name: 'part-1', label: 'Series' },
+        { id: 4, type: 4, block: 1, row: 1, col: 3, name: 'result', label: 'Result', hide: 'md' },
+        { id: 6, type: 4, block: 2, row: 1, col: 1, name: 'athlete', label: 'Athlete' },
+      ],
+    }).as('customLayout')
+    cy.intercept('GET', '**/api/resultlist/?*', [
+      {
+        id: 1,
+        athlete: null,
+        first_name: 'Ada',
+        last_name: 'Example',
+        team_members: [],
+        organization: 'ABC',
+        category: 'W',
+        elimination_category: null,
+        result: '123.4',
+        decimals: 1,
+        position: 1,
+        record: [],
+        approved: true,
+        partial: [
+          {
+            id: 1,
+            type: { id: 1, name: 'Series', abbreviation: 'part' },
+            order: 1,
+            value: '98.4',
+            decimals: 1,
+          },
+          {
+            id: 2,
+            type: { id: 2, name: 'Final', abbreviation: 'fin' },
+            order: 1,
+            value: '12',
+          },
+        ],
+      },
+    ]).as('customResults')
+    cy.viewport(320, 800)
+    cy.appVisit('/competitions/1')
+    cy.wait(['@user', '@competition', '@customResults', '@customLayout'], {
+      requestTimeout: 20000,
+    }).then((requests) => expect(requests[3]!.request.query).to.include({ type: '4' }))
+    cy.get('.results-table h4').should('not.exist')
+    cy.get('.results-table table').should('have.length', 2)
+    cy.get('.results-table').first().contains('td', '98,4').should('be.visible')
+    cy.get('.results-table').first().contains('th', 'Result').should('not.be.visible')
+    for (const width of [320, 1200]) {
+      cy.viewport(width, 800)
+      cy.get('.results-table').should(($blocks) => {
+        const first = $blocks[0]!.getBoundingClientRect()
+        const second = $blocks[1]!.getBoundingClientRect()
+        expect(second.top - first.bottom).to.be.at.least(32)
+      })
+    }
+    cy.get('.results-table').first().contains('th', 'Result').should('be.visible')
+    cy.get('.results-table').first().contains('td', '123,4').should('be.visible')
   })
 })

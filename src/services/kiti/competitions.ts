@@ -34,7 +34,7 @@ export async function getCompetitions(query: CompetitionQuery) {
 
 async function getAllReferenceItems<T>(
   endpoint: string,
-  params: { sport?: number } = {},
+  params: { sport?: number; type?: number } = {},
 ): Promise<T[]> {
   const items: T[] = []
   const limit = 500
@@ -68,6 +68,11 @@ export function getCompetitionTypes(sport?: number) {
   )
 }
 
+export function getCompetitionLayout(type: number) {
+  return getAllReferenceItems<components['schemas']['CompetitionLayout']>('competitionlayouts/', {
+    type,
+  })
+}
 export async function getCompetition(id: number) {
   const { data } = await api.get<CompetitionDetail>(`competitions/${id}/`)
   return data

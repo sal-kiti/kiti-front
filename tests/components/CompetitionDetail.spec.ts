@@ -16,6 +16,7 @@ const { getCompetition, patchCompetitionStatus } = vi.hoisted(() => ({
 }))
 vi.mock('vue-router', () => ({ useRoute: () => route }))
 vi.mock('@/services/kiti/competitions', () => ({ getCompetition, patchCompetitionStatus }))
+vi.mock('@/services/kiti/results', () => ({ getCompetitionResults: vi.fn() }))
 
 import CompetitionDetail from '@/pages/CompetitionDetail.vue'
 
@@ -26,6 +27,7 @@ function mountPage() {
     global: {
       stubs: {
         RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
+        CompetitionResults: true,
       },
     },
   })
@@ -373,7 +375,7 @@ describe('CompetitionDetail', () => {
     expect(wrapper.text()).toContain('Open')
     expect(wrapper.text()).toContain('Test Organization')
     expect(wrapper.text()).toContain('Test Location')
-    expect(wrapper.text()).toContain('competition.unavailable')
+    expect(wrapper.findComponent({ name: 'CompetitionResults' }).props('competitionId')).toBe(1)
     expect(wrapper.findAllComponents({ name: 'RouterLink' })[0]?.props('to')).toEqual({
       name: 'event-details',
       params: { id: 42 },
