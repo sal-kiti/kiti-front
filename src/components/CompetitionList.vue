@@ -72,7 +72,7 @@ import { getCompetitions } from '@/services/kiti/competitions'
 import EventDateRange from '@/components/EventDateRange.vue'
 
 const props = defineProps<{ eventId: number; revision: number }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 type Competition = components['schemas']['Competition']
 const pageSize = 100
@@ -149,6 +149,7 @@ watch(
   },
   { immediate: true },
 )
+watch(locale, () => void loadCompetitions(), { flush: 'sync' })
 onUnmounted(() => {
   latestRequest++
 })

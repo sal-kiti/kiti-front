@@ -213,7 +213,7 @@ import {
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const pageSize = 25
 const search = ref('')
 const start = ref('')
@@ -484,6 +484,16 @@ watch(
     if (searched.value) void loadPage()
   },
   { immediate: true, flush: 'sync' },
+)
+watch(
+  locale,
+  () => {
+    void loadLevels()
+    void loadSports()
+    if (showTypes.value) void loadTypes()
+    if (searched.value) void loadPage()
+  },
+  { flush: 'sync' },
 )
 onUnmounted(() => {
   latestRequest++

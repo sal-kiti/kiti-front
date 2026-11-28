@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeCompetition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
 import { createMockRoute } from '../support/router'
+import { mockLocale } from '../support/i18n'
 
 const route = reactive(createMockRoute({ params: { id: '1' } }))
 const { getCompetition } = vi.hoisted(() => ({ getCompetition: vi.fn() }))
@@ -28,8 +29,28 @@ function mountPage() {
 describe('CompetitionDetail', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    mockLocale.value = 'en'
     route.params = { id: '1' }
     getCompetition.mockResolvedValue(fakeCompetition)
+  })
+
+  it('reloads in the new language and ignores the earlier response', async () => {
+    let resolve!: (value: typeof fakeCompetition) => void
+    getCompetition.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    getCompetition.mockResolvedValueOnce({ ...fakeCompetition, name: 'Kilpailu' })
+    const wrapper = mountPage()
+    mockLocale.value = 'fi'
+    await flushPromises()
+    resolve(fakeCompetition)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Kilpailu')
+    expect(wrapper.text()).not.toContain('Test competition')
+    wrapper.unmount()
+    mockLocale.value = 'en'
   })
 
   it('shows loading and then competition information with a link to the event', async () => {

@@ -10,6 +10,7 @@ import { fakeEvent, fakeEventUpdated } from '../fixtures/events'
 import { authenticatedUser, staffUser, unauthenticatedUser, nullUser } from '../fixtures/users'
 import { mountWithDefaults } from '../support/mount'
 import { createMockRoute, resetMockRoute } from '../support/router'
+import { mockLocale } from '../support/i18n'
 import {
   competitionListStub,
   eventInformationBasicStub,
@@ -43,6 +44,7 @@ function mountComponent() {
 describe('EventDetail.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockLocale.value = 'en'
     resetEventsAPIMock()
     resetStoreMock()
     setMockUser(staffUser)
@@ -52,6 +54,40 @@ describe('EventDetail.vue', () => {
     })
     resetMockRoute(mockRoute)
     mockRoute.params = { id: '42' }
+  })
+
+  it('reloads translated event data without unmounting related lists', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    mockGetEvent.mockResolvedValueOnce({ data: { ...fakeEvent, name: 'Tapahtuma' } })
+    mockLocale.value = 'fi'
+    expect(wrapper.find('[data-testid="competition-list"]').exists()).toBe(true)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Tapahtuma')
+    expect(mockGetEvent).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+    mockLocale.value = 'en'
+  })
+
+  it('waits for an in-flight update before reloading the event in the new language', async () => {
+    let resolve!: (value: { data: typeof fakeEvent }) => void
+    mockPatchEvent.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    mockLocale.value = 'fi'
+    expect(mockGetEvent).toHaveBeenCalledTimes(1)
+    mockGetEvent.mockResolvedValueOnce({ data: { ...fakeEvent, name: 'Tapahtuma' } })
+    resolve({ data: fakeEvent })
+    await flushPromises()
+    expect(mockGetEvent).toHaveBeenCalledTimes(2)
+    expect(wrapper.text()).toContain('Tapahtuma')
+    wrapper.unmount()
+    mockLocale.value = 'en'
   })
 
   it('shows a loading spinner while fetching', () => {

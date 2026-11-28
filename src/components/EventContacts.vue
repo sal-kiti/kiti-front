@@ -66,10 +66,12 @@
 
 <script setup lang="ts">
 import { ref, watch, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 
 const props = defineProps<{ eventId: number }>()
+const { locale } = useI18n()
 const pageSize = 20
 const headingId = 'event-contacts-heading'
 const contacts = ref<components['schemas']['EventContact'][]>([])
@@ -116,6 +118,7 @@ watch(
   },
   { immediate: true },
 )
+watch(locale, () => void loadContacts(), { flush: 'sync' })
 onUnmounted(() => {
   latestRequest++
 })

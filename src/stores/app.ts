@@ -24,6 +24,7 @@ export const useAppStore = defineStore('app', () => {
 
   const editMode = ref(Cookies.get('editMode') === 'true')
   const userStatus = ref<'loading' | 'ready' | 'error'>('loading')
+  let latestUserRequest = 0
 
   watch(editMode, (v) => {
     Cookies.set('editMode', String(v), { path: '/', expires: 365 })
@@ -37,13 +38,16 @@ export const useAppStore = defineStore('app', () => {
   }
 
   /** Resets to an anonymous user on failure and records the error in userStatus. */
-  async function loadUserInfo() {
-    userStatus.value = 'loading'
+  async function loadUserInfo(preserveReady = false) {
+    const request = ++latestUserRequest
+    if (!preserveReady || userStatus.value !== 'ready') userStatus.value = 'loading'
     try {
       const data = await getCurrentUser()
+      if (request !== latestUserRequest) return
       setUserInfo(data)
       userStatus.value = 'ready'
     } catch (error) {
+      if (request !== latestUserRequest) return
       setUserInfo(anonymousUser())
       userStatus.value = 'error'
       console.error('Failed to load current user:', error)

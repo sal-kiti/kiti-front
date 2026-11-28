@@ -1,12 +1,14 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import { authenticatedUser, unauthenticatedUser } from '../fixtures/users'
 
 const { getCurrentUser } = vi.hoisted(() => ({ getCurrentUser: vi.fn() }))
 vi.mock('@/services/kiti/users', () => ({ getCurrentUser }))
+vi.mock('@/boot/i18n', () => ({ i18n: { global: { locale: { value: 'en' } } } }))
 
-import { installAuthGuard } from '@/boot/auth'
+import { installAuthGuard, installUserLanguageRefresh } from '@/boot/auth'
 import { useAppStore } from '@/stores/app'
 
 function createTestRouter() {
@@ -24,6 +26,19 @@ describe('authentication guard', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     getCurrentUser.mockReset()
+  })
+
+  it('reloads the user on language changes without dropping ready state while loading', async () => {
+    getCurrentUser.mockResolvedValue(authenticatedUser)
+    const app = useAppStore()
+    await app.loadUserInfo()
+    const locale = ref('en')
+    const stop = installUserLanguageRefresh(locale, app)
+    locale.value = 'fi'
+    expect(getCurrentUser).toHaveBeenCalledTimes(2)
+    expect(app.userStatus).toBe('ready')
+    await vi.waitFor(() => expect(app.user).toEqual(authenticatedUser))
+    stop()
   })
 
   it('redirects an anonymous user to login with a base-aware return path', async () => {

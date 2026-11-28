@@ -1,5 +1,5 @@
-import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { fakeCompetition as competition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
@@ -9,6 +9,8 @@ const { getCompetitions } = vi.hoisted(() => ({ getCompetitions: vi.fn() }))
 const mockRouterPush = vi.fn()
 vi.mock('@/services/kiti/competitions', () => ({ getCompetitions }))
 import CompetitionList from '@/components/CompetitionList.vue'
+
+enableAutoUnmount(afterEach)
 
 function mountComponent() {
   const router = createRouter({
@@ -46,7 +48,7 @@ describe('CompetitionList', () => {
     expect(wrapper.text()).toContain('Open')
     expect(wrapper.text()).toContain('2024-01-01 - 2024-01-02')
     mockLocale.value = 'fi'
-    await wrapper.vm.$nextTick()
+    await flushPromises()
     expect(wrapper.text()).toContain('Päivämäärä')
     expect(wrapper.text()).toContain('Luokitus')
     mockLocale.value = 'en'
@@ -131,9 +133,27 @@ describe('CompetitionList', () => {
     expect(mobileLevel.text()).toContain('competition.level: Open')
     expect(wrapper.get('.competition-type').text()).toContain('10m competition')
     mockLocale.value = 'fi'
-    await wrapper.vm.$nextTick()
-    expect(mobileDate.text()).toContain('Päivämäärä:')
-    expect(mobileLevel.text()).toContain('Luokitus: Open')
+    await flushPromises()
+    expect(wrapper.get('.competition-mobile-date').text()).toContain('Päivämäärä:')
+    expect(wrapper.get('.competition-mobile-level').text()).toContain('Luokitus: Open')
+    mockLocale.value = 'en'
+  })
+
+  it('reloads the current page when language changes', async () => {
+    getCompetitions.mockResolvedValue({ count: 101, results: [competition] })
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.findAll('button')[1]!.trigger('click')
+    await flushPromises()
+    getCompetitions.mockResolvedValueOnce({
+      count: 101,
+      results: [{ ...competition, type_info: { ...competition.type_info, name: 'Kivääri' } }],
+    })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({ event: 42, limit: 100, page: 2 })
+    expect(wrapper.text()).toContain('Kivääri')
+    wrapper.unmount()
     mockLocale.value = 'en'
   })
 

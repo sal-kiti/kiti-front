@@ -104,7 +104,7 @@ import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const app = useAppStore()
 type Event = components['schemas']['Event']
@@ -241,6 +241,8 @@ watch(canShowApplied, (allowed) => {
     refreshFilters()
   }
 })
+
+watch(locale, () => void getEvents(), { flush: 'sync' })
 
 onMounted(() => {
   tableRef.value?.requestServerInteraction()

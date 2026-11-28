@@ -17,6 +17,48 @@ describe('Events', () => {
     }).as('competitions')
   })
 
+  it('reloads event information and its related data in the selected language', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/42/', (req) => {
+      req.reply({
+        ...fakeEvent,
+        name: req.headers['accept-language'] === 'fi' ? 'Tapahtuma' : 'Test Event',
+      })
+    }).as('localizedEvent')
+    cy.intercept('GET', '**/api/competitions/?*', (req) => {
+      req.reply({
+        count: 1,
+        results: [
+          {
+            ...fakeCompetition,
+            type_info: {
+              ...fakeCompetition.type_info,
+              name: req.headers['accept-language'] === 'fi' ? 'Kivääri' : 'Rifle',
+            },
+          },
+        ],
+      })
+    }).as('localizedCompetitions')
+    cy.intercept('GET', '**/api/eventcontacts/?*', { count: 0, results: [] }).as(
+      'localizedContacts',
+    )
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@localizedEvent', '@localizedCompetitions', '@localizedContacts'], {
+      requestTimeout: 20000,
+    })
+    cy.get('nav').contains('Menu').click()
+    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.wait(['@signedInUser', '@localizedEvent', '@localizedCompetitions', '@localizedContacts'], {
+      requestTimeout: 20000,
+    }).then((requests) => {
+      for (const request of requests)
+        expect(request.request.headers['accept-language']).to.equal('fi')
+    })
+    cy.contains('h1', 'Tapahtuma').should('be.visible')
+    cy.get('.competition-table').should('contain.text', 'Kivääri')
+  })
+
   it('loads event competitions using the backend visibility rules and retries pagination errors', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
