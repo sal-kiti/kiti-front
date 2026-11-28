@@ -59,5 +59,11 @@ export default {
   event: {
     title: 'Event | Events',
     info: 'Event information',
+    period: 'Event period',
+    past: 'Past',
+    future: 'Future',
+    applied: 'Show applied events',
+    loading: 'Loading events',
+    empty: 'No events found',
   },
 }

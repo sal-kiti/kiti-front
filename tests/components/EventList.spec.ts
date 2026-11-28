@@ -1,11 +1,13 @@
 import { flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { createPinia, setActivePinia } from 'pinia'
 
 import { fakeEventList } from '../fixtures/events'
 import { buildEvent } from '../fixtures/builders'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
+import { useAppStore } from '@/stores/app'
 
 const { mockGetEvents, mockRouterPush } = vi.hoisted(() => ({
   mockGetEvents: vi.fn(),
@@ -16,6 +18,10 @@ vi.mock('../../src/services/kiti/events', () => ({
   default: {
     getEvents: mockGetEvents,
   },
+}))
+
+vi.mock('../../src/services/kiti/users', () => ({
+  getCurrentUser: vi.fn(),
 }))
 
 import EventList from '../../src/components/EventList.vue'
@@ -45,6 +51,8 @@ function mountComponent() {
 describe('EventList.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    setActivePinia(createPinia())
+    useAppStore().userStatus = 'ready'
     mockGetEvents.mockResolvedValue({
       results: [buildEvent(), buildEvent({ id: 43, name: 'Another Event' })],
       count: fakeEventList.length,
@@ -59,6 +67,9 @@ describe('EventList.vue', () => {
       limit: 10,
       page: 1,
       search: '',
+      until: new Date().toISOString().slice(0, 10),
+      ordering: '-date_start',
+      approved: true,
     })
     expect(wrapper.text()).toContain('Test Event')
     expect(wrapper.text()).toContain('Another Event')
@@ -112,7 +123,132 @@ describe('EventList.vue', () => {
       limit: 10,
       page: 1,
       search: 'ranking',
+      until: new Date().toISOString().slice(0, 10),
+      ordering: '-date_start',
+      approved: true,
     })
+  })
+
+  it('switches periods, resets pagination and keeps the search', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    const table = wrapper.findComponent({ name: 'QTable' })
+    await table.vm.$emit('request', {
+      pagination: { page: 3, rowsPerPage: 10, rowsNumber: 40 },
+    })
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'event.future')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(mockGetEvents).toHaveBeenLastCalledWith({
+      limit: 10,
+      page: 1,
+      search: '',
+      start: new Date().toISOString().slice(0, 10),
+      ordering: 'date_start',
+      approved: true,
+    })
+    expect(
+      wrapper
+        .findAll('button')
+        .find((button) => button.text() === 'event.future')
+        ?.attributes('aria-pressed'),
+    ).toBe('true')
+  })
+
+  it('offers applied events only when authenticated and restores approval filtering on sign-out', async () => {
+    const app = useAppStore()
+    app.user.is_authenticated = true
+    const wrapper = mountComponent()
+    await flushPromises()
+
+    await wrapper.findComponent({ name: 'QToggle' }).vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(mockGetEvents).toHaveBeenLastCalledWith({
+      limit: 10,
+      page: 1,
+      search: '',
+      start: new Date().toISOString().slice(0, 10),
+      ordering: 'date_start',
+    })
+    expect(
+      wrapper
+        .findComponent({ name: 'QTable' })
+        .props('columns')
+        .map((column: { name: string }) => column.name),
+    ).toContain('approved')
+
+    app.userStatus = 'error'
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'QToggle' }).exists()).toBe(false)
+    expect(mockGetEvents).toHaveBeenLastCalledWith(expect.objectContaining({ approved: true }))
+  })
+
+  it('ignores stale requests after changing filters', async () => {
+    let resolveFirst!: (result: { results: ReturnType<typeof buildEvent>[]; count: number }) => void
+    mockGetEvents.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveFirst = resolve
+      }),
+    )
+    mockGetEvents.mockResolvedValueOnce({
+      results: [buildEvent({ name: 'New selection' })],
+      count: 1,
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.text()).toContain('event.loading')
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'event.future')!
+      .trigger('click')
+    await flushPromises()
+    resolveFirst({ results: [buildEvent({ name: 'Old selection' })], count: 1 })
+    await flushPromises()
+    expect(wrapper.text()).toContain('New selection')
+    expect(wrapper.text()).not.toContain('Old selection')
+    expect(wrapper.text()).not.toContain('event.loading')
+  })
+
+  it('ignores errors from an outdated request', async () => {
+    let rejectFirst!: (reason: Error) => void
+    mockGetEvents.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        rejectFirst = reject
+      }),
+    )
+    mockGetEvents.mockResolvedValueOnce({
+      results: [buildEvent({ name: 'Current selection' })],
+      count: 1,
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'event.future')!
+      .trigger('click')
+    await flushPromises()
+    rejectFirst(new Error('outdated failure'))
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Current selection')
+  })
+
+  it('shows an empty state and retries a failed request', async () => {
+    mockGetEvents.mockRejectedValueOnce(new Error('offline'))
+    mockGetEvents.mockResolvedValueOnce({ results: [], count: 0 })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'retry')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('event.empty')
   })
 
   it('navigates to the selected event detail page on row click', async () => {
