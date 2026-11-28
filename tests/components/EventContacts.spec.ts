@@ -1,0 +1,105 @@
+import { flushPromises } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWithDefaults } from '../support/mount'
+import type { components } from '@/services/kiti/schema'
+import { fakeEvent } from '../fixtures/events'
+
+const { getContacts } = vi.hoisted(() => ({ getContacts: vi.fn() }))
+vi.mock('@/services/kiti/events', () => ({ default: { getEventContacts: getContacts } }))
+
+import EventContacts from '@/components/EventContacts.vue'
+
+const contact: components['schemas']['EventContact'] = {
+  id: 1,
+  event: 42,
+  event_info: fakeEvent,
+  type: 'manager',
+  first_name: 'Test',
+  last_name: 'Person',
+  email: 'test@example.test',
+  phone: '123456789',
+  athlete_info: {
+    id: 1,
+    first_name: 'Test',
+    last_name: 'Person',
+    organization: 1,
+    organization_info: fakeEvent.organization_info,
+    sport_id: '123',
+    info: [
+      { id: 1, athlete: 1, sport: null, type: 'merit', value: 'Judge', permissions: {} },
+      { id: 2, athlete: 1, sport: null, type: 'other', value: 'Hidden', permissions: {} },
+    ],
+  },
+}
+
+describe('EventContacts', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    getContacts.mockResolvedValue({ count: 1, results: [contact] })
+  })
+
+  it('loads and displays contact information and merits', async () => {
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42 } })
+    await flushPromises()
+    expect(getContacts).toHaveBeenCalledWith({ event: 42, limit: 20, offset: 0 })
+    expect(wrapper.text()).toContain('Test Person')
+    expect(wrapper.text()).toContain('contact.manager')
+    expect(wrapper.text()).toContain('test@example.test')
+    expect(wrapper.text()).toContain('123456789')
+    expect(wrapper.text()).toContain('Judge')
+    expect(wrapper.text()).not.toContain('Hidden')
+  })
+
+  it('shows loading and empty states', async () => {
+    let resolve!: (value: { count: number; results: [] }) => void
+    getContacts.mockReturnValue(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42 } })
+    expect(wrapper.text()).toContain('contact.loading')
+    resolve({ count: 0, results: [] })
+    await flushPromises()
+    expect(wrapper.text()).toContain('contact.empty')
+  })
+
+  it('shows failures and allows retry', async () => {
+    getContacts.mockRejectedValueOnce(new Error('403'))
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42 } })
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Test Person')
+  })
+
+  it('requests subsequent and previous pages', async () => {
+    getContacts.mockResolvedValue({ count: 21, results: [contact] })
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42 } })
+    await flushPromises()
+    await wrapper.findAll('button')[1]!.trigger('click')
+    await flushPromises()
+    expect(getContacts).toHaveBeenLastCalledWith({ event: 42, limit: 20, offset: 20 })
+    await wrapper.findAll('button')[0]!.trigger('click')
+    await flushPromises()
+    expect(getContacts).toHaveBeenLastCalledWith({ event: 42, limit: 20, offset: 0 })
+  })
+
+  it('ignores stale responses when the event changes', async () => {
+    let resolve!: (value: { count: number; results: (typeof contact)[] }) => void
+    getContacts.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    getContacts.mockResolvedValueOnce({ count: 0, results: [] })
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42 } })
+    await wrapper.setProps({ eventId: 43 })
+    await flushPromises()
+    resolve({ count: 1, results: [contact] })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Test Person')
+    expect(wrapper.text()).toContain('contact.empty')
+  })
+})

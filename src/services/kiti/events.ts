@@ -4,6 +4,8 @@ import { api } from '@/boot/axios'
 type Event = components['schemas']['Event']
 type EventList = components['schemas']['PaginatedEventList']
 type EventRetrieve = paths['/api/events/']['get']
+type EventContactQuery = NonNullable<paths['/api/eventcontacts/']['get']['parameters']['query']>
+type EventContactList = components['schemas']['PaginatedEventContactList']
 type EventCreate = paths['/api/events/']['post']['requestBody']['content']['application/json']
 type EventUpdate = paths['/api/events/{id}/']['put']['requestBody']['content']['application/json']
 type EventPatchBody = NonNullable<
@@ -22,6 +24,11 @@ async function getEvents(query: EventRetrieve['parameters']['query'] = {}) {
 
 async function getEvent(id: number) {
   return await api.get<Event>(`events/${id}/`)
+}
+
+async function getEventContacts(query: EventContactQuery) {
+  const result = await api.get<EventContactList>('eventcontacts/', { params: query })
+  return result.data
 }
 
 async function createEvent(event: EventCreate) {
@@ -44,6 +51,7 @@ export default {
   createEvent,
   deleteEvent,
   getEvent,
+  getEventContacts,
   getEvents,
   patchEvent,
   updateEvent,

@@ -54,6 +54,17 @@ describe('Kiti services', () => {
     expect(remove).toHaveBeenCalledWith('events/42/')
   })
 
+  it('passes event contact pagination and returns the response body', async () => {
+    const data = { count: 0, results: [] }
+    get.mockResolvedValueOnce({ data })
+    await expect(eventsAPI.getEventContacts({ event: 42, limit: 20, offset: 20 })).resolves.toEqual(
+      data,
+    )
+    expect(get).toHaveBeenCalledWith('eventcontacts/', {
+      params: { event: 42, limit: 20, offset: 20 },
+    })
+  })
+
   it('returns the current user body and propagates request failures', async () => {
     get.mockResolvedValueOnce({ data: authenticatedUser })
     await expect(getCurrentUser()).resolves.toEqual(authenticatedUser)

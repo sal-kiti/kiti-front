@@ -35,6 +35,10 @@
           />
         </div>
       </div>
+      <EventContacts
+        v-if="app.userStatus === 'ready' && app.user?.is_authenticated"
+        :event-id="event.id"
+      />
       <div class="row">
         <div class="col-12 bg-secondary q-mb-md">
           <h2 class="heading-background">{{ $t('competition.title', 2) }}</h2>
@@ -60,6 +64,7 @@ import { useAppStore } from '@/stores/app'
 import CompetitionList from './CompetitionList.vue'
 import EventInformationBasic from './EventInformationBasic.vue'
 import EventInformationManagement from './EventInformationManagement.vue'
+import EventContacts from './EventContacts.vue'
 
 type Event = components['schemas']['Event']
 

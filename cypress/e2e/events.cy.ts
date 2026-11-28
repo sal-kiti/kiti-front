@@ -4,6 +4,125 @@ import { authenticatedUser, staffUser } from '../../tests/fixtures/users'
 describe('Events', () => {
   beforeEach(() => {
     cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('currentUser')
+    cy.intercept('GET', '**/api/eventcontacts/?*', {
+      count: 0,
+      next: null,
+      previous: null,
+      results: [],
+    }).as('contacts')
+  })
+
+  it('displays paginated contacts for signed-in users and retries failures', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
+    cy.intercept('GET', '**/api/eventcontacts/?*', (req) => {
+      if (req.query.offset === '20') {
+        req.reply({ statusCode: 403 })
+      } else {
+        req.reply({
+          count: 21,
+          next: 'next',
+          previous: null,
+          results: [
+            {
+              id: 1,
+              event: 42,
+              type: 'manager',
+              first_name: 'Test',
+              last_name: 'Person',
+              email: 'test@example.test',
+              phone: '123456789',
+              athlete_info: null,
+            },
+          ],
+        })
+      }
+    }).as('contactPages')
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@event'], { requestTimeout: 20000 })
+    cy.wait('@contactPages')
+      .its('request.query')
+      .should('include', { event: '42', limit: '20', offset: '0' })
+    cy.contains('Test Person').should('be.visible')
+    cy.contains('Competition manager').should('be.visible')
+    cy.contains('button', 'Next contacts').click()
+    cy.wait('@contactPages')
+    cy.get('[role="alert"]').should('contain.text', 'Failed to load data')
+    cy.intercept('GET', '**/api/eventcontacts/?*', {
+      count: 21,
+      next: null,
+      previous: 'previous',
+      results: [
+        {
+          id: 2,
+          event: 42,
+          type: 'chiefjudge',
+          first_name: 'Second',
+          last_name: 'Person',
+          athlete_info: null,
+        },
+      ],
+    }).as('retryContacts')
+    cy.get('[role="alert"]').contains('Retry').click()
+    cy.wait('@retryContacts').its('request.query.offset').should('eq', '20')
+    cy.contains('Second Person').should('be.visible')
+    cy.contains('Chief judge').should('be.visible')
+    cy.get('nav').contains('Menu').click()
+    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.contains('Vastuuhenkilöt').should('be.visible')
+    cy.contains('Päätuomari').should('be.visible')
+  })
+
+  it('does not request contacts for anonymous users', () => {
+    cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
+    cy.appVisit('/events/42')
+    cy.wait(['@currentUser', '@event'])
+    cy.contains('Test Event').should('be.visible')
+    cy.get('@contacts.all').should('have.length', 0)
+    cy.contains('Contacts').should('not.exist')
+  })
+
+  it('uses responsive contact columns without horizontal overflow', () => {
+    cy.viewport(1200, 800)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
+    cy.intercept('GET', '**/api/eventcontacts/?*', {
+      count: 3,
+      results: [
+        {
+          id: 1,
+          type: 'manager',
+          first_name: 'First',
+          last_name: 'Person',
+          email: `${'long'.repeat(35)}@example.test`,
+        },
+        { id: 2, type: 'contact', first_name: 'Second', last_name: 'Person' },
+        { id: 3, type: 'range', first_name: 'Third', last_name: 'Person' },
+      ],
+    }).as('contactPages')
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@event'], { requestTimeout: 20000 })
+    cy.wait('@contactPages')
+
+    for (const [width, columns] of [
+      [1200, 3],
+      [800, 2],
+      [320, 1],
+    ]) {
+      cy.viewport(width!, 800)
+      cy.get('.contact-list').should(($list) => {
+        const list = $list[0]!
+        const items = Array.from(list.querySelectorAll<HTMLElement>('.contact-item'))
+        const bounds = items.map((item) => item.getBoundingClientRect())
+        expect(items).to.have.length(3)
+        expect(getComputedStyle(list).gridTemplateColumns.split(' ')).to.have.length(columns!)
+        expect(list.scrollWidth).to.be.at.most(list.clientWidth)
+        expect(list.ownerDocument.documentElement.scrollWidth).to.be.at.most(width!)
+        if (columns! > 1) expect(bounds[1]!.left).to.be.greaterThan(bounds[0]!.right)
+        else expect(bounds[1]!.top).to.be.greaterThan(bounds[0]!.bottom)
+      })
+    }
   })
 
   it('filters past, future and applied events for authenticated users', () => {
