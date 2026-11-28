@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeEvent } from '../fixtures/events'
+import { authenticatedUser } from '../fixtures/users'
+
+const { get, post, put, patch, remove } = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  put: vi.fn(),
+  patch: vi.fn(),
+  remove: vi.fn(),
+}))
+
+vi.mock('@/boot/axios', () => ({
+  api: { get, post, put, patch, delete: remove },
+}))
+
+import eventsAPI from '@/services/kiti/events'
+import { getCurrentUser } from '@/services/kiti/users'
+
+describe('Kiti services', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
+
+  it('passes pagination and search parameters and returns the event list body', async () => {
+    const data = { count: 1, next: null, previous: null, results: [fakeEvent] }
+    get.mockResolvedValue({ data })
+    const query = { limit: 10, page: 2, search: 'test' }
+
+    await expect(eventsAPI.getEvents(query)).resolves.toEqual(data)
+    expect(get).toHaveBeenCalledWith('events/', { params: query })
+    await eventsAPI.getEvents()
+    expect(get).toHaveBeenLastCalledWith('events/', { params: {} })
+  })
+
+  it('passes event identifiers and payloads to the corresponding API methods', async () => {
+    const response = { data: fakeEvent }
+    get.mockResolvedValue(response)
+    post.mockResolvedValue(response)
+    put.mockResolvedValue(response)
+    patch.mockResolvedValue(response)
+    remove.mockResolvedValue(response)
+    const update = { id: fakeEvent.id, approved: true }
+
+    await expect(eventsAPI.getEvent(42)).resolves.toBe(response)
+    await expect(eventsAPI.createEvent(fakeEvent)).resolves.toBe(response)
+    await expect(eventsAPI.updateEvent(42, fakeEvent)).resolves.toBe(response)
+    await expect(eventsAPI.patchEvent(42, update)).resolves.toBe(response)
+    await expect(eventsAPI.deleteEvent(42)).resolves.toBe(response)
+    expect(get).toHaveBeenCalledWith('events/42/')
+    expect(post).toHaveBeenCalledWith('events/', fakeEvent)
+    expect(put).toHaveBeenCalledWith('events/42/', fakeEvent)
+    expect(patch).toHaveBeenCalledWith('events/42/', update)
+    expect(remove).toHaveBeenCalledWith('events/42/')
+  })
+
+  it('returns the current user body and propagates request failures', async () => {
+    get.mockResolvedValueOnce({ data: authenticatedUser })
+    await expect(getCurrentUser()).resolves.toEqual(authenticatedUser)
+    expect(get).toHaveBeenCalledWith('users/current/')
+
+    const error = new Error('request failed')
+    get.mockRejectedValueOnce(error)
+    await expect(eventsAPI.getEvents()).rejects.toBe(error)
+    get.mockRejectedValueOnce(error)
+    await expect(getCurrentUser()).rejects.toBe(error)
+  })
+})
