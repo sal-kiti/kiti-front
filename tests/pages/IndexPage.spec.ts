@@ -11,7 +11,10 @@ vi.mock('@/services/kiti/users', () => ({ getCurrentUser: vi.fn() }))
 function mountComponent() {
   const router = createRouter({
     history: createMemoryHistory('/new/'),
-    routes: [{ path: '/events', component: {} }],
+    routes: [
+      { path: '/events', component: {} },
+      { path: '/competitions', component: {} },
+    ],
   })
   return mountWithDefaults(IndexPage, { global: { plugins: [router] } })
 }
@@ -21,7 +24,7 @@ describe('IndexPage.vue', () => {
     setActivePinia(createPinia())
   })
 
-  it('renders the public sections and links to the available events page', () => {
+  it('renders the public sections and links to available pages', () => {
     const app = useAppStore()
     app.userStatus = 'ready'
     app.setUserInfo(unauthenticatedUser)
@@ -30,10 +33,11 @@ describe('IndexPage.vue', () => {
     expect(wrapper.find('h1').text()).toBe('home.heading')
     expect(wrapper.findAll('section')).toHaveLength(5)
     expect(wrapper.get('a[href="/new/events"]').text()).toContain('home.to_events')
+    expect(wrapper.get('a[href="/new/competitions"]').text()).toContain('home.to_competitions')
     expect(
       wrapper
         .findAll('section')
-        .slice(1)
+        .slice(2)
         .every((section) => section.text().includes('home.not_available')),
     ).toBe(true)
     expect(wrapper.text()).not.toContain('home.info_description')

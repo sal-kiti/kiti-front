@@ -50,6 +50,7 @@ export default {
     athletes_description: 'Hae urheilijoita ja tarkastele heidän tilastojaan.',
     info_description: 'Palvelun määritykset, kuten seurat, lajit ja sarjat.',
     to_events: 'Siirry tapahtumiin',
+    to_competitions: 'Siirry kilpailuihin',
     not_available: 'Ei vielä saatavilla tässä versiossa.',
   },
   competition: {
@@ -59,6 +60,14 @@ export default {
     info: 'Kilpailun tiedot',
     loading_detail: 'Ladataan kilpailua',
     unavailable: 'Kilpailun tulokset ja hallinta eivät ole vielä saatavilla tässä versiossa.',
+    search_label: 'Kilpailu tai järjestäjä',
+    date_start: 'Alkupäivä alkaen',
+    date_end: 'Loppupäivä viimeistään',
+    include_future: 'Sisällytä tulevat kilpailut',
+    search_pending: 'Laji-, kilpailutyyppi- ja luokitussuodattimet eivät ole vielä saatavilla.',
+    unsupported_query:
+      'Tallennettu haku sisältää suodattimia, jotka eivät ole vielä saatavilla. Poista ne tekemällä uusi haku.',
+    search_prompt: 'Anna hakuehdot ja valitse Haku.',
     loading: 'Ladataan kilpailuja',
     empty: 'Kilpailuja ei löytynyt.',
     previous: 'Edelliset kilpailut',

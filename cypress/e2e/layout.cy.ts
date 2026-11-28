@@ -20,7 +20,6 @@ describe('Main Layout', () => {
       cy.contains(item).should('be.visible')
     })
     cy.get('nav').contains('Info').should('not.exist')
-    cy.get('nav').contains('Competitions').should('be.disabled')
   })
 
   it('displays the language switcher', () => {

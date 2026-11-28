@@ -10,7 +10,7 @@
         v-if="section.to"
         color="primary"
         no-caps
-        :label="$t('home.to_events')"
+        :label="$t(section.linkLabel!)"
         :to="section.to"
       />
       <p v-else>{{ $t('home.not_available') }}</p>
@@ -29,8 +29,20 @@ import { useAppStore } from '@/stores/app'
 
 const app = useAppStore()
 const sections = [
-  { title: 'event.title', count: 2, description: 'home.events_description', to: '/events' },
-  { title: 'competition.title', count: 2, description: 'home.competitions_description' },
+  {
+    title: 'event.title',
+    count: 2,
+    description: 'home.events_description',
+    to: '/events',
+    linkLabel: 'home.to_events',
+  },
+  {
+    title: 'competition.title',
+    count: 2,
+    description: 'home.competitions_description',
+    to: '/competitions',
+    linkLabel: 'home.to_competitions',
+  },
   { title: 'statistics', count: 1, description: 'home.statistics_description' },
   { title: 'record', count: 2, description: 'home.records_description' },
   { title: 'athlete', count: 2, description: 'home.athletes_description' },
