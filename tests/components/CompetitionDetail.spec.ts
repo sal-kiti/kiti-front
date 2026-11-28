@@ -6,13 +6,16 @@ import { fakeCompetition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
 import { createMockRoute } from '../support/router'
 import { mockLocale } from '../support/i18n'
-import { mockUserStatus, resetStoreMock, setMockUser } from '../support/stores'
+import { mockUserStatus, resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
 import { authenticatedUser, staffUser, unauthenticatedUser } from '../fixtures/users'
 
 const route = reactive(createMockRoute({ params: { id: '1' } }))
-const { getCompetition } = vi.hoisted(() => ({ getCompetition: vi.fn() }))
+const { getCompetition, patchCompetitionStatus } = vi.hoisted(() => ({
+  getCompetition: vi.fn(),
+  patchCompetitionStatus: vi.fn(),
+}))
 vi.mock('vue-router', () => ({ useRoute: () => route }))
-vi.mock('@/services/kiti/competitions', () => ({ getCompetition }))
+vi.mock('@/services/kiti/competitions', () => ({ getCompetition, patchCompetitionStatus }))
 
 import CompetitionDetail from '@/pages/CompetitionDetail.vue'
 
@@ -63,9 +66,7 @@ describe('CompetitionDetail', () => {
       })
       const wrapper = mountPage()
       await flushPromises()
-      expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(
-        visible,
-      )
+      expect(wrapper.findAll('dt').some((item) => item.text() === 'locked')).toBe(visible)
       expect(wrapper.findAll('dt').some((item) => item.text() === 'approved')).toBe(visible)
       expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.visibility')).toBe(
         visible,
@@ -79,14 +80,14 @@ describe('CompetitionDetail', () => {
     setMockUser(staffUser)
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(false)
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'locked')).toBe(false)
     getCompetition.mockResolvedValueOnce({ ...fakeCompetition, locked: true })
     mockLocale.value = 'fi'
     await flushPromises()
-    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(true)
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'locked')).toBe(true)
     mockUserStatus.value = 'error'
     await flushPromises()
-    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(false)
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'locked')).toBe(false)
   })
 
   it.each([
@@ -117,7 +118,227 @@ describe('CompetitionDetail', () => {
     getCompetition.mockResolvedValueOnce({ ...fakeCompetition, locked: true })
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(false)
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'locked')).toBe(false)
+  })
+
+  it.each([
+    ['locked', 'locked'],
+    ['approved', 'approved'],
+    ['published', 'public'],
+    ['competition.trial', 'trial'],
+  ] as const)('updates %s from the server response', async (label, field) => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    const current = {
+      ...fakeCompetition,
+      permissions: { update: true },
+      locked: false,
+      approved: false,
+      public: false,
+      trial: false,
+    }
+    getCompetition.mockResolvedValueOnce(current)
+    patchCompetitionStatus.mockResolvedValueOnce({ ...current, [field]: true })
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.get(`[role="switch"][aria-label="${label}"]`).trigger('click')
+    await flushPromises()
+    expect(patchCompetitionStatus).toHaveBeenCalledWith(1, { [field]: true })
+    expect(wrapper.get(`[role="switch"][aria-label="${label}"]`).attributes('aria-checked')).toBe(
+      'true',
+    )
+  })
+
+  it('restricts controls by edit mode, permissions and role', async () => {
+    const current = {
+      ...fakeCompetition,
+      permissions: { update: true },
+      locked: false,
+      approved: false,
+      public: false,
+      trial: false,
+    }
+    setMockUser({ ...authenticatedUser, sport_manager: [1] })
+    setMockEditMode(true)
+    getCompetition.mockResolvedValueOnce(current)
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(3)
+    setMockEditMode(false)
+    await flushPromises()
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(0)
+    setMockEditMode(true)
+    getCompetition.mockResolvedValueOnce({ ...current, permissions: { update: false } })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(0)
+  })
+
+  it('uses the same icons and colors as event status switches', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      permissions: { update: true },
+      locked: false,
+      approved: false,
+      public: false,
+      trial: false,
+    })
+    const wrapper = mountPage()
+    await flushPromises()
+    const switches = wrapper.findAllComponents({ name: 'QToggle' })
+    expect(
+      switches.map((item) => [
+        item.props('checkedIcon'),
+        item.props('uncheckedIcon'),
+        item.props('color'),
+      ]),
+    ).toEqual([
+      ['lock', 'lock_open', 'black'],
+      ['check', 'clear', 'green'],
+      ['visibility', 'clear', 'green'],
+      ['check', 'clear', 'green'],
+    ])
+  })
+
+  it.each([
+    ['staff', staffUser, true, 4],
+    ['staff without update permission', staffUser, false, 0],
+    ['area manager', { ...authenticatedUser, area_manager: [1] }, true, 3],
+    ['sport manager', { ...authenticatedUser, sport_manager: [1] }, true, 3],
+    ['manager without update permission', { ...authenticatedUser, sport_manager: [1] }, false, 0],
+    ['ordinary organizer', authenticatedUser, true, 0],
+    ['anonymous user', unauthenticatedUser, true, 0],
+  ])('gates editable controls for %s', async (_role, user, permission, count) => {
+    setMockUser(user)
+    setMockEditMode(true)
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      permissions: { update: permission },
+      locked: false,
+      approved: false,
+      public: false,
+      trial: false,
+    })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(count)
+    if (!count) expect(patchCompetitionStatus).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [403, 'competition.update_denied'],
+    [400, 'competition.update_failed'],
+    [500, 'competition.update_failed'],
+  ])('keeps values unchanged and reports update failure %s', async (status, message) => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      permissions: { update: true },
+      locked: false,
+    })
+    const err = new AxiosError('failed')
+    err.response = { status } as never
+    patchCompetitionStatus.mockRejectedValueOnce(err)
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.get('[role="switch"][aria-label="locked"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain(message)
+    expect(wrapper.get('[role="switch"][aria-label="locked"]').attributes('aria-checked')).toBe(
+      'false',
+    )
+  })
+
+  it('defers a locale reload while saving and ignores stale updates after navigation', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    const current = { ...fakeCompetition, permissions: { update: true }, locked: false }
+    getCompetition.mockResolvedValueOnce(current)
+    let resolve!: (value: typeof current) => void
+    patchCompetitionStatus.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.get('[role="switch"][aria-label="locked"]').trigger('click')
+    expect(wrapper.get('[role="switch"]').attributes('aria-disabled')).toBe('true')
+    mockLocale.value = 'fi'
+    expect(getCompetition).toHaveBeenCalledTimes(1)
+    getCompetition.mockResolvedValueOnce({ ...current, locked: true, name: 'Kilpailu' })
+    resolve({ ...current, locked: true })
+    await flushPromises()
+    expect(getCompetition).toHaveBeenCalledTimes(2)
+    expect(wrapper.text()).toContain('Kilpailu')
+
+    let resolveOld!: (value: typeof current) => void
+    patchCompetitionStatus.mockReturnValueOnce(
+      new Promise((done) => {
+        resolveOld = done
+      }),
+    )
+    await wrapper.get('[role="switch"][aria-label="locked"]').trigger('click')
+    getCompetition.mockResolvedValueOnce({ ...current, id: 2, name: 'Second competition' })
+    route.params.id = '2'
+    await flushPromises()
+    resolveOld(current)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Second competition')
+    expect(wrapper.text()).not.toContain('Test competition')
+  })
+
+  it('reloads in the new locale after a failed update and keeps the error visible', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    const current = { ...fakeCompetition, permissions: { update: true }, locked: false }
+    getCompetition.mockResolvedValue(current)
+    let reject!: (reason: Error) => void
+    patchCompetitionStatus.mockReturnValueOnce(
+      new Promise((_resolve, fail) => {
+        reject = fail
+      }),
+    )
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.get('[role="switch"][aria-label="locked"]').trigger('click')
+    mockLocale.value = 'fi'
+    reject(new Error('offline'))
+    await flushPromises()
+    expect(getCompetition).toHaveBeenCalledTimes(2)
+    expect(wrapper.get('[role="alert"]').text()).toContain('competition.update_failed')
+    expect(wrapper.get('[role="switch"][aria-label="locked"]').attributes('aria-checked')).toBe(
+      'false',
+    )
+  })
+
+  it('ignores a failed update after navigating to another competition', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      permissions: { update: true },
+      locked: false,
+    })
+    let reject!: (reason: Error) => void
+    patchCompetitionStatus.mockReturnValueOnce(
+      new Promise((_resolve, fail) => {
+        reject = fail
+      }),
+    )
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.get('[role="switch"][aria-label="locked"]').trigger('click')
+    getCompetition.mockResolvedValueOnce({ ...fakeCompetition, id: 2, name: 'Second competition' })
+    route.params.id = '2'
+    await flushPromises()
+    reject(new Error('offline'))
+    await flushPromises()
+    expect(wrapper.text()).toContain('Second competition')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
   })
 
   it('reloads in the new language and ignores the earlier response', async () => {
