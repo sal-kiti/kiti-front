@@ -16,11 +16,23 @@
       row-key="id"
       :pagination="{ rowsPerPage: 0 }"
       hide-bottom
-      class="hide-side-borders"
+      class="hide-side-borders competition-table"
     >
       <template #body-cell-date="data">
-        <td class="align-top wrap-text">
+        <td class="gt-xs align-top wrap-text">
           <EventDateRange :start="data.row.date_start" :end="data.row.date_end" />
+        </td>
+      </template>
+      <template #body-cell-type="data">
+        <td class="align-top wrap-text competition-type">
+          <div class="lt-sm competition-mobile-date">
+            <span class="visually-hidden">{{ $t('date') }}: </span>
+            <EventDateRange :start="data.row.date_start" :end="data.row.date_end" />
+          </div>
+          <div>{{ data.row.type_info.name }}</div>
+          <div class="lt-sm competition-mobile-level">
+            <span>{{ $t('competition.level') }}: </span>{{ data.row.level_info.name }}
+          </div>
         </td>
       </template>
     </q-table>
@@ -63,7 +75,13 @@ const competitions = ref<components['schemas']['Competition'][]>([])
 let latestRequest = 0
 
 const columns = computed<QTableColumn[]>(() => [
-  { name: 'date', label: t('date'), field: 'date_start', align: 'left' },
+  {
+    name: 'date',
+    label: t('date'),
+    field: 'date_start',
+    align: 'left',
+    headerClasses: 'gt-xs',
+  },
   {
     name: 'type',
     label: t('competition.type'),
@@ -76,7 +94,8 @@ const columns = computed<QTableColumn[]>(() => [
     label: t('competition.level'),
     field: (row: components['schemas']['Competition']) => row.level_info.name,
     align: 'left',
-    classes: 'wrap-text align-top',
+    classes: 'gt-xs wrap-text align-top competition-level',
+    headerClasses: 'gt-xs',
   },
 ])
 
@@ -121,3 +140,20 @@ onUnmounted(() => {
   latestRequest++
 })
 </script>
+
+<style scoped>
+.competition-table :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.competition-type,
+.competition-table :deep(.competition-level) {
+  overflow-wrap: anywhere;
+}
+
+.competition-mobile-date,
+.competition-mobile-level {
+  margin-bottom: 0.25rem;
+}
+</style>

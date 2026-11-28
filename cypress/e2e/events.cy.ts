@@ -94,6 +94,68 @@ describe('Events', () => {
     cy.wait('@competitions').its('request.query.event').should('eq', '43')
   })
 
+  it('reflows full competition details without horizontal overflow', () => {
+    const type = 'LongCompetitionType'.repeat(8)
+    const level = 'LongCompetitionLevel'.repeat(8)
+    cy.viewport(320, 800)
+    cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
+    cy.intercept('GET', '**/api/competitions/?*', {
+      count: 1,
+      results: [
+        {
+          id: 1,
+          date_start: '2027-09-04',
+          date_end: '2027-09-05',
+          type_info: { name: type },
+          level_info: { name: level },
+        },
+      ],
+    }).as('competitionPage')
+    cy.appVisit('/events/42')
+    cy.wait(['@currentUser', '@event'], { requestTimeout: 20000 })
+    cy.wait('@competitionPage')
+    cy.get('.competition-table').within(() => {
+      cy.get('thead th').contains('Date').should('not.be.visible')
+      cy.get('.competition-mobile-date').should('be.visible').and('contain.text', '2027-09-04')
+      cy.get('.competition-mobile-date').then(($date) => {
+        expect($date[0]!.getBoundingClientRect().bottom).to.be.at.most(
+          $date.next()[0]!.getBoundingClientRect().top,
+        )
+      })
+      cy.get('.competition-type').should('contain.text', type)
+      cy.get('.competition-mobile-level').should('be.visible').and('contain.text', level)
+      cy.get('.competition-mobile-date .event-date')
+        .should('have.length', 2)
+        .each(($date) => {
+          expect(getComputedStyle($date[0]!).whiteSpace).to.equal('nowrap')
+          expect($date[0]!.getClientRects()).to.have.length(1)
+        })
+      cy.get('.q-table__middle').should(($table) => {
+        expect($table[0]!.scrollWidth).to.be.at.most($table[0]!.clientWidth)
+      })
+    })
+    cy.document()
+      .its('documentElement')
+      .should(($html) => {
+        expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+      })
+    cy.viewport(1200, 800)
+    cy.get('.competition-table').within(() => {
+      cy.get('thead th').contains('Date').should('be.visible')
+      cy.get('.competition-mobile-date').should('not.be.visible')
+      cy.get('.competition-mobile-level').should('not.be.visible')
+      cy.get('.competition-level').should('be.visible').and('contain.text', level)
+      cy.get('.q-table__middle').should(($table) => {
+        expect($table[0]!.scrollWidth).to.be.at.most($table[0]!.clientWidth)
+      })
+    })
+    cy.document()
+      .its('documentElement')
+      .should(($html) => {
+        expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+      })
+  })
+
   it('displays paginated contacts for signed-in users and retries failures', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
