@@ -109,6 +109,22 @@ describe('CompetitionList', () => {
     expect(wrapper.findAll('tbody tr')).toHaveLength(10)
   })
 
+  it('provides complete mobile details with translated date and level labels', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    const mobileDate = wrapper.get('.competition-mobile-date')
+    const mobileLevel = wrapper.get('.competition-mobile-level')
+    expect(mobileDate.text()).toContain('date:')
+    expect(mobileDate.text()).toContain('2024-01-01 - 2024-01-02')
+    expect(mobileLevel.text()).toContain('competition.level: Open')
+    expect(wrapper.get('.competition-type').text()).toContain('10m competition')
+    mockLocale.value = 'fi'
+    await wrapper.vm.$nextTick()
+    expect(mobileDate.text()).toContain('Päivämäärä:')
+    expect(mobileLevel.text()).toContain('Luokitus: Open')
+    mockLocale.value = 'en'
+  })
+
   it('ignores a stale response after changing events', async () => {
     let resolve!: (value: { count: number; results: (typeof competition)[] }) => void
     getCompetitions.mockReturnValueOnce(
