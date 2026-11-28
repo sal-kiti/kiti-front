@@ -126,7 +126,11 @@
           </dd>
         </div>
       </dl>
-      <p>{{ $t('competition.unavailable') }}</p>
+      <CompetitionResults
+        :competition-id="competition.id"
+        :layout-type="competition.layout ?? 1"
+        :sport-id="competition.type_info.sport ?? null"
+      />
     </template>
   </q-page>
 </template>
@@ -137,6 +141,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import EventDateRange from '@/components/EventDateRange.vue'
+import CompetitionResults from '@/components/CompetitionResults.vue'
 import { getCompetition, patchCompetitionStatus } from '@/services/kiti/competitions'
 import { useAppStore } from '@/stores/app'
 

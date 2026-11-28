@@ -20,11 +20,13 @@ import {
   getCompetition,
   getCompetitionLevels,
   getCompetitionTypes,
+  getCompetitionLayout,
   getCompetitions,
   getSports,
   patchCompetitionStatus,
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
+import { getCompetitionResults } from '@/services/kiti/results'
 
 describe('Kiti services', () => {
   beforeEach(() => {
@@ -92,6 +94,21 @@ describe('Kiti services', () => {
     await expect(getCompetition(1)).rejects.toBe(error)
   })
 
+  it('retrieves unpaginated competition results including external athletes', async () => {
+    get.mockResolvedValueOnce({ data: [] })
+    await expect(getCompetitionResults(1)).resolves.toEqual([])
+    expect(get).toHaveBeenCalledWith('resultlist/', {
+      params: {
+        competition: 1,
+        external: 1,
+        ordering: 'category,position',
+        'fields!': 'competition',
+      },
+    })
+    get.mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(getCompetitionResults(1)).rejects.toThrow('Forbidden')
+  })
+
   it('patches competition status and propagates errors', async () => {
     patch.mockResolvedValueOnce({ data: fakeCompetition })
     await expect(patchCompetitionStatus(1, { locked: true })).resolves.toEqual(fakeCompetition)
@@ -135,6 +152,18 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenNthCalledWith(1, 'sports/', { params: { limit: 500, offset: 0 } })
     expect(get).toHaveBeenNthCalledWith(2, 'competitiontypes/', {
       params: { sport: 1, limit: 500, offset: 0 },
+    })
+  })
+
+  it('fetches every layout page for the requested type', async () => {
+    get.mockResolvedValueOnce({ data: { count: 2, results: [{ id: 1 }] } })
+    get.mockResolvedValueOnce({ data: { count: 2, results: [{ id: 2 }] } })
+    await expect(getCompetitionLayout(4)).resolves.toEqual([{ id: 1 }, { id: 2 }])
+    expect(get).toHaveBeenNthCalledWith(1, 'competitionlayouts/', {
+      params: { type: 4, limit: 500, offset: 0 },
+    })
+    expect(get).toHaveBeenNthCalledWith(2, 'competitionlayouts/', {
+      params: { type: 4, limit: 500, offset: 1 },
     })
   })
   it('returns the current user body and propagates request failures', async () => {

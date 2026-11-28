@@ -2,6 +2,8 @@ import { fakeCompetition } from '../../tests/fixtures/competitions'
 
 describe('Competition search', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/api/resultlist/?*', []).as('results')
+    cy.intercept('GET', '**/api/competitionlayouts/?*', { count: 0, results: [] }).as('layout')
     cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
     cy.intercept('GET', '**/api/competitionlevels/?*', {
       count: 2,

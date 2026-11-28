@@ -1,0 +1,379 @@
+<template>
+  <section aria-labelledby="results-heading" :aria-busy="loading">
+    <div class="bg-secondary q-mb-md">
+      <h2 id="results-heading" class="heading-background">{{ $t('results.title') }}</h2>
+    </div>
+    <p v-if="loading" role="status">{{ $t('results.loading') }}</p>
+    <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
+      {{ $t(error === 'layout' ? 'results.layout_error' : 'results.error') }}
+      <template #action><q-btn flat :label="$t('retry')" @click="loadResults" /></template>
+    </q-banner>
+    <p v-else-if="displayGroups.length === 0" role="status">{{ $t('results.empty') }}</p>
+    <template v-else>
+      <p>{{ $t('results.layout_notice') }}</p>
+      <section v-for="group in displayGroups" :key="group.name">
+        <h3>{{ group.name || $t('results.no_category') }}</h3>
+        <div v-for="block in group.blocks" :key="block.id" class="results-table">
+          <table>
+            <thead>
+              <tr>
+                <th
+                  v-for="column in block.columns"
+                  :key="column.id"
+                  scope="col"
+                  :class="columnClass(column)"
+                >
+                  {{ columnLabel(column) }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="result in block.results" :key="result.id">
+                <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
+                  <template v-if="column.name === 'athlete'">
+                    <span v-if="result.team">{{ $t('results.team') }}: </span
+                    >{{ result.first_name }}
+                    {{ result.last_name }}
+                    <ul v-if="result.team && result.team_members.length">
+                      <li v-for="member in result.team_members" :key="member.id">
+                        {{ member.first_name }} {{ member.last_name }}
+                      </li>
+                    </ul>
+                  </template>
+                  <template v-else-if="column.name === 'info'">
+                    {{ result.info }} {{ formatRecords(result) }}
+                    <span v-if="result.approved === false">({{ $t('results.unconfirmed') }})</span>
+                  </template>
+                  <template v-else-if="column.name === 'pos'">
+                    <div>{{ $t('results.kneeling') }}</div>
+                    <div>{{ $t('results.prone') }}</div>
+                    <div>{{ $t('results.standing') }}</div>
+                  </template>
+                  <template v-else>{{ cellValue(result, column.name) }}</template>
+                  <div
+                    v-for="extra in block.extra.filter((field) => field.col === column.col)"
+                    :key="extra.id"
+                  >
+                    {{ cellValue(result, extra.name) }}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </template>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { getCompetitionResults, type CompetitionResult } from '@/services/kiti/results'
+import { getCompetitionLayout } from '@/services/kiti/competitions'
+import type { components } from '@/services/kiti/schema'
+import { useAppStore } from '@/stores/app'
+
+const props = defineProps<{ competitionId: number; layoutType: number; sportId?: number | null }>()
+const { locale, t } = useI18n()
+const app = useAppStore()
+const results = ref<CompetitionResult[]>([])
+const loading = ref(false)
+const error = ref<'results' | 'layout' | null>(null)
+type Layout = components['schemas']['CompetitionLayout']
+const layout = ref<Layout[]>([])
+let generation = 0
+
+const defaultLayout: Layout[] = [
+  { id: -1, type: 0, label: '', name: 'nolimit', block: 0, row: 1, col: 0, permissions: {} },
+  ...['position', 'athlete', 'organization', 'result', 'info'].map((name, index) => ({
+    id: -index - 2,
+    type: 0,
+    label: name === 'position' ? '#' : '',
+    name,
+    block: 1,
+    row: 1,
+    col: index + 1,
+    permissions: {},
+  })),
+]
+
+const groups = computed(() => {
+  const grouped = new Map<string, CompetitionResult[]>()
+  for (const result of results.value) {
+    const category = (result.elimination_category || result.category || '').split('(')[0]!.trim()
+    const items = grouped.get(category) ?? []
+    items.push(result)
+    grouped.set(category, items)
+  }
+  return [...grouped].map(([name, items]) => ({
+    name,
+    results: items.sort(
+      (a, b) =>
+        Number(!!a.team) - Number(!!b.team) || (a.position ?? Infinity) - (b.position ?? Infinity),
+    ),
+  }))
+})
+
+function partialValue(result: CompetitionResult, name: string) {
+  const match = /^(.*)-(\d+)$/.exec(name)
+  if (!match) return ''
+  const partial = result.partial.find(
+    (item) => item.type.abbreviation === match[1] && item.order === Number(match[2]),
+  )
+  if (!partial) return ''
+  if (partial.text) return partial.text
+  if (partial.value == null) return ''
+  const value = Number(partial.value)
+  return Number.isFinite(value)
+    ? (Number.isInteger(partial.decimals)
+        ? value.toFixed(partial.decimals)
+        : String(value)
+      ).replace('.', ',')
+    : ''
+}
+
+function cellValue(result: CompetitionResult, name: string): string | number {
+  if (name.includes('-')) return partialValue(result, name)
+  switch (name) {
+    case 'position':
+      return result.position ? result.position % 100000 : ''
+    case 'position_pre':
+      return result.position_pre ?? ''
+    case 'organization':
+      return result.organization ?? ''
+    case 'result':
+      return formatResult(result)
+    case 'showcat':
+      return result.elimination_category && result.elimination_category !== result.category
+        ? (result.category ?? '')
+        : ''
+    case 'wtype':
+      return result.category?.split('(')[1]?.split(')')[0]?.trim() ?? ''
+    case 'empty':
+      return ''
+    default: {
+      const partial = result.partial.find((item) => item.type.abbreviation === name)
+      if (partial) return partialValue(result, `${name}-${partial.order}`)
+      const value: unknown = Reflect.get(result, name)
+      return typeof value === 'string' || typeof value === 'number' ? value : ''
+    }
+  }
+}
+
+function columnLabel(column: Layout) {
+  const labels: Record<string, string> = {
+    athlete: 'results.athlete',
+    organization: 'results.club',
+    result: 'results.result',
+    pos: 'results.position',
+    info: 'results.info',
+  }
+  return labels[column.name] ? t(labels[column.name]!) : column.label
+}
+
+function columnClass(column: Layout) {
+  const breakpoint = column.hide || column.show
+  return breakpoint ? `from-${breakpoint}` : undefined
+}
+
+function blocksForGroup(items: CompetitionResult[]) {
+  const fields = layout.value.length ? layout.value : defaultLayout
+  const blocks = fields.filter((field) => field.block === 0)
+  return blocks.flatMap((block, index) => {
+    if (
+      block.name !== 'nolimit' &&
+      !items.some((item) => item.partial.some((p) => p.type.abbreviation.includes(block.name)))
+    )
+      return []
+    const positionKey =
+      props.sportId === 5 ||
+      props.sportId === 9 ||
+      (block.label === 'preliminary' && blocks.length > 1)
+        ? 'position_pre'
+        : block.label === 'preliminary' || block.label === 'final' || !block.label
+          ? 'position'
+          : block.label
+    const position = (item: CompetitionResult) => {
+      if (positionKey === 'position' || positionKey === 'position_pre') {
+        const value = item[positionKey]
+        if (value == null || props.sportId !== 6 || positionKey !== 'position') return value
+        const classes: Record<string, number> = { Int: 1, Master: 2, A: 3, B: 4 }
+        return value + (classes[partialValue(item, 'luokitus-1')] ?? 0) * 100000
+      }
+      const value = partialValue(item, positionKey).replace(',', '.')
+      const numeric = Number(value)
+      return value && Number.isFinite(numeric) ? numeric : null
+    }
+    const sorted = [...items].sort((a, b) => {
+      const left = position(a)
+      const right = position(b)
+      return (left ?? Infinity) - (right ?? Infinity)
+    })
+    const rows =
+      block.col > 0
+        ? sorted
+            .filter(
+              (item) =>
+                !['DNS', 'DNF', 'DSQ'].includes(item.result_code ?? '') &&
+                (position(item) ?? 0) > 0,
+            )
+            .slice(0, block.col)
+        : sorted
+    if (rows.length === 0) return []
+    const blockFields = fields.filter((field) => field.block === index + 1)
+    const columns = blockFields.filter(
+      (field) =>
+        field.row === 1 &&
+        field.name !== 'detail' &&
+        (!field.name.includes('-') ||
+          rows.some((item) =>
+            item.partial.some((p) => `${p.type.abbreviation}-${p.order}` === field.name),
+          )) &&
+        (field.name !== 'pos' ||
+          rows.some((item) => item.partial.some((p) => /^(kneel|ksum)/.test(p.type.abbreviation)))),
+    )
+    const extra = blockFields
+      .filter((field) => field.row > 1 && field.name.includes('-'))
+      .sort((a, b) => a.row - b.row)
+    if (
+      rows.some((item) => item.elimination_category && item.elimination_category !== item.category)
+    ) {
+      columns.splice(1, 0, {
+        id: -100000 - index,
+        type: props.layoutType,
+        label: '',
+        name: 'showcat',
+        block: index + 1,
+        row: 1,
+        col: -1,
+        permissions: {},
+      })
+    }
+    return [{ id: block.id, columns, extra, results: rows }]
+  })
+}
+
+const displayGroups = computed(() =>
+  groups.value
+    .map((group) => ({ name: group.name, blocks: blocksForGroup(group.results) }))
+    .filter((group) => group.blocks.length > 0),
+)
+
+function formatResult(result: CompetitionResult) {
+  const value = result.result
+  const number = value == null || value === '' ? '' : Number(value)
+  const formatted =
+    number === '' || !Number.isFinite(number)
+      ? ''
+      : (Number.isInteger(result.decimals)
+          ? number.toFixed(result.decimals)
+          : String(number)
+        ).replace('.', ',')
+  return result.result_code && formatted
+    ? `${result.result_code} (${formatted})`
+    : result.result_code || formatted
+}
+
+function formatRecords(result: CompetitionResult) {
+  return [
+    ...new Set(
+      result.record
+        .filter((record) => record.date_end === null)
+        .map((record) => {
+          const label = `${record.level} ${record.category}`
+          return record.approved ? label : `(${label})`
+        }),
+    ),
+  ].join(', ')
+}
+
+async function loadResults() {
+  const request = ++generation
+  loading.value = true
+  error.value = null
+  try {
+    const [data, layoutData] = await Promise.allSettled([
+      getCompetitionResults(props.competitionId),
+      getCompetitionLayout(props.layoutType),
+    ])
+    if (request !== generation) return
+    if (data.status === 'rejected') error.value = 'results'
+    else if (layoutData.status === 'rejected') error.value = 'layout'
+    else if (
+      layoutData.value.length &&
+      (!layoutData.value.some((field) => field.block === 0) ||
+        !layoutData.value.some((field) => field.block === 1 && field.row === 1))
+    ) {
+      error.value = 'layout'
+    } else {
+      results.value = data.value
+      layout.value = layoutData.value
+    }
+  } finally {
+    if (request === generation) loading.value = false
+  }
+}
+
+watch(
+  [() => props.competitionId, () => props.layoutType, () => app.userStatus, () => app.user, locale],
+  () => {
+    if (app.userStatus === 'loading') {
+      generation++
+      results.value = []
+      error.value = null
+      loading.value = true
+    } else {
+      void loadResults()
+    }
+  },
+  { immediate: true, flush: 'sync' },
+)
+onUnmounted(() => {
+  generation++
+})
+</script>
+
+<style scoped>
+.results-table {
+  overflow-x: auto;
+}
+.results-table + .results-table {
+  margin-top: 2rem;
+}
+@media (max-width: 575px) {
+  .from-sm {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .from-md {
+    display: none;
+  }
+}
+@media (max-width: 991px) {
+  .from-lg {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .from-xl {
+    display: none;
+  }
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid currentColor;
+}
+ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+</style>

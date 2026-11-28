@@ -4,6 +4,8 @@ import { authenticatedUser, staffUser } from '../../tests/fixtures/users'
 
 describe('Events', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/api/resultlist/?*', []).as('results')
+    cy.intercept('GET', '**/api/competitionlayouts/?*', { count: 0, results: [] }).as('layout')
     cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('currentUser')
     cy.intercept('GET', '**/api/eventcontacts/?*', {
       count: 0,
@@ -224,7 +226,7 @@ describe('Events', () => {
     cy.title().should('eq', 'Competition | Kiti')
     cy.contains('h1', 'Test competition').should('be.visible')
     cy.contains('Competition description').should('be.visible')
-    cy.contains('Competition results and management are not yet available').should('be.visible')
+    cy.contains('No results available.').should('be.visible')
     cy.get('dl').contains('a', 'Test Event').focus()
     cy.press(Cypress.Keyboard.Keys.ENTER)
     cy.wait('@event')
@@ -247,7 +249,7 @@ describe('Events', () => {
     cy.get('[role="alert"]').contains('button', 'Retry').click()
     cy.wait('@retryCompetition')
     cy.contains('h1', 'Test competition').should('be.visible')
-    cy.contains('Competition results and management are not yet available').should('be.visible')
+    cy.contains('No results available.').should('be.visible')
   })
 
   it('displays paginated contacts for signed-in users and retries failures', () => {
