@@ -51,8 +51,8 @@ vi.mock('../../src/stores/app', () => ({
 
 import MainLayout from '../../src/layouts/MainLayout.vue'
 
-function mountComponent() {
-  const router = createRouter({
+function createTestRouter() {
+  return createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: {} },
@@ -61,6 +61,9 @@ function mountComponent() {
       { path: '/:pathMatch(.*)*', component: {}, meta: { titleKey: 'error_404' } },
     ],
   })
+}
+
+function mountComponent(router = createTestRouter()) {
   return mountWithDefaults(MainLayout, {
     global: {
       plugins: [router],
@@ -138,6 +141,27 @@ describe('MainLayout.vue', () => {
     await wrapper.find('a[href="#main-content"]').trigger('click')
 
     expect(document.activeElement?.id).toBe('main-content')
+    wrapper.unmount()
+  })
+
+  it('updates the document title for the current route', async () => {
+    const router = createTestRouter()
+    await router.push('/')
+    await router.isReady()
+    const wrapper = mountComponent(router)
+    expect(document.title).toBe('Kiti')
+
+    await router.push('/events')
+    await wrapper.vm.$nextTick()
+    expect(document.title).toBe('Events | Kiti')
+
+    await router.push('/events/42')
+    await wrapper.vm.$nextTick()
+    expect(document.title).toBe('Event | Kiti')
+
+    await router.push('/unknown')
+    await wrapper.vm.$nextTick()
+    expect(document.title).toBe('error_404 | Kiti')
     wrapper.unmount()
   })
 
