@@ -17,6 +17,7 @@
       :pagination="{ rowsPerPage: 0 }"
       hide-bottom
       class="hide-side-borders competition-table"
+      @row-click="onRowClick"
     >
       <template #body-cell-date="data">
         <td class="gt-xs align-top wrap-text">
@@ -32,6 +33,7 @@
           <router-link
             class="competition-link"
             :to="{ name: 'competition-details', params: { id: data.row.id } }"
+            @click.stop
             >{{ data.row.type_info.name }}</router-link
           >
           <div class="lt-sm competition-mobile-level">
@@ -62,6 +64,7 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import type { components } from '@/services/kiti/schema'
@@ -70,12 +73,14 @@ import EventDateRange from '@/components/EventDateRange.vue'
 
 const props = defineProps<{ eventId: number; revision: number }>()
 const { t } = useI18n()
+const router = useRouter()
+type Competition = components['schemas']['Competition']
 const pageSize = 100
 const page = ref(1)
 const count = ref(0)
 const loading = ref(false)
 const error = ref(false)
-const competitions = ref<components['schemas']['Competition'][]>([])
+const competitions = ref<Competition[]>([])
 let latestRequest = 0
 
 const columns = computed<QTableColumn[]>(() => [
@@ -89,14 +94,14 @@ const columns = computed<QTableColumn[]>(() => [
   {
     name: 'type',
     label: t('competition.type'),
-    field: (row: components['schemas']['Competition']) => row.type_info.name,
+    field: (row: Competition) => row.type_info.name,
     align: 'left',
     classes: 'wrap-text align-top',
   },
   {
     name: 'level',
     label: t('competition.level'),
-    field: (row: components['schemas']['Competition']) => row.level_info.name,
+    field: (row: Competition) => row.level_info.name,
     align: 'left',
     classes: 'gt-xs wrap-text align-top competition-level',
     headerClasses: 'gt-xs',
@@ -128,6 +133,10 @@ async function loadCompetitions() {
 function changePage(direction: -1 | 1) {
   page.value += direction
   void loadCompetitions()
+}
+
+function onRowClick(_event: unknown, row: Competition) {
+  void router.push({ name: 'competition-details', params: { id: row.id } })
 }
 
 watch(

@@ -1,15 +1,34 @@
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { fakeCompetition as competition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
 
 const { getCompetitions } = vi.hoisted(() => ({ getCompetitions: vi.fn() }))
+const mockRouterPush = vi.fn()
 vi.mock('@/services/kiti/competitions', () => ({ getCompetitions }))
 import CompetitionList from '@/components/CompetitionList.vue'
 
 function mountComponent() {
-  return mountWithDefaults(CompetitionList, { props: { eventId: 42, revision: 0 } })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/competitions/:id',
+        name: 'competition-details',
+        component: { template: '<div />' },
+      },
+    ],
+  })
+  vi.spyOn(router, 'push').mockImplementation((to) => {
+    mockRouterPush(to)
+    return Promise.resolve()
+  })
+  return mountWithDefaults(CompetitionList, {
+    props: { eventId: 42, revision: 0 },
+    global: { plugins: [router] },
+  })
 }
 
 describe('CompetitionList', () => {
@@ -77,6 +96,29 @@ describe('CompetitionList', () => {
     const wrapper = mountComponent()
     await flushPromises()
     expect(wrapper.findAll('tbody tr')).toHaveLength(10)
+  })
+
+  it('opens the selected competition when a row is clicked without duplicating link navigation', async () => {
+    getCompetitions.mockResolvedValue({
+      count: 2,
+      results: [competition, { ...competition, id: 2 }],
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    const rows = wrapper.findAll('tbody tr')
+    await rows[1]!.find('td').trigger('click')
+    expect(mockRouterPush).toHaveBeenCalledOnce()
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      name: 'competition-details',
+      params: { id: 2 },
+    })
+    mockRouterPush.mockClear()
+    await rows[0]!.get('a').trigger('click')
+    expect(mockRouterPush).toHaveBeenCalledOnce()
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      name: 'competition-details',
+      params: { id: 1 },
+    })
   })
 
   it('provides complete mobile details with translated date and level labels', async () => {
