@@ -10,6 +10,58 @@ describe('Events', () => {
       previous: null,
       results: [],
     }).as('contacts')
+    cy.intercept('GET', '**/api/competitions/?*', {
+      count: 0,
+      results: [],
+    }).as('competitions')
+  })
+
+  it('loads event competitions using the backend visibility rules and retries pagination errors', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
+    cy.intercept('GET', '**/api/competitions/?*', (req) => {
+      if (req.query.page === '2') {
+        req.reply({ statusCode: 403 })
+      } else {
+        req.reply({
+          count: 101,
+          results: [
+            {
+              id: 1,
+              date_start: '2027-09-04',
+              date_end: '2027-09-05',
+              type_info: { name: 'Visible competition' },
+              level_info: { name: 'Open' },
+            },
+          ],
+        })
+      }
+    }).as('competitionPages')
+    cy.appVisit('/events/42')
+    cy.wait(['@currentUser', '@event'])
+    cy.wait('@competitionPages').then(({ request }) => {
+      expect(request.query).to.include({ event: '42', limit: '100', page: '1' })
+      expect(request.query).not.to.have.property('public')
+    })
+    cy.contains('Visible competition').should('be.visible')
+    cy.contains('button', 'Next competitions').click()
+    cy.wait('@competitionPages')
+    cy.get('[role="alert"]').should('contain.text', 'Failed to load data')
+    cy.intercept('GET', '**/api/competitions/?*', {
+      count: 101,
+      results: [
+        {
+          id: 2,
+          date_start: '2027-09-06',
+          date_end: '2027-09-06',
+          type_info: { name: 'Second competition' },
+          level_info: { name: 'Open' },
+        },
+      ],
+    }).as('retryCompetitions')
+    cy.get('[role="alert"]').contains('Retry').click()
+    cy.wait('@retryCompetitions').its('request.query.page').should('eq', '2')
+    cy.contains('Second competition').should('be.visible')
   })
 
   it('displays paginated contacts for signed-in users and retries failures', () => {
@@ -215,6 +267,18 @@ describe('Events', () => {
   })
 
   it('navigates from the event list to event details', () => {
+    cy.intercept('GET', '**/api/competitions/?*', {
+      count: 1,
+      results: [
+        {
+          id: 1,
+          date_start: '2024-01-01',
+          date_end: '2024-01-02',
+          type_info: { name: '10m competition' },
+          level_info: { name: 'Open' },
+        },
+      ],
+    }).as('eventCompetitions')
     cy.intercept('GET', '**/api/events/?*', {
       count: 1,
       next: null,
@@ -235,6 +299,7 @@ describe('Events', () => {
     cy.contains('a', 'Test Event').focus()
     cy.press(Cypress.Keyboard.Keys.ENTER)
     cy.wait('@event')
+    cy.wait('@eventCompetitions')
     cy.location('pathname').should(
       'eq',
       `${String(Cypress.expose('APP_PUBLIC_PATH')).replace(/\/$/, '')}/events/42`,

@@ -20,6 +20,7 @@ const mockRoute = createMockRoute({ params: { id: '42' } })
 vi.mock('vue-router', () => ({
   useRoute: () => mockRoute,
 }))
+vi.mock('@/services/kiti/competitions', () => ({ getCompetitions: vi.fn() }))
 
 import EventDetail from '../../src/components/EventDetail.vue'
 
@@ -224,6 +225,7 @@ describe('EventDetail.vue', () => {
 
     const wrapper = mountComponent()
     await flushPromises()
+    expect(wrapper.getComponent(competitionListStub).props('revision')).toBe(0)
 
     await wrapper.get('[data-testid="event-info-management"]').trigger('click')
     await flushPromises()
@@ -234,6 +236,7 @@ describe('EventDetail.vue', () => {
       permissions: { update: true },
     })
     expect(wrapper.text()).toContain('Updated Event')
+    expect(wrapper.getComponent(competitionListStub).props('revision')).toBe(1)
   })
 
   it('shows a permission notification when patching fails with 403', async () => {
@@ -253,6 +256,7 @@ describe('EventDetail.vue', () => {
       }),
     )
     expect(wrapper.text()).toContain('Test Event')
+    expect(wrapper.getComponent(competitionListStub).props('revision')).toBe(0)
   })
 
   it('prevents overlapping updates while saving and applies the returned event', async () => {

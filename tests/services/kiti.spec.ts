@@ -16,6 +16,7 @@ vi.mock('@/boot/axios', () => ({
 
 import eventsAPI from '@/services/kiti/events'
 import { getCurrentUser } from '@/services/kiti/users'
+import { getCompetitions } from '@/services/kiti/competitions'
 
 describe('Kiti services', () => {
   beforeEach(() => {
@@ -62,6 +63,15 @@ describe('Kiti services', () => {
     )
     expect(get).toHaveBeenCalledWith('eventcontacts/', {
       params: { event: 42, limit: 20, offset: 20 },
+    })
+  })
+
+  it('requests a page of competitions for an event', async () => {
+    const data = { count: 0, results: [] }
+    get.mockResolvedValueOnce({ data })
+    await expect(getCompetitions({ event: 42, limit: 100, page: 2 })).resolves.toEqual(data)
+    expect(get).toHaveBeenCalledWith('competitions/', {
+      params: { event: 42, limit: 100, page: 2 },
     })
   })
 

@@ -1,78 +1,128 @@
-import { describe, it, expect } from 'vitest'
-
-import CompetitionList from '../../src/components/CompetitionList.vue'
-import { fakeCompetitions, manyCompetitions } from '../fixtures/events'
-import { buildCompetition } from '../fixtures/builders'
+import { flushPromises } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { components } from '@/services/kiti/schema'
+import { fakeEvent } from '../fixtures/events'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
 
-function mountComponent(competitions = fakeCompetitions) {
-  return mountWithDefaults(CompetitionList, {
-    props: { competitions },
-  })
+const { getCompetitions } = vi.hoisted(() => ({ getCompetitions: vi.fn() }))
+vi.mock('@/services/kiti/competitions', () => ({ getCompetitions }))
+import CompetitionList from '@/components/CompetitionList.vue'
+
+const competition: components['schemas']['Competition'] = {
+  id: 1,
+  name: 'Test competition',
+  date_start: '2024-01-01',
+  date_end: '2024-01-02',
+  location: 'Test Location',
+  organization: 1,
+  organization_info: fakeEvent.organization_info,
+  event: 42,
+  event_info: fakeEvent,
+  type: 1,
+  type_info: {
+    id: 1,
+    name: '10m competition',
+    abbreviation: '10m',
+    sport: 1,
+    number_of_rounds: 1,
+    max_result: '100',
+    min_result: '0',
+    personal: true,
+    team: false,
+    permissions: {},
+  },
+  level: 1,
+  level_info: { id: 1, name: 'Open', abbreviation: 'O', permissions: {} },
+  permissions: {},
+  has_results: false,
 }
 
-describe('CompetitionList.vue', () => {
-  it('updates translated column labels when the language changes', async () => {
+function mountComponent() {
+  return mountWithDefaults(CompetitionList, { props: { eventId: 42, revision: 0 } })
+}
+
+describe('CompetitionList', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
     mockLocale.value = 'en'
+    getCompetitions.mockResolvedValue({ count: 1, results: [competition] })
+  })
+
+  it('fetches the event competitions and shows their dates and translated headers', async () => {
     const wrapper = mountComponent()
-    const table = wrapper.findComponent({ name: 'QTable' })
-
-    expect(table.props('columns').map((column: { label: string }) => column.label)).toEqual([
-      'date',
-      'competition.type',
-      'competition.level',
-    ])
-
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenCalledWith({ event: 42, limit: 100, page: 1 })
+    expect(wrapper.text()).toContain('10m competition')
+    expect(wrapper.text()).toContain('Open')
+    expect(wrapper.text()).toContain('2024-01-01 - 2024-01-02')
     mockLocale.value = 'fi'
     await wrapper.vm.$nextTick()
-
-    expect(table.props('columns').map((column: { label: string }) => column.label)).toEqual([
-      'Päivämäärä',
-      'Laji',
-      'Luokitus',
-    ])
+    expect(wrapper.text()).toContain('Päivämäärä')
+    expect(wrapper.text()).toContain('Luokitus')
     mockLocale.value = 'en'
   })
 
-  it('passes competitions and column labels to the table', () => {
-    const wrapper = mountComponent([
-      buildCompetition(),
-      buildCompetition({
-        id: 2,
-        type: '50m competition',
-        level: 'advanced',
-        date_start: '2024-02-10',
-        date_end: '2024-02-10',
+  it('displays loading and empty states', async () => {
+    let resolve!: (value: { count: number; results: [] }) => void
+    getCompetitions.mockReturnValue(
+      new Promise((done) => {
+        resolve = done
       }),
-    ])
-
-    expect(wrapper.text()).toContain('date')
-    expect(wrapper.text()).toContain('competition.type')
-    expect(wrapper.text()).toContain('competition.level')
-    expect(wrapper.text()).toContain('10m competition')
-    expect(wrapper.text()).toContain('50m competition')
-  })
-
-  it('hides the table footer when there are 50 competitions or fewer', () => {
-    const wrapper = mountComponent(fakeCompetitions)
-
-    expect(wrapper.find('.q-table__bottom').exists()).toBe(false)
-  })
-
-  it('shows the table footer when there are more than 50 competitions', () => {
-    const wrapper = mountComponent(manyCompetitions)
-
-    expect(wrapper.find('.q-table__bottom').exists()).toBe(true)
-  })
-
-  it('renders date ranges only when the end date differs from the start date', () => {
+    )
     const wrapper = mountComponent()
-    const text = wrapper.text()
+    expect(wrapper.text()).toContain('competition.loading')
+    resolve({ count: 0, results: [] })
+    await flushPromises()
+    expect(wrapper.text()).toContain('competition.empty')
+  })
 
-    expect(text).toContain('2024-01-01')
-    expect(text).toContain('- 2024-01-02')
-    expect(text).toContain('2024-01-03')
-    expect(text).not.toContain('2024-01-03 - 2024-01-03')
+  it('shows an error and retries failed requests', async () => {
+    getCompetitions.mockRejectedValueOnce(new Error('403'))
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('10m competition')
+  })
+
+  it('paginates and reloads the first page after an event update', async () => {
+    getCompetitions.mockResolvedValue({ count: 101, results: [competition] })
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.findAll('button')[1]!.trigger('click')
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({ event: 42, limit: 100, page: 2 })
+    await wrapper.setProps({ revision: 1 })
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({ event: 42, limit: 100, page: 1 })
+  })
+
+  it('renders every competition returned on a page', async () => {
+    getCompetitions.mockResolvedValue({
+      count: 10,
+      results: Array.from({ length: 10 }, (_, index) => ({ ...competition, id: index + 1 })),
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.findAll('tbody tr')).toHaveLength(10)
+  })
+
+  it('ignores a stale response after changing events', async () => {
+    let resolve!: (value: { count: number; results: (typeof competition)[] }) => void
+    getCompetitions.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    getCompetitions.mockResolvedValueOnce({ count: 0, results: [] })
+    const wrapper = mountComponent()
+    await wrapper.setProps({ eventId: 43 })
+    await flushPromises()
+    resolve({ count: 1, results: [competition] })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('10m competition')
+    expect(wrapper.text()).toContain('competition.empty')
   })
 })
