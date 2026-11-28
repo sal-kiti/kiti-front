@@ -29,7 +29,11 @@
             <span class="visually-hidden">{{ $t('date') }}: </span>
             <EventDateRange :start="data.row.date_start" :end="data.row.date_end" />
           </div>
-          <div>{{ data.row.type_info.name }}</div>
+          <router-link
+            class="competition-link"
+            :to="{ name: 'competition-details', params: { id: data.row.id } }"
+            >{{ data.row.type_info.name }}</router-link
+          >
           <div class="lt-sm competition-mobile-level">
             <span>{{ $t('competition.level') }}: </span>{{ data.row.level_info.name }}
           </div>
@@ -150,6 +154,10 @@ onUnmounted(() => {
 .competition-type,
 .competition-table :deep(.competition-level) {
   overflow-wrap: anywhere;
+}
+
+.competition-link {
+  color: inherit;
 }
 
 .competition-mobile-date,
