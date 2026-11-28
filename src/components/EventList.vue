@@ -1,5 +1,35 @@
 <template>
-  <q-banner v-if="error" class="text-negative q-mb-md">{{ $t('error_loading') }}</q-banner>
+  <div class="row items-center q-gutter-sm q-mb-md" role="group" :aria-label="$t('event.period')">
+    <q-btn
+      :outline="listFuture"
+      :unelevated="!listFuture"
+      :color="listFuture ? undefined : 'primary'"
+      :label="$t('event.past')"
+      :aria-pressed="!listFuture"
+      @click="selectPeriod(false)"
+    />
+    <q-btn
+      :outline="!listFuture"
+      :unelevated="listFuture"
+      :color="listFuture ? 'primary' : undefined"
+      :label="$t('event.future')"
+      :aria-pressed="listFuture"
+      @click="selectPeriod(true)"
+    />
+    <q-toggle
+      v-if="canShowApplied"
+      :model-value="includeApplied"
+      :label="$t('event.applied')"
+      @update:model-value="setIncludeApplied"
+    />
+  </div>
+  <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
+    {{ $t('error_loading') }}
+    <template #action>
+      <q-btn flat :label="$t('retry')" @click="getEvents()" />
+    </template>
+  </q-banner>
+  <div v-if="loading" role="status">{{ $t('event.loading') }}</div>
   <q-table
     ref="tableRef"
     v-model:pagination="pagination"
@@ -12,6 +42,7 @@
     :filter="filter"
     binary-state-sort
     class="hide-side-borders"
+    :aria-busy="loading"
     @request="getEvents"
     @row-click="onRowClick"
   >
@@ -32,12 +63,18 @@
           @click.stop
           >{{ props.row.name }}</router-link
         >
+        <div v-if="includeApplied" class="lt-sm">
+          {{ $t('approved') }}: {{ props.row.approved ? $t('yes') : $t('no') }}
+        </div>
         <ul :aria-label="$t('competition.title', 2)">
           <li v-for="competition in props.row.competitions" :key="competition.id">
             {{ competition.type }}
           </li>
         </ul>
       </td>
+    </template>
+    <template #no-data>
+      <div v-if="!error && !loading" class="q-pa-md" role="status">{{ $t('event.empty') }}</div>
     </template>
     <template #top-right>
       <q-input
@@ -57,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableProps, QTableColumn } from 'quasar'
@@ -65,11 +102,16 @@ import type { QTableProps, QTableColumn } from 'quasar'
 import EventDateRange from '@/components/EventDateRange.vue'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
+import { useAppStore } from '@/stores/app'
 
 const { t } = useI18n()
 const router = useRouter()
+const app = useAppStore()
 type Event = components['schemas']['Event']
 
+const listFuture = ref(false)
+const includeApplied = ref(false)
+const canShowApplied = computed(() => app.userStatus === 'ready' && app.user.is_authenticated)
 const columns = computed<QTableColumn[]>(() => [
   {
     name: 'date',
@@ -107,12 +149,26 @@ const columns = computed<QTableColumn[]>(() => [
     headerClasses: 'gt-md',
     style: 'width: 300px;',
   },
+  ...(includeApplied.value
+    ? [
+        {
+          name: 'approved',
+          label: t('approved'),
+          field: 'approved',
+          align: 'left' as const,
+          format: (value: boolean) => t(value ? 'yes' : 'no'),
+          classes: 'gt-xs align-top',
+          headerClasses: 'gt-xs',
+        },
+      ]
+    : []),
 ])
 const rows = ref<Event[]>([])
 const tableRef = ref<{ requestServerInteraction: () => void } | null>(null)
 const filter = ref('')
 const error = ref(false)
 const loading = ref(false)
+let latestRequest = 0
 const pagination = ref<NonNullable<QTableProps['pagination']>>({
   sortBy: null,
   descending: false,
@@ -122,10 +178,15 @@ const pagination = ref<NonNullable<QTableProps['pagination']>>({
 })
 
 const getQueryParams = () => {
+  const today = new Date().toISOString().slice(0, 10)
   return {
     limit: pagination.value.rowsPerPage ?? 10,
     page: pagination.value.page ?? 1,
     search: filter.value,
+    ...(listFuture.value
+      ? { start: today, ordering: 'date_start' }
+      : { until: today, ordering: '-date_start' }),
+    ...(includeApplied.value && canShowApplied.value ? {} : { approved: true }),
   }
 }
 
@@ -134,21 +195,55 @@ const getEvents = async (props?: { pagination: QTableProps['pagination'] }) => {
     pagination.value = { ...pagination.value, ...props.pagination }
   }
 
+  const request = ++latestRequest
   loading.value = true
   error.value = false
   try {
     const response = await eventsAPI.getEvents(getQueryParams())
+    if (request !== latestRequest) return
     rows.value = response.results
     pagination.value.rowsNumber = response.count
   } catch {
+    if (request !== latestRequest) return
+    rows.value = []
+    pagination.value.rowsNumber = 0
     error.value = true
   } finally {
-    loading.value = false
+    if (request === latestRequest) loading.value = false
   }
 }
 
+function refreshFilters() {
+  pagination.value = { ...pagination.value, page: 1 }
+  void getEvents()
+}
+
+function selectPeriod(future: boolean) {
+  if (listFuture.value === future) return
+  listFuture.value = future
+  refreshFilters()
+}
+
+function setIncludeApplied(value: boolean) {
+  if (!canShowApplied.value || includeApplied.value === value) return
+  includeApplied.value = value
+  if (value) listFuture.value = true
+  refreshFilters()
+}
+
+watch(canShowApplied, (allowed) => {
+  if (!allowed && includeApplied.value) {
+    includeApplied.value = false
+    refreshFilters()
+  }
+})
+
 onMounted(() => {
   tableRef.value?.requestServerInteraction()
+})
+
+onUnmounted(() => {
+  latestRequest++
 })
 
 function onRowClick(_event: unknown, row: Event) {

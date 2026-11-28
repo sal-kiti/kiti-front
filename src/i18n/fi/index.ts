@@ -59,5 +59,11 @@ export default {
   event: {
     title: 'Tapahtuma | Tapahtumat',
     info: 'Tapahtuman tiedot',
+    period: 'Tapahtumien ajankohta',
+    past: 'Menneet',
+    future: 'Tulevat',
+    applied: 'Näytä anotut tapahtumat',
+    loading: 'Ladataan tapahtumia',
+    empty: 'Tapahtumia ei löytynyt',
   },
 }

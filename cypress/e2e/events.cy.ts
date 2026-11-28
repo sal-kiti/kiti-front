@@ -1,8 +1,41 @@
 import { fakeEvent } from '../../tests/fixtures/events'
+import { authenticatedUser } from '../../tests/fixtures/users'
 
 describe('Events', () => {
   beforeEach(() => {
     cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('currentUser')
+  })
+
+  it('filters past, future and applied events for authenticated users', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/?*', {
+      count: 1,
+      next: null,
+      previous: null,
+      results: [{ ...fakeEvent, approved: false }],
+    }).as('events')
+    cy.appVisit('/events')
+    cy.wait('@signedInUser')
+    cy.wait('@events').then(({ request }) => {
+      expect(request.query).to.include({ approved: 'true', ordering: '-date_start', page: '1' })
+      expect(request.query.until).to.equal(new Date().toISOString().slice(0, 10))
+    })
+    cy.contains('button', 'Future').click().should('have.attr', 'aria-pressed', 'true')
+    cy.wait('@events').then(({ request }) => {
+      expect(request.query).to.include({ approved: 'true', ordering: 'date_start', page: '1' })
+      expect(request.query.start).to.equal(new Date().toISOString().slice(0, 10))
+    })
+    cy.contains('.q-toggle', 'Show applied events').click()
+    cy.wait('@events').then(({ request }) => {
+      expect(request.query).not.to.have.property('approved')
+      expect(request.query).to.include({ ordering: 'date_start', page: '1' })
+    })
+    cy.get('tbody tr').first().should('contain.text', 'Approved: No')
+    cy.get('nav').contains('Menu').click()
+    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.contains('Menneet').should('be.visible')
+    cy.contains('Näytä anotut tapahtumat').should('be.visible')
   })
 
   it('places intact dates above event names on narrow screens', () => {
@@ -110,6 +143,16 @@ describe('Events', () => {
     cy.appVisit('/events')
     cy.wait(['@currentUser', '@events'])
     cy.contains('Failed to load data').should('be.visible')
+    cy.contains('Show applied events').should('not.exist')
+    cy.intercept('GET', '**/api/events/?*', {
+      count: 0,
+      next: null,
+      previous: null,
+      results: [],
+    }).as('retryEvents')
+    cy.contains('button', 'Retry').click()
+    cy.wait('@retryEvents')
+    cy.contains('No events found').should('be.visible')
   })
 
   it('updates the page title when the language changes', () => {
