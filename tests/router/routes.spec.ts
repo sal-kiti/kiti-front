@@ -25,6 +25,12 @@ describe('application routes', () => {
     expect(router.resolve('/missing').meta.titleKey).toBe('error_404')
   })
 
+  it('resolves competition detail links under a public base path', () => {
+    const detail = router.resolve({ name: 'competition-details', params: { id: 1 } })
+    expect(detail.href).toBe('/new/competitions/1')
+    expect(detail.meta.titleKey).toBe('competition.title')
+  })
+
   it('loads the event list page when navigating to it', async () => {
     await router.push('/events')
     expect(router.currentRoute.value.path).toBe('/events')

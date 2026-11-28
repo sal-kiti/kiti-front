@@ -1,0 +1,136 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { AxiosError } from 'axios'
+import { reactive } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeCompetition } from '../fixtures/competitions'
+import { mountWithDefaults } from '../support/mount'
+import { createMockRoute } from '../support/router'
+
+const route = reactive(createMockRoute({ params: { id: '1' } }))
+const { getCompetition } = vi.hoisted(() => ({ getCompetition: vi.fn() }))
+vi.mock('vue-router', () => ({ useRoute: () => route }))
+vi.mock('@/services/kiti/competitions', () => ({ getCompetition }))
+
+import CompetitionDetail from '@/pages/CompetitionDetail.vue'
+
+enableAutoUnmount(afterEach)
+
+function mountPage() {
+  return mountWithDefaults(CompetitionDetail, {
+    global: {
+      stubs: {
+        RouterLink: { name: 'RouterLink', props: ['to'], template: '<a><slot /></a>' },
+      },
+    },
+  })
+}
+
+describe('CompetitionDetail', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    route.params = { id: '1' }
+    getCompetition.mockResolvedValue(fakeCompetition)
+  })
+
+  it('shows loading and then competition information with a link to the event', async () => {
+    const wrapper = mountPage()
+    expect(wrapper.get('[role="status"]').text()).toBe('competition.loading_detail')
+    await flushPromises()
+    expect(getCompetition).toHaveBeenCalledWith(1)
+    expect(wrapper.text()).toContain('Test competition')
+    expect(wrapper.text()).toContain('Competition description')
+    expect(wrapper.text()).toContain('2024-01-01 - 2024-01-02')
+    expect(wrapper.text()).toContain('Test Event')
+    expect(wrapper.text()).toContain('10m competition')
+    expect(wrapper.text()).toContain('Open')
+    expect(wrapper.text()).toContain('Test Organization')
+    expect(wrapper.text()).toContain('Test Location')
+    expect(wrapper.text()).toContain('competition.unavailable')
+    expect(wrapper.findAllComponents({ name: 'RouterLink' })[0]?.props('to')).toEqual({
+      name: 'event-details',
+      params: { id: 42 },
+    })
+  })
+
+  it('shows a 404 without a retry button', async () => {
+    const err = new AxiosError('Not found')
+    err.response = { status: 404 } as never
+    getCompetition.mockRejectedValueOnce(err)
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('error_404')
+    expect(wrapper.find('[role="alert"] button').exists()).toBe(false)
+  })
+
+  it('handles competitions whose event and organization have been deleted', async () => {
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      event: null,
+      event_info: null,
+      organization: null,
+      organization_info: null,
+    })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Test competition')
+    expect(wrapper.text()).not.toContain('Test Event')
+    expect(wrapper.text()).not.toContain('Test Organization')
+    expect(wrapper.findComponent({ name: 'RouterLink' }).exists()).toBe(false)
+  })
+
+  it('allows retry after a permission or network error', async () => {
+    const err = new AxiosError('Forbidden')
+    err.response = { status: 403 } as never
+    getCompetition.mockRejectedValueOnce(err)
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('error_loading')
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Test competition')
+    expect(getCompetition).toHaveBeenCalledTimes(2)
+  })
+
+  it.each(['0', '-1', '1e2', '1.5', '9007199254740992'])(
+    'rejects invalid competition id %s',
+    async (id) => {
+      route.params.id = id
+      const wrapper = mountPage()
+      await flushPromises()
+      expect(getCompetition).not.toHaveBeenCalled()
+      expect(wrapper.get('[role="alert"]').text()).toContain('error_404')
+    },
+  )
+
+  it('clears prior content and ignores stale responses after a route change', async () => {
+    let resolve!: (value: typeof fakeCompetition) => void
+    getCompetition.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    getCompetition.mockResolvedValueOnce({ ...fakeCompetition, id: 2, name: 'Second competition' })
+    const wrapper = mountPage()
+    route.params.id = '2'
+    await flushPromises()
+    expect(wrapper.text()).toContain('Second competition')
+    resolve(fakeCompetition)
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Test competition')
+    expect(wrapper.text()).toContain('Second competition')
+  })
+
+  it('ignores a rejected request after unmounting', async () => {
+    let reject!: (error: Error) => void
+    getCompetition.mockReturnValueOnce(
+      new Promise((_resolve, fail) => {
+        reject = fail
+      }),
+    )
+    const wrapper = mountPage()
+    wrapper.unmount()
+    reject(new Error('offline'))
+    await flushPromises()
+    expect(getCompetition).toHaveBeenCalledOnce()
+  })
+})

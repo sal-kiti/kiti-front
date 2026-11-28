@@ -1,4 +1,5 @@
 import { fakeEvent } from '../../tests/fixtures/events'
+import { fakeCompetition } from '../../tests/fixtures/competitions'
 import { authenticatedUser, staffUser } from '../../tests/fixtures/users'
 
 describe('Events', () => {
@@ -154,6 +155,49 @@ describe('Events', () => {
       .should(($html) => {
         expect($html.scrollWidth).to.be.at.most($html.clientWidth)
       })
+  })
+
+  it('navigates by keyboard to competition information and back to the event', () => {
+    cy.viewport(320, 800)
+    cy.intercept('GET', '**/api/events/42/', fakeEvent).as('event')
+    cy.intercept('GET', '**/api/competitions/?*', {
+      count: 1,
+      results: [fakeCompetition],
+    }).as('competitionPage')
+    cy.intercept('GET', '**/api/competitions/1/', fakeCompetition).as('competitionDetail')
+    cy.appVisit('/events/42')
+    cy.wait(['@currentUser', '@event'], { requestTimeout: 20000 })
+    cy.wait('@competitionPage')
+    cy.contains('a', '10m competition').focus()
+    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.wait('@competitionDetail')
+    cy.location('pathname').should(
+      'eq',
+      `${String(Cypress.expose('APP_PUBLIC_PATH')).replace(/\/$/, '')}/competitions/1`,
+    )
+    cy.title().should('eq', 'Competition | Kiti')
+    cy.contains('h1', 'Test competition').should('be.visible')
+    cy.contains('Competition description').should('be.visible')
+    cy.contains('Competition results and management are not yet available').should('be.visible')
+    cy.get('dl').contains('a', 'Test Event').focus()
+    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.wait('@event')
+    cy.contains('h1', 'Test Event').should('be.visible')
+  })
+
+  it('shows competition access errors and retries without hiding results availability', () => {
+    cy.intercept('GET', '**/api/competitions/1/', { statusCode: 403 }).as('deniedCompetition')
+    cy.appVisit('/competitions/1')
+    cy.wait(['@currentUser', '@deniedCompetition'], { requestTimeout: 20000 })
+    cy.get('[role="alert"]').should('contain.text', 'Failed to load data')
+    cy.intercept('GET', '**/api/competitions/1/', {
+      ...fakeCompetition,
+      has_results: true,
+    }).as('retryCompetition')
+    cy.get('[role="alert"]').contains('button', 'Retry').click()
+    cy.wait('@retryCompetition')
+    cy.contains('h1', 'Test competition').should('be.visible')
+    cy.contains('Competition results and management are not yet available').should('be.visible')
   })
 
   it('displays paginated contacts for signed-in users and retries failures', () => {

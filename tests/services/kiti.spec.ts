@@ -16,7 +16,8 @@ vi.mock('@/boot/axios', () => ({
 
 import eventsAPI from '@/services/kiti/events'
 import { getCurrentUser } from '@/services/kiti/users'
-import { getCompetitions } from '@/services/kiti/competitions'
+import { getCompetition, getCompetitions } from '@/services/kiti/competitions'
+import { fakeCompetition } from '../fixtures/competitions'
 
 describe('Kiti services', () => {
   beforeEach(() => {
@@ -73,6 +74,15 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenCalledWith('competitions/', {
       params: { event: 42, limit: 100, page: 2 },
     })
+  })
+
+  it('retrieves a competition by id and propagates errors', async () => {
+    get.mockResolvedValueOnce({ data: fakeCompetition })
+    await expect(getCompetition(1)).resolves.toEqual(fakeCompetition)
+    expect(get).toHaveBeenCalledWith('competitions/1/')
+    const error = new Error('Forbidden')
+    get.mockRejectedValueOnce(error)
+    await expect(getCompetition(1)).rejects.toBe(error)
   })
 
   it('returns the current user body and propagates request failures', async () => {
