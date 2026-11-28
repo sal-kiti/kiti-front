@@ -137,6 +137,28 @@ describe('EventList.vue', () => {
     expect(wrapper.find('input[aria-label="search"]').exists()).toBe(true)
   })
 
+  it('renders complete date ranges and omits repeated or missing end dates', async () => {
+    mockGetEvents.mockResolvedValueOnce({
+      results: [
+        buildEvent({ date_start: '2027-09-04', date_end: '2027-09-05' }),
+        buildEvent({ id: 43, date_start: '2027-09-04', date_end: '2027-09-04' }),
+        buildEvent({ id: 44, date_start: '2027-09-04', date_end: '' }),
+      ],
+      count: 3,
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+
+    const dateRanges = wrapper.findAll('.event-date-mobile')
+    expect(dateRanges).toHaveLength(3)
+    expect(dateRanges[0]?.findAll('.event-date').map((date) => date.text())).toEqual([
+      '2027-09-04',
+      '2027-09-05',
+    ])
+    expect(dateRanges[1]?.findAll('.event-date')).toHaveLength(1)
+    expect(dateRanges[2]?.findAll('.event-date')).toHaveLength(1)
+  })
+
   it('shows an error banner when loading events fails', async () => {
     const failure = new Error('network down')
     mockGetEvents.mockRejectedValueOnce(failure)

@@ -5,8 +5,8 @@
     }}</a>
     <q-header elevated>
       <q-toolbar>
-        <a href="https://www.ampumaurheiluliitto.fi/"
-          ><img src="@/assets/logo.png" height="64" alt="Logo" class="logo-img"
+        <a class="header-logo" href="https://www.ampumaurheiluliitto.fi/"
+          ><img src="@/assets/logo.png" height="64" :alt="$t('federation_name')" class="logo-img"
         /></a>
         <q-toolbar-title>
           <router-link to="/" class="flex items-center no-decoration">{{
@@ -14,35 +14,56 @@
           }}</router-link>
         </q-toolbar-title>
 
-        <q-btn-dropdown flat dense borderless :label="$t('menu')" class="lt-md">
-          <q-list>
-            <q-item v-for="item in menuItems" :key="item.label">
-              <q-item-section>
-                <q-btn stretch flat :label="item.label" :to="item.to" />
-              </q-item-section>
-            </q-item>
-            <q-item class="lt-sm">
-              <q-item-section>
-                <LanguageSwitcher />
-              </q-item-section>
-            </q-item>
-            <q-item v-if="app.userStatus === 'ready'">
-              <q-item-section>
-                <q-btn v-if="!app.user.is_authenticated" stretch flat label="Login" to="/login" />
-                <q-btn v-else stretch flat label="Logout" to="/logout" />
-              </q-item-section>
-            </q-item>
-          </q-list>
-        </q-btn-dropdown>
-        <q-btn
-          v-for="item in menuItems"
-          :key="item.label"
-          flat
-          stretch
-          :label="item.label"
-          :to="item.to"
-          class="gt-sm"
-        />
+        <nav :aria-label="$t('main_navigation')" class="row items-center no-wrap">
+          <q-btn-dropdown flat borderless :label="$t('menu')" class="lt-md">
+            <q-list>
+              <q-item v-for="item in menuItems" :key="item.label">
+                <q-item-section>
+                  <q-btn
+                    v-close-popup
+                    stretch
+                    flat
+                    :label="item.label"
+                    :to="item.to"
+                    :disable="!item.to"
+                    :aria-label="
+                      item.to ? item.label : `${item.label}: ${$t('home.not_available')}`
+                    "
+                  />
+                </q-item-section>
+              </q-item>
+              <q-item class="lt-sm">
+                <q-item-section>
+                  <LanguageSwitcher />
+                </q-item-section>
+              </q-item>
+              <q-item v-if="app.userStatus === 'ready'">
+                <q-item-section>
+                  <q-btn
+                    v-if="!app.user.is_authenticated"
+                    v-close-popup
+                    stretch
+                    flat
+                    :label="$t('login')"
+                    to="/login"
+                  />
+                  <q-btn v-else v-close-popup stretch flat :label="$t('logout')" to="/logout" />
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+          <q-btn
+            v-for="item in menuItems"
+            :key="item.label"
+            flat
+            stretch
+            :label="item.label"
+            :to="item.to"
+            :disable="!item.to"
+            :aria-label="item.to ? item.label : `${item.label}: ${$t('home.not_available')}`"
+            class="gt-sm"
+          />
+        </nav>
         <q-space />
         <q-toggle
           v-model="isDark"
@@ -64,7 +85,7 @@
           v-if="app.userStatus === 'ready' && !app.user.is_authenticated"
           stretch
           flat
-          label="Login"
+          :label="$t('login')"
           to="/login"
           class="gt-sm"
         />
@@ -72,7 +93,7 @@
           v-else-if="app.userStatus === 'ready'"
           stretch
           flat
-          label="Logout"
+          :label="$t('logout')"
           to="/logout"
           class="gt-sm"
         />
@@ -131,10 +152,24 @@ const isDark = computed({
 
 const menuItems = computed(() => [
   { label: t('event.title', 2), to: '/events' },
-  { label: t('competition.title', 2), to: '/competitions' },
-  { label: t('statistics'), to: '/statistics' },
-  { label: t('record', 2), to: '/records' },
-  { label: t('athlete', 2), to: '/athletes' },
-  { label: t('info'), to: '/info' },
+  { label: t('competition.title', 2) },
+  { label: t('statistics') },
+  { label: t('record', 2) },
+  { label: t('athlete', 2) },
+  ...(app.userStatus === 'ready' && app.user.is_authenticated ? [{ label: t('info') }] : []),
 ])
 </script>
+
+<style scoped lang="scss">
+@media (max-width: 480px) {
+  .q-toolbar__title {
+    display: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .header-logo {
+    display: none;
+  }
+}
+</style>

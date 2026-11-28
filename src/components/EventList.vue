@@ -16,15 +16,16 @@
     @row-click="onRowClick"
   >
     <template #body-cell-date="props">
-      <td class="align-top wrap-text" style="width: 250px">
-        <span>{{ props.row.date_start }}</span>
-        <span v-if="props.row.date_end && props.row.date_end !== props.row.date_start">
-          - {{ props.row.date_end }}
-        </span>
+      <td class="gt-xs align-top wrap-text" style="width: 250px">
+        <EventDateRange :start="props.row.date_start" :end="props.row.date_end" />
       </td>
     </template>
     <template #body-cell-name="props">
       <td class="align-top" style="width: 400px">
+        <div class="lt-sm wrap-text event-date-mobile">
+          <span class="visually-hidden">{{ $t('date') }}: </span>
+          <EventDateRange :start="props.row.date_start" :end="props.row.date_end" />
+        </div>
         <router-link
           class="wrap-text event-link"
           :to="{ name: 'event-details', params: { id: props.row.id } }"
@@ -61,6 +62,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableProps, QTableColumn } from 'quasar'
 
+import EventDateRange from '@/components/EventDateRange.vue'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 
@@ -69,7 +71,14 @@ const router = useRouter()
 type Event = components['schemas']['Event']
 
 const columns = computed<QTableColumn[]>(() => [
-  { name: 'date', label: t('date'), field: 'date_start', align: 'left', style: 'width: 150px;' },
+  {
+    name: 'date',
+    label: t('date'),
+    field: 'date_start',
+    align: 'left',
+    headerClasses: 'gt-xs',
+    style: 'width: 150px;',
+  },
   {
     name: 'name',
     label: t('name'),
@@ -150,5 +159,17 @@ function onRowClick(_event: unknown, row: Event) {
 <style scoped>
 .event-link {
   color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 </style>

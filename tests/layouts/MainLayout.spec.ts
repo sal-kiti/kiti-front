@@ -104,7 +104,11 @@ describe('MainLayout.vue', () => {
     expect(text).toContain('Statistics')
     expect(text).toContain('Records')
     expect(text).toContain('Athletes')
-    expect(text).toContain('Info')
+    expect(text).not.toContain('Info')
+    expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(true)
+    const buttons = wrapper.findAllComponents({ name: 'QBtn' })
+    expect(buttons.some((button) => button.props('to') === '/events')).toBe(true)
+    expect(buttons.filter((button) => button.props('disable'))).toHaveLength(4)
   })
 
   it('shows login actions and hides desktop logout when the user is not authenticated', () => {
@@ -123,6 +127,7 @@ describe('MainLayout.vue', () => {
     const text = wrapper.text()
 
     expect(text).toContain('Logout')
+    expect(text).toContain('Info')
     expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(2)
   })
 
