@@ -54,6 +54,24 @@
           <dt>{{ $t('location') }}</dt>
           <dd>{{ competition.location }}</dd>
         </div>
+        <template v-if="canViewStatus">
+          <div v-if="competition.locked !== undefined">
+            <dt>{{ $t('competition.status') }}</dt>
+            <dd>{{ $t(competition.locked ? 'locked' : 'competition.unlocked') }}</dd>
+          </div>
+          <div v-if="competition.approved !== undefined">
+            <dt>{{ $t('approved') }}</dt>
+            <dd>{{ $t(competition.approved ? 'yes' : 'no') }}</dd>
+          </div>
+          <div v-if="competition.public !== undefined">
+            <dt>{{ $t('competition.visibility') }}</dt>
+            <dd>{{ $t(competition.public ? 'competition.public' : 'competition.hidden') }}</dd>
+          </div>
+        </template>
+        <div v-if="canViewTrial && competition.trial !== undefined">
+          <dt>{{ $t('competition.trial') }}</dt>
+          <dd>{{ $t(competition.trial ? 'yes' : 'no') }}</dd>
+        </div>
       </dl>
       <p>{{ $t('competition.unavailable') }}</p>
     </template>
@@ -62,18 +80,33 @@
 
 <script setup lang="ts">
 import axios from 'axios'
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import EventDateRange from '@/components/EventDateRange.vue'
 import { getCompetition } from '@/services/kiti/competitions'
+import { useAppStore } from '@/stores/app'
 
 const route = useRoute()
 const { locale } = useI18n()
+const app = useAppStore()
 const competition = ref<Awaited<ReturnType<typeof getCompetition>> | null>(null)
 const loading = ref(false)
 const error = ref<'error_404' | 'error_loading' | null>(null)
 const retryable = ref(false)
+const canViewTrial = computed(
+  () => app.userStatus === 'ready' && app.user.is_authenticated && app.user.is_staff,
+)
+const canViewStatus = computed(() => {
+  const user = app.user
+  const current = competition.value
+  if (app.userStatus !== 'ready' || !user.is_authenticated || !current) return false
+  return (
+    canViewTrial.value ||
+    (current.organization !== null && !!user.area_manager?.includes(current.organization)) ||
+    (current.type_info.sport != null && !!user.sport_manager?.includes(current.type_info.sport))
+  )
+})
 let latestRequest = 0
 
 async function loadCompetition() {

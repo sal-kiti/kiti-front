@@ -6,6 +6,8 @@ import { fakeCompetition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
 import { createMockRoute } from '../support/router'
 import { mockLocale } from '../support/i18n'
+import { mockUserStatus, resetStoreMock, setMockUser } from '../support/stores'
+import { authenticatedUser, staffUser, unauthenticatedUser } from '../fixtures/users'
 
 const route = reactive(createMockRoute({ params: { id: '1' } }))
 const { getCompetition } = vi.hoisted(() => ({ getCompetition: vi.fn() }))
@@ -30,8 +32,92 @@ describe('CompetitionDetail', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     mockLocale.value = 'en'
+    resetStoreMock()
     route.params = { id: '1' }
     getCompetition.mockResolvedValue(fakeCompetition)
+  })
+
+  it.each([
+    ['anonymous', unauthenticatedUser, false, false],
+    ['ordinary user', authenticatedUser, false, false],
+    [
+      'unrelated manager',
+      { ...authenticatedUser, area_manager: [2], sport_manager: [2] },
+      false,
+      false,
+    ],
+    ['area manager', { ...authenticatedUser, area_manager: [1] }, true, false],
+    ['sport manager', { ...authenticatedUser, sport_manager: [1] }, true, false],
+    ['staff', staffUser, true, true],
+    ['superuser without staff status', { ...authenticatedUser, is_superuser: true }, false, false],
+  ])(
+    'shows read-only statuses to %s according to their role',
+    async (_role, user, visible, trial) => {
+      setMockUser(user)
+      getCompetition.mockResolvedValueOnce({
+        ...fakeCompetition,
+        locked: true,
+        approved: false,
+        public: true,
+        trial: true,
+      })
+      const wrapper = mountPage()
+      await flushPromises()
+      expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(
+        visible,
+      )
+      expect(wrapper.findAll('dt').some((item) => item.text() === 'approved')).toBe(visible)
+      expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.visibility')).toBe(
+        visible,
+      )
+      expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.trial')).toBe(trial)
+      expect(wrapper.find('input, button').exists()).toBe(false)
+    },
+  )
+
+  it('hides missing status fields and does not expose statuses when user loading fails', async () => {
+    setMockUser(staffUser)
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(false)
+    getCompetition.mockResolvedValueOnce({ ...fakeCompetition, locked: true })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(true)
+    mockUserStatus.value = 'error'
+    await flushPromises()
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(false)
+  })
+
+  it.each([
+    [true, false, true, false, ['locked', 'no', 'competition.public', 'no']],
+    [false, true, false, true, ['competition.unlocked', 'yes', 'competition.hidden', 'yes']],
+  ])('renders the actual status values', async (locked, approved, isPublic, trial, values) => {
+    setMockUser(staffUser)
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      locked,
+      approved,
+      public: isPublic,
+      trial,
+    })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(
+      wrapper
+        .findAll('.competition-details > div')
+        .slice(-4)
+        .map((item) => item.get('dd').text()),
+    ).toEqual(values)
+  })
+
+  it('handles a user without manager lists', async () => {
+    const { area_manager: _area, sport_manager: _sport, ...user } = authenticatedUser
+    setMockUser(user)
+    getCompetition.mockResolvedValueOnce({ ...fakeCompetition, locked: true })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.findAll('dt').some((item) => item.text() === 'competition.status')).toBe(false)
   })
 
   it('reloads in the new language and ignores the earlier response', async () => {
