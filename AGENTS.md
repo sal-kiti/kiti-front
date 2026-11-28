@@ -39,6 +39,17 @@
 - Add Vitest coverage for new behavior and regressions, including relevant error and permission cases. Use `vitest.setup.ts`, `tests/support/mount.ts`, and existing fixtures and helpers where appropriate.
 - Use Cypress for end-to-end behavior. Use `cy.appVisit` for app paths and prefer controlled API responses when a live backend is not part of the test. Do not add tests to the legacy project.
 
+## Code Documentation
+
+- Keep documentation useful and concise. Prefer clear names and strict types over comments.
+- Add comments only for non-obvious behavior, complex algorithms, or important integration constraints.
+- Add short JSDoc comments to public composables, stores, and service functions when their purpose or edge cases are not apparent from their names and types.
+- Document component props or emits only when their behavior or constraints are not apparent.
+- Avoid comments that merely repeat code or duplicate generated API types and contracts.
+- Keep README content short and concise: include only essential setup, commands, architecture, and workflow information.
+- Use dedicated documentation for details that do not fit the README concisely, rather than implementation trivia.
+- Keep documentation and i18n strings current when behavior or contracts change.
+
 ## Validation
 
 - Run focused tests for the change; use `npm test -- --run` for the full Vitest suite.

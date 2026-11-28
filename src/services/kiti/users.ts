@@ -1,7 +1,6 @@
 import { api } from '@/boot/axios'
 import type { paths } from './schema'
 
-// 200 OK payload for GET /users/current/
 export type CurrentUser =
   paths['/api/users/current/']['get']['responses']['200']['content']['application/json']
 

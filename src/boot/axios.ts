@@ -17,6 +17,7 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+/** Redirects on 401, except for the current-user probe and requests already on the login page. */
 export function installAuthenticationRedirect(router: Router) {
   return api.interceptors.response.use(
     (response) => response,

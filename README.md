@@ -2,6 +2,29 @@
 
 Sport results and statistics frontend.
 
+Uses SAL Kiti (https://github.com/sal-kiti/sal-kiti) for the backend.
+
+Built with Quasar (https://quasar.dev/) and Vue 3 (https://vuejs.org/).
+
+## Background
+
+This is a major rewrite of the original SAL Kiti frontend. Originally developed as an open-source
+project for the Finnish Shooting Sport Federation (SAL), SAL Kiti is designed to be easily
+adaptable for managing results and statistics across other sports.
+
+This repository also serves as a real-world test case for large-scale agentic programming. The
+rewrite migrates the stack from Vue 2, Bootstrap, and JavaScript to Vue 3, Vite, Quasar, and
+TypeScript. With a complete OpenAPI 3 specification for the backend and the legacy frontend
+serving as a reference, this project should provide an ideal environment for AI-driven development.
+
+## Development
+
+Install dependencies with `npm ci` and start the app with `npm run dev`. Development defaults
+connect to Django at `http://localhost:8000`; configure the API, login, logout, and public paths
+in `.env.development` or `.env.production` (see `.env.example`).
+
+Run `npm run generate:api-types` after updating `Kiti API.yaml`.
+
 ## Continuous integration
 
 GitHub Actions runs linting, type checking, Vitest with coverage, a production build, and Cypress
@@ -15,9 +38,13 @@ Run locally:
 - `npm run test:e2e`
 
 Coverage is written to `coverage/lcov.info`.
+The end-to-end command requires Chrome.
 
 ### SonarQube Cloud
 
-1. Import the repository and select CI-based analysis.
-2. Set `SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION`; add `SONAR_TOKEN` as a repository secret.
+1. Import the repository and select CI-based analysis; disable automatic analysis if enabled.
+2. Set repository variables `SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION`, and secret `SONAR_TOKEN`.
 3. Require **Checks and coverage** and both **Cypress** jobs in branch protection rules.
+
+Analysis runs on all branch pushes and same-repository pull requests. Fork pull requests skip
+analysis; missing configuration fails trusted runs.
