@@ -18,6 +18,7 @@ export default {
   language: 'Kieli',
   error_404: 'Sivua ei löydy',
   error_loading: 'Tietojen lataus epäonnistui',
+  error_update_no_permission: 'Sinulla ei ole oikeutta muokata tätä tapahtumaa.',
   error_user_loading: 'Kirjautumistilan lataaminen epäonnistui.',
   retry: 'Yritä uudelleen',
   back: 'Takaisin',
