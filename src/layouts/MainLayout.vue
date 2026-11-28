@@ -103,13 +103,11 @@ const app = useAppStore()
 const { t } = useI18n()
 const $q = useQuasar()
 
-// Initialize from cookie (if present)
 const darkPref = Cookies.get('dark')
 if (darkPref !== void 0) {
   $q.dark.set(darkPref === 'true')
 }
 
-// Proxy dark to q-toggle and persist on change
 const isDark = computed({
   get: () => $q.dark.isActive,
   set: (val: boolean) => {

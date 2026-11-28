@@ -5,7 +5,6 @@ import { Lang } from 'quasar'
 import messages from '@/i18n'
 
 export type MessageLanguages = keyof typeof messages
-// Type-define 'en' as the master schema for the resource
 export type MessageSchema = (typeof messages)['en']
 
 import langEn from 'quasar/lang/en-GB'
@@ -42,7 +41,6 @@ export const i18n = createI18n<{ message: MessageSchema }, MessageLanguages, fal
 })
 
 export default defineBoot(({ app }) => {
-  // Set i18n instance on app
   app.use(i18n)
 
   app.config.globalProperties.$setLanguage = (language: MessageLanguages) => {

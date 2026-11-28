@@ -14,6 +14,7 @@ export type EventPatch = EventPatchBody & {
   id: Event['id']
 }
 
+/** Returns the paginated response body; the other event methods return Axios responses. */
 async function getEvents(query: EventRetrieve['parameters']['query'] = {}) {
   const result = await api.get<EventList>('events/', { params: query })
   return result.data

@@ -36,6 +36,7 @@ export const useAppStore = defineStore('app', () => {
     user.value = info
   }
 
+  /** Resets to an anonymous user on failure and records the error in userStatus. */
   async function loadUserInfo() {
     userStatus.value = 'loading'
     try {
