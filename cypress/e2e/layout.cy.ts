@@ -54,7 +54,7 @@ describe('Main Layout', () => {
       results: [],
     }).as('events')
     cy.get('.q-btn').contains('fi').click()
-    cy.contains('Tapahtumat').click()
+    cy.get('.q-toolbar').contains('Tapahtumat').click()
     cy.wait('@events').its('request.headers.accept-language').should('eq', 'fi')
   })
 

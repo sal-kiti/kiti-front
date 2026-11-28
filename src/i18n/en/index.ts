@@ -33,6 +33,20 @@ export default {
   event_only: 'Event only',
   include_competitions: 'Include competitions',
   categories: 'Categories',
+  home: {
+    title: 'Home',
+    heading: 'Competition and statistics service Kiti',
+    description:
+      'Find Finnish shooting sport results and statistics from 2020 onwards, and records from earlier years. Explore the sections below or use the navigation menu.',
+    events_description: 'Sports events, which may include multiple competitions.',
+    competitions_description: 'Search competitions by sport, level and date.',
+    statistics_description: 'Search statistics from competition results.',
+    records_description: 'National and area records.',
+    athletes_description: 'Search athletes and view their statistics.',
+    info_description: 'Service reference information, including clubs, sports and categories.',
+    to_events: 'Go to events',
+    not_available: 'Not yet available in this version.',
+  },
   competition: {
     title: 'Competition | Competitions',
     type: 'Type',
