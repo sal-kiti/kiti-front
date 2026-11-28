@@ -19,6 +19,12 @@ describe('EventInformationBasic.vue', () => {
     expect(wrapper.text()).toContain('2024-01-01 - 2024-01-03')
     expect(wrapper.text()).toContain('Test Organization')
     expect(wrapper.text()).toContain('Junior, Senior')
+    expect(wrapper.find('a[href="https://example.org/event"]').text()).toBe(
+      'https://example.org/event',
+    )
+    expect(wrapper.find('a[href="https://example.org/invitation"]').text()).toBe(
+      'https://example.org/invitation',
+    )
   })
 
   it('renders a single date and hides optional sections when data is missing', () => {
@@ -30,5 +36,26 @@ describe('EventInformationBasic.vue', () => {
     expect(wrapper.text()).not.toContain('web_page')
     expect(wrapper.text()).not.toContain('invitation')
     expect(wrapper.text()).not.toContain('categories')
+  })
+
+  it('renders invalid or unsafe URLs as text rather than links', () => {
+    const wrapper = mountComponent({
+      ...fakeEvent,
+      web_page: 'javascript:alert(1)',
+      invitation: '/relative',
+    })
+    expect(wrapper.findAll('a')).toHaveLength(0)
+    expect(wrapper.text()).toContain('javascript:alert(1)')
+    expect(wrapper.text()).toContain('/relative')
+  })
+
+  it('accepts valid HTTP links but not malformed absolute URLs', () => {
+    const wrapper = mountComponent({
+      ...fakeEvent,
+      web_page: 'http://example.org/event',
+      invitation: 'https:invalid',
+    })
+    expect(wrapper.find('a[href="http://example.org/event"]').exists()).toBe(true)
+    expect(wrapper.findAll('a')).toHaveLength(1)
   })
 })

@@ -245,6 +245,37 @@ describe('Events', () => {
     cy.contains('10m competition').should('be.visible')
   })
 
+  it('only shows public competition summaries and provides event website links', () => {
+    cy.viewport(320, 800)
+    const event = {
+      ...fakeEvent,
+      web_page: 'https://example.org/event',
+      invitation: 'https://example.org/invitation',
+      competitions: [
+        { ...fakeEvent.competitions[0], public: true, type: 'Public competition' },
+        { ...fakeEvent.competitions[1], public: false, type: 'Hidden competition' },
+      ],
+    }
+    cy.intercept('GET', '**/api/events/?*', { count: 1, results: [event] }).as('events')
+    cy.intercept('GET', '**/api/events/42/', event).as('event')
+    cy.appVisit('/events')
+    cy.wait(['@currentUser', '@events'])
+    cy.contains('Public competition').should('be.visible')
+    cy.contains('Hidden competition').should('not.exist')
+    cy.contains('a', 'Test Event').click()
+    cy.wait('@event')
+    cy.contains('a', 'https://example.org/event').should(
+      'have.attr',
+      'href',
+      'https://example.org/event',
+    )
+    cy.contains('a', 'https://example.org/invitation').should(
+      'have.attr',
+      'href',
+      'https://example.org/invitation',
+    )
+  })
+
   it('names edit controls and exposes safety plan status', () => {
     cy.intercept('GET', '**/api/users/current/', staffUser).as('signedInUser')
     cy.intercept('GET', '**/api/events/42/', {
