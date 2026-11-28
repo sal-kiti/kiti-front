@@ -4,9 +4,9 @@ import { AxiosError } from 'axios'
 import { Notify } from 'quasar'
 
 import { mockGetEvent, mockPatchEvent, resetEventsAPIMock } from '../support/eventsAPI'
-import { resetStoreMock, setMockUser } from '../support/stores'
+import { mockUserStatus, resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
 import { fakeEvent, fakeEventUpdated } from '../fixtures/events'
-import { authenticatedUser, unauthenticatedUser, nullUser } from '../fixtures/users'
+import { authenticatedUser, staffUser, unauthenticatedUser, nullUser } from '../fixtures/users'
 import { mountWithDefaults } from '../support/mount'
 import { createMockRoute, resetMockRoute } from '../support/router'
 import {
@@ -40,6 +40,11 @@ describe('EventDetail.vue', () => {
     vi.clearAllMocks()
     resetEventsAPIMock()
     resetStoreMock()
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    mockGetEvent.mockResolvedValue({
+      data: { ...fakeEvent, locked: false, permissions: { update: true } },
+    })
     resetMockRoute(mockRoute)
     mockRoute.params = { id: '42' }
   })
@@ -69,7 +74,7 @@ describe('EventDetail.vue', () => {
     expect(wrapper.find('[data-testid="competition-list"]').exists()).toBe(true)
   })
 
-  it('renders EventInformationManagement when user is authenticated', async () => {
+  it('renders EventInformationManagement when the backend returns management fields', async () => {
     setMockUser(authenticatedUser)
 
     const wrapper = mountComponent()
@@ -77,6 +82,63 @@ describe('EventDetail.vue', () => {
 
     expect(wrapper.find('[data-testid="event-info-management"]').exists()).toBe(true)
   })
+
+  it('hides management information for an ordinary authenticated user', async () => {
+    const { notes: _notes, ...publicEvent } = fakeEvent
+    mockGetEvent.mockResolvedValue({ data: { ...publicEvent, permissions: { update: false } } })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="event-info-management"]').exists()).toBe(false)
+  })
+
+  it('keeps management information read-only when the event is not editable', async () => {
+    mockGetEvent.mockResolvedValue({
+      data: { ...fakeEvent, locked: true, permissions: { update: false } },
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.getComponent(eventInformationManagementStub).props('canUpdate')).toBe(false)
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    expect(mockPatchEvent).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['staff', { ...authenticatedUser, is_staff: true }, true],
+    ['superuser', { ...authenticatedUser, is_superuser: true }, true],
+    ['matching area manager', { ...authenticatedUser, area_manager: [1] }, true],
+    ['matching sport manager', { ...authenticatedUser, sport_manager: [1] }, true],
+    ['unrelated manager', { ...authenticatedUser, area_manager: [2], sport_manager: [2] }, false],
+    ['organizer without manager role', authenticatedUser, false],
+  ])('allows status changes for %s only when authorized', async (_role, user, allowed) => {
+    setMockUser(user)
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.getComponent(eventInformationManagementStub).props('canUpdate')).toBe(allowed)
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    expect(mockPatchEvent).toHaveBeenCalledTimes(allowed ? 1 : 0)
+  })
+
+  it('still requires event update permission for a manager', async () => {
+    setMockUser({ ...authenticatedUser, area_manager: [1] })
+    mockGetEvent.mockResolvedValue({
+      data: { ...fakeEvent, locked: false, permissions: { update: false } },
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.getComponent(eventInformationManagementStub).props('canUpdate')).toBe(false)
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    expect(mockPatchEvent).not.toHaveBeenCalled()
+  })
+
+  it.each(['loading', 'error'] as const)(
+    'hides management information when user status is %s',
+    async (status) => {
+      mockUserStatus.value = status
+      const wrapper = mountComponent()
+      await flushPromises()
+      expect(wrapper.find('[data-testid="event-info-management"]').exists()).toBe(false)
+    },
+  )
 
   it('hides EventInformationManagement when user is not authenticated', async () => {
     setMockUser(unauthenticatedUser)
@@ -152,7 +214,11 @@ describe('EventDetail.vue', () => {
     await wrapper.get('[data-testid="event-info-management"]').trigger('click')
     await flushPromises()
 
-    expect(mockPatchEvent).toHaveBeenCalledWith(42, fakeEvent)
+    expect(mockPatchEvent).toHaveBeenCalledWith(42, {
+      ...fakeEvent,
+      locked: false,
+      permissions: { update: true },
+    })
     expect(wrapper.text()).toContain('Updated Event')
   })
 
@@ -173,6 +239,39 @@ describe('EventDetail.vue', () => {
       }),
     )
     expect(wrapper.text()).toContain('Test Event')
+  })
+
+  it('prevents overlapping updates while saving and applies the returned event', async () => {
+    let resolvePatch!: (value: { data: typeof fakeEvent }) => void
+    mockPatchEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePatch = resolve
+      }),
+    )
+    const wrapper = mountComponent()
+    await flushPromises()
+    const button = wrapper.get('[data-testid="event-info-management"]')
+    await button.trigger('click')
+    expect(wrapper.getComponent(eventInformationManagementStub).props('saving')).toBe(true)
+    await button.trigger('click')
+    expect(mockPatchEvent).toHaveBeenCalledOnce()
+    resolvePatch({ data: fakeEventUpdated })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Updated Event')
+    expect(wrapper.getComponent(eventInformationManagementStub).props('saving')).toBe(false)
+  })
+
+  it('reports a non-permission update failure without changing the event', async () => {
+    mockPatchEvent.mockRejectedValue(new Error('offline'))
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.get('[data-testid="event-info-management"]').trigger('click')
+    await flushPromises()
+    expect(Notify.create).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'error_loading' }),
+    )
+    expect(wrapper.text()).toContain('Test Event')
+    expect(wrapper.getComponent(eventInformationManagementStub).props('saving')).toBe(false)
   })
 
   it('shows a notification and skips loading when route id is invalid', async () => {

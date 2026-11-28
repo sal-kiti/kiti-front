@@ -31,7 +31,7 @@ export const eventInformationBasicStub = {
 
 export const eventInformationManagementStub = {
   emits: ['update:event'],
-  props: ['event'],
+  props: ['event', 'canUpdate', 'saving'],
   template:
     '<button data-testid="event-info-management" @click="$emit(\'update:event\', event)" />',
 }

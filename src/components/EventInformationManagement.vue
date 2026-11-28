@@ -1,61 +1,76 @@
 <template>
   <div class="row">
-    <div class="col-12 q-mb-md">
+    <div v-if="props.event.notes !== undefined" class="col-12 q-mb-md">
       <div class="info-title">{{ $t('notes') }}</div>
       <div class="info-content">{{ props.event.notes || $t('no_notes') }}</div>
     </div>
   </div>
   <div class="row">
-    <div class="col-xs-6 col-md-3 q-mb-md">
+    <div v-if="props.event.safety_plan !== undefined" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('safety_plan') }}</div>
       <q-icon v-if="props.event.safety_plan" name="check" color="positive" size="2rem" />
       <q-icon v-else name="warning_amber" color="negative" size="2rem" />
       <span>{{ $t(props.event.safety_plan ? 'yes' : 'no') }}</span>
     </div>
-    <div v-if="app.editMode" class="col-xs-6 col-md-3 q-mb-md">
+    <div v-if="props.event.approved !== undefined" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('approved') }}</div>
       <q-toggle
+        v-if="app.editMode && props.canUpdate"
         v-model="approveModel"
+        :disable="props.saving"
         checked-icon="check"
         color="green"
         unchecked-icon="clear"
         :aria-label="$t('approved')"
       />
       <q-checkbox
+        v-if="app.editMode && props.canUpdate"
         v-model="approveIncludeCompetitions"
+        :disable="props.saving"
         :label="$t('include_competitions')"
         :aria-label="`${$t('approved')}: ${$t('include_competitions')}`"
       />
+      <span v-else>{{ $t(props.event.approved ? 'yes' : 'no') }}</span>
     </div>
-    <div v-if="app.editMode" class="col-xs-6 col-md-3 q-mb-md">
+    <div v-if="props.event.public !== undefined" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('published') }}</div>
       <q-toggle
+        v-if="app.editMode && props.canUpdate"
         v-model="publishModel"
+        :disable="props.saving"
         checked-icon="visibility"
         color="green"
         unchecked-icon="clear"
         :aria-label="$t('published')"
       />
       <q-checkbox
+        v-if="app.editMode && props.canUpdate"
         v-model="publishIncludeCompetitions"
+        :disable="props.saving"
         :label="$t('include_competitions')"
         :aria-label="`${$t('published')}: ${$t('include_competitions')}`"
       />
+      <span v-else>{{ $t(props.event.public ? 'yes' : 'no') }}</span>
     </div>
-    <div v-if="app.editMode" class="col-xs-6 col-md-3 q-mb-md">
+    <div v-if="props.event.locked !== undefined" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('locked') }}</div>
       <q-toggle
+        v-if="app.editMode && props.canUpdate"
         v-model="lockModel"
+        :disable="props.saving"
         checked-icon="lock"
         color="black"
         unchecked-icon="lock_open"
         :aria-label="$t('locked')"
       />
       <q-checkbox
+        v-if="app.editMode && props.canUpdate"
         v-model="lockIncludeCompetitions"
+        :disable="props.saving"
         :label="$t('include_competitions')"
         :aria-label="`${$t('locked')}: ${$t('include_competitions')}`"
       />
+      <span v-else>{{ $t(props.event.locked ? 'yes' : 'no') }}</span>
     </div>
   </div>
 </template>
@@ -73,6 +88,8 @@ const lockIncludeCompetitions = ref(false)
 
 const props = defineProps<{
   event: Event
+  canUpdate: boolean
+  saving: boolean
 }>()
 const emit = defineEmits<{ 'update:event': [value: EventPatch] }>()
 const approveModel = computed<boolean>({

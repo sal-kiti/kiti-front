@@ -18,6 +18,7 @@ export default {
   language: 'Language',
   error_404: 'Page not found',
   error_loading: 'Failed to load data',
+  error_update_no_permission: 'You do not have permission to update this event.',
   error_user_loading: 'Unable to load your sign-in status.',
   retry: 'Retry',
   back: 'Back',

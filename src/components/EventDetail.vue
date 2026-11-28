@@ -27,7 +27,12 @@
       </div>
       <div v-if="managePermission" class="row">
         <div class="col-12">
-          <EventInformationManagement :event="event" @update:event="handleEventUpdate" />
+          <EventInformationManagement
+            :event="event"
+            :can-update="canManageStatus"
+            :saving="saving"
+            @update:event="handleEventUpdate"
+          />
         </div>
       </div>
       <div class="row">
@@ -64,6 +69,7 @@ const app = useAppStore()
 const loading = ref(true)
 const error = ref<'error_404' | 'error_loading' | null>(null)
 const event = ref<Event | null>(null)
+const saving = ref(false)
 
 function showUnknownLoadError() {
   Notify.create({
@@ -96,11 +102,39 @@ onMounted(async () => {
   }
 })
 
-const managePermission = computed(() => app.user?.is_authenticated)
+const managePermission = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user?.is_authenticated === true &&
+    event.value !== null &&
+    (event.value.locked !== undefined ||
+      event.value.safety_plan !== undefined ||
+      event.value.notes !== undefined),
+)
+const canManageStatus = computed(() => {
+  const user = app.user
+  const currentEvent = event.value
+  if (
+    !managePermission.value ||
+    !user ||
+    !currentEvent ||
+    currentEvent.permissions?.update !== true
+  )
+    return false
+
+  return (
+    user.is_staff === true ||
+    user.is_superuser === true ||
+    user.area_manager?.includes(currentEvent.organization) === true ||
+    currentEvent.competitions.some(
+      (competition) => user.sport_manager?.includes(competition.sport) === true,
+    )
+  )
+})
 
 async function handleEventUpdate(updated: EventPatch) {
-  if (!event.value) return
-  const prev = { ...event.value }
+  if (!event.value || !canManageStatus.value || !app.editMode || saving.value) return
+  saving.value = true
   try {
     const res = await eventsAPI.patchEvent(Number(updated.id), updated)
     event.value = res.data
@@ -119,8 +153,9 @@ async function handleEventUpdate(updated: EventPatch) {
         message: t('error_loading'),
         icon: 'report_problem',
       })
-      event.value = prev
     }
+  } finally {
+    saving.value = false
   }
 }
 </script>

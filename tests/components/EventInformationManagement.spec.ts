@@ -13,7 +13,7 @@ import EventInformationManagement from '../../src/components/EventInformationMan
 
 function mountComponent(event = fakeEvent) {
   return mountWithDefaults(EventInformationManagement, {
-    props: { event },
+    props: { event: { locked: false, ...event }, canUpdate: true, saving: false },
   })
 }
 
@@ -31,8 +31,39 @@ describe('EventInformationManagement.vue', () => {
   it('hides edit controls when edit mode is disabled', () => {
     setMockEditMode(false)
     const wrapper = mountComponent()
-    expect(wrapper.text()).not.toContain('approved')
+    expect(wrapper.text()).toContain('approved')
     expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(0)
+  })
+
+  it('shows read-only statuses when update permission is absent', () => {
+    const wrapper = mountWithDefaults(EventInformationManagement, {
+      props: { event: { ...fakeEvent, locked: true }, canUpdate: false, saving: false },
+    })
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(0)
+    expect(wrapper.text()).toContain('locked')
+    expect(wrapper.text()).toContain('yes')
+  })
+
+  it('does not present omitted sensitive fields as negative values', () => {
+    const { notes: _notes, ...event } = fakeEvent
+    const wrapper = mountWithDefaults(EventInformationManagement, {
+      props: { event, canUpdate: true, saving: false },
+    })
+    expect(wrapper.text()).not.toContain('notes')
+    expect(wrapper.text()).not.toContain('safety_plan')
+    expect(wrapper.text()).not.toContain('locked')
+  })
+
+  it('disables controls while saving', () => {
+    const wrapper = mountWithDefaults(EventInformationManagement, {
+      props: { event: { ...fakeEvent, locked: false }, canUpdate: true, saving: true },
+    })
+    expect(wrapper.findAllComponents({ name: 'QToggle' }).every((c) => c.props('disable'))).toBe(
+      true,
+    )
+    expect(wrapper.findAllComponents({ name: 'QCheckbox' }).every((c) => c.props('disable'))).toBe(
+      true,
+    )
   })
 
   it('renders real Quasar edit controls when edit mode is enabled', () => {

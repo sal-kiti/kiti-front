@@ -1,5 +1,5 @@
 import { fakeEvent } from '../../tests/fixtures/events'
-import { authenticatedUser } from '../../tests/fixtures/users'
+import { authenticatedUser, staffUser } from '../../tests/fixtures/users'
 
 describe('Events', () => {
   beforeEach(() => {
@@ -127,8 +127,13 @@ describe('Events', () => {
   })
 
   it('names edit controls and exposes safety plan status', () => {
-    cy.intercept('GET', '**/api/users/current/', { is_authenticated: true }).as('signedInUser')
-    cy.intercept('GET', '**/api/events/42/', { ...fakeEvent, safety_plan: true }).as('event')
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/42/', {
+      ...fakeEvent,
+      safety_plan: true,
+      locked: false,
+      permissions: { update: true },
+    }).as('event')
     cy.appVisit('/events/42')
     cy.wait(['@signedInUser', '@event'])
     cy.get('[role="switch"][aria-label="Edit mode"]').click()
@@ -136,6 +141,77 @@ describe('Events', () => {
     cy.get('[role="switch"][aria-label="Published"]').should('exist')
     cy.get('[role="switch"][aria-label="Locked"]').should('exist')
     cy.contains('.info-title', 'Safety plan').parent().should('contain.text', 'Yes')
+  })
+
+  it('does not show management details to an ordinary signed-in user', () => {
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    const { notes: _notes, ...publicEvent } = fakeEvent
+    cy.intercept('GET', '**/api/events/42/', {
+      ...publicEvent,
+      permissions: { update: false },
+    }).as('event')
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@event'])
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('.info-title', 'Safety plan').should('not.exist')
+    cy.contains('.info-title', 'Notes').should('not.exist')
+    cy.get('[role="switch"][aria-label="Approved"]').should('not.exist')
+  })
+
+  it('keeps denied updates unchanged and shows a translated permission error', () => {
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/42/', {
+      ...fakeEvent,
+      locked: false,
+      safety_plan: false,
+      permissions: { update: true },
+    }).as('event')
+    cy.intercept('PATCH', '**/api/events/42/', { statusCode: 403 }).as('patch')
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@event'])
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.get('[role="switch"][aria-label="Approved"]').click()
+    cy.wait('@patch')
+    cy.get('[role="switch"][aria-label="Approved"]').should('have.attr', 'aria-checked', 'true')
+    cy.contains('You do not have permission to update this event.').should('be.visible')
+  })
+
+  it('updates event status and optionally includes competitions', () => {
+    cy.intercept('GET', '**/api/users/current/', {
+      ...authenticatedUser,
+      area_manager: [fakeEvent.organization],
+    }).as('signedInUser')
+    const event = { ...fakeEvent, locked: false, permissions: { update: true } }
+    cy.intercept('GET', '**/api/events/42/', event).as('event')
+    cy.intercept('PATCH', '**/api/events/42/', { ...event, approved: false }).as('patch')
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@event'])
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.get('[role="checkbox"][aria-label="Approved: Include competitions"]').click()
+    cy.get('[role="switch"][aria-label="Approved"]').click()
+    cy.wait('@patch').its('request.body').should('deep.equal', {
+      id: 42,
+      approved: false,
+      include_competitions: true,
+    })
+    cy.get('[role="switch"][aria-label="Approved"]').should('have.attr', 'aria-checked', 'false')
+  })
+
+  it('shows event status read-only to an organizer without a matching manager role', () => {
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/42/', {
+      ...fakeEvent,
+      locked: false,
+      safety_plan: true,
+      permissions: { update: true },
+    }).as('event')
+    cy.appVisit('/events/42')
+    cy.wait(['@signedInUser', '@event'])
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('.info-title', 'Approved').parent().should('contain.text', 'Yes')
+    cy.get('[role="switch"][aria-label="Approved"]').should('not.exist')
+    cy.get('[role="switch"][aria-label="Published"]').should('not.exist')
+    cy.get('[role="switch"][aria-label="Locked"]').should('not.exist')
   })
 
   it('shows an error when the event list cannot be loaded', () => {
