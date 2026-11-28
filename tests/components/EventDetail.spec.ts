@@ -30,6 +30,7 @@ function mountComponent() {
         CompetitionList: competitionListStub,
         EventInformationBasic: eventInformationBasicStub,
         EventInformationManagement: eventInformationManagementStub,
+        EventContacts: { props: ['eventId'], template: '<div data-testid="event-contacts" />' },
       },
     },
   })
@@ -72,6 +73,19 @@ describe('EventDetail.vue', () => {
     const wrapper = mountComponent()
     await flushPromises()
     expect(wrapper.find('[data-testid="competition-list"]').exists()).toBe(true)
+  })
+
+  it('only mounts contacts for a ready authenticated user', async () => {
+    setMockUser(unauthenticatedUser)
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="event-contacts"]').exists()).toBe(false)
+    setMockUser(authenticatedUser)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="event-contacts"]').exists()).toBe(true)
+    mockUserStatus.value = 'error'
+    await flushPromises()
+    expect(wrapper.find('[data-testid="event-contacts"]').exists()).toBe(false)
   })
 
   it('renders EventInformationManagement when the backend returns management fields', async () => {
