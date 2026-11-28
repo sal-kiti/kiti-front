@@ -33,6 +33,20 @@ export default {
   event_only: 'Vain tapahtuma',
   include_competitions: 'Myös kilpailut',
   categories: 'Sarjat',
+  home: {
+    title: 'Etusivu',
+    heading: 'Kilpailu- ja tilastopalvelu Kiti',
+    description:
+      'Näiltä sivuilta löydät ampumaurheilun kotimaiset kilpailutulokset ja tilastot vuodesta 2020 alkaen sekä ennätystuloksia aiemmilta vuosilta. Tutustu alla oleviin osioihin tai käytä navigointivalikkoa.',
+    events_description: 'Tapahtumat, joihin voi kuulua useita kilpailuja.',
+    competitions_description: 'Hae kilpailuja lajin, kilpailutason ja ajankohdan mukaan.',
+    statistics_description: 'Hae tilastoja kilpailutuloksista.',
+    records_description: 'Suomen ennätykset ja alue-ennätykset.',
+    athletes_description: 'Hae urheilijoita ja tarkastele heidän tilastojaan.',
+    info_description: 'Palvelun määritykset, kuten seurat, lajit ja sarjat.',
+    to_events: 'Siirry tapahtumiin',
+    not_available: 'Ei vielä saatavilla tässä versiossa.',
+  },
   competition: {
     title: 'Kilpailu | Kilpailut',
     type: 'Laji',

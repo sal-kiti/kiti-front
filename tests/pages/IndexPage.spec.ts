@@ -1,13 +1,55 @@
-import { describe, it, expect } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { authenticatedUser, unauthenticatedUser } from '../fixtures/users'
 import { mountWithDefaults } from '../support/mount'
+import { useAppStore } from '@/stores/app'
+import IndexPage from '@/pages/IndexPage.vue'
 
-import IndexPage from '../../src/pages/IndexPage.vue'
+vi.mock('@/services/kiti/users', () => ({ getCurrentUser: vi.fn() }))
+
+function mountComponent() {
+  const router = createRouter({
+    history: createMemoryHistory('/new/'),
+    routes: [{ path: '/events', component: {} }],
+  })
+  return mountWithDefaults(IndexPage, { global: { plugins: [router] } })
+}
 
 describe('IndexPage.vue', () => {
-  it('renders the app title inside q-page', () => {
-    const wrapper = mountWithDefaults(IndexPage)
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
 
-    expect(wrapper.findComponent({ name: 'QPage' }).exists()).toBe(true)
-    expect(wrapper.text()).toContain('Kiti')
+  it('renders the public sections and links to the available events page', () => {
+    const app = useAppStore()
+    app.userStatus = 'ready'
+    app.setUserInfo(unauthenticatedUser)
+    const wrapper = mountComponent()
+
+    expect(wrapper.find('h1').text()).toBe('home.heading')
+    expect(wrapper.findAll('section')).toHaveLength(5)
+    expect(wrapper.get('a[href="/new/events"]').text()).toContain('home.to_events')
+    expect(
+      wrapper
+        .findAll('section')
+        .slice(1)
+        .every((section) => section.text().includes('home.not_available')),
+    ).toBe(true)
+    expect(wrapper.text()).not.toContain('home.info_description')
+  })
+
+  it('shows the information section only after an authenticated response', async () => {
+    const app = useAppStore()
+    app.setUserInfo(authenticatedUser)
+    const wrapper = mountComponent()
+
+    expect(wrapper.text()).not.toContain('home.info_description')
+    app.userStatus = 'ready'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('home.info_description')
+    app.userStatus = 'error'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).not.toContain('home.info_description')
   })
 })

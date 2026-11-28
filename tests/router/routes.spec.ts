@@ -7,6 +7,10 @@ vi.unmock('vue-i18n')
 describe('application routes', () => {
   const router = createRouter({ history: createMemoryHistory('/new/'), routes })
 
+  it('provides a localized home page title', () => {
+    expect(router.resolve('/').meta.titleKey).toBe('home.title')
+  })
+
   it('resolves event routes and their accessible page titles under a public base path', () => {
     expect(router.resolve('/events').meta).toMatchObject({
       titleKey: 'event.title',
