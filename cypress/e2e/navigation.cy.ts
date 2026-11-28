@@ -62,14 +62,14 @@ describe('Responsive navigation', () => {
       .contains('Events')
       .should('have.attr', 'href')
       .and('match', /\/events$/)
-    cy.get('.q-menu').contains('Competitions').should('be.disabled')
+    cy.get('.q-menu').contains('Competitions').should('not.be.disabled')
     cy.get('.q-menu').contains('Info').should('not.exist')
     cy.get('.q-menu').contains('Login').should('be.visible')
     cy.get('.q-menu [aria-label="Suomi"]').click()
     cy.get('html').should('have.attr', 'lang', 'fi')
     cy.get('nav[aria-label="Päänavigaatio"]').contains('Valikko').click()
     cy.get('.q-menu').contains('Kirjaudu').should('be.visible')
-    cy.get('.q-menu').contains('Kilpailut').should('be.disabled')
+    cy.get('.q-menu').contains('Kilpailut').should('not.be.disabled')
   })
 
   it('shows authenticated controls without exposing unavailable routes', () => {

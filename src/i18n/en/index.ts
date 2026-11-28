@@ -50,6 +50,7 @@ export default {
     athletes_description: 'Search athletes and view their statistics.',
     info_description: 'Service reference information, including clubs, sports and categories.',
     to_events: 'Go to events',
+    to_competitions: 'Go to competitions',
     not_available: 'Not yet available in this version.',
   },
   competition: {
@@ -59,6 +60,14 @@ export default {
     info: 'Competition information',
     loading_detail: 'Loading competition',
     unavailable: 'Competition results and management are not yet available in this version.',
+    search_label: 'Competition or organization',
+    date_start: 'Start date from',
+    date_end: 'End date until',
+    include_future: 'Include future competitions',
+    search_pending: 'Sport, competition type and level filters are not yet available.',
+    unsupported_query:
+      'This saved search contains filters that are not yet available. Search again to remove them.',
+    search_prompt: 'Enter search criteria and select Search.',
     loading: 'Loading competitions',
     empty: 'No competitions found.',
     previous: 'Previous competitions',
