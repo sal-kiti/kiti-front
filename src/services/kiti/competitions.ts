@@ -16,8 +16,51 @@ type CompetitionDetail = Omit<
 }
 
 export async function getCompetitions(query: CompetitionQuery) {
-  const { data } = await api.get<CompetitionList>('competitions/', { params: query })
+  const { level, sport, type, ...otherParams } = query
+  const params = {
+    ...otherParams,
+    ...(level?.length ? { level: level.join(',') } : {}),
+    ...(sport?.length ? { sport: sport.join(',') } : {}),
+    ...(type?.length ? { type: type.join(',') } : {}),
+  }
+  const { data } = await api.get<CompetitionList>('competitions/', { params })
   return data
+}
+
+async function getAllReferenceItems<T>(
+  endpoint: string,
+  params: { sport?: number } = {},
+): Promise<T[]> {
+  const items: T[] = []
+  const limit = 500
+  let count: number
+  do {
+    const { data } = await api.get<{ count: number; results: T[] }>(endpoint, {
+      params: { ...params, limit, offset: items.length },
+    })
+    count = data.count
+    if (data.results.length === 0 && items.length < count) {
+      throw new Error(`Incomplete pagination for ${endpoint}`)
+    }
+    items.push(...data.results)
+  } while (items.length < count)
+  return items
+}
+
+/** Fetches all levels using the backend's limit-offset pagination. */
+export function getCompetitionLevels() {
+  return getAllReferenceItems<components['schemas']['CompetitionLevel']>('competitionlevels/')
+}
+
+export function getSports() {
+  return getAllReferenceItems<components['schemas']['Sport']>('sports/')
+}
+
+export function getCompetitionTypes(sport?: number) {
+  return getAllReferenceItems<components['schemas']['CompetitionType']>(
+    'competitiontypes/',
+    sport === undefined ? {} : { sport },
+  )
 }
 
 export async function getCompetition(id: number) {
