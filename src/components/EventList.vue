@@ -25,8 +25,13 @@
     </template>
     <template #body-cell-name="props">
       <td class="align-top" style="width: 400px">
-        <span class="wrap-text">{{ props.row.name }}</span>
-        <ul aria-label="List of competitions">
+        <router-link
+          class="wrap-text event-link"
+          :to="{ name: 'event-details', params: { id: props.row.id } }"
+          @click.stop
+          >{{ props.row.name }}</router-link
+        >
+        <ul :aria-label="$t('competition.title', 2)">
           <li v-for="competition in props.row.competitions" :key="competition.id">
             {{ competition.type }}
           </li>
@@ -34,7 +39,14 @@
       </td>
     </template>
     <template #top-right>
-      <q-input v-model="filter" borderless dense debounce="300" :placeholder="$t('search')">
+      <q-input
+        v-model="filter"
+        borderless
+        dense
+        debounce="300"
+        :placeholder="$t('search')"
+        :aria-label="$t('search')"
+      >
         <template #append>
           <q-icon name="search" />
         </template>
@@ -135,4 +147,8 @@ function onRowClick(_event: unknown, row: Event) {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.event-link {
+  color: inherit;
+}
+</style>

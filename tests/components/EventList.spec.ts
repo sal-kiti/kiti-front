@@ -129,6 +129,14 @@ describe('EventList.vue', () => {
     })
   })
 
+  it('provides keyboard-accessible event links and a named search field', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+
+    expect(wrapper.find('a[href="/events/42"]').text()).toBe('Test Event')
+    expect(wrapper.find('input[aria-label="search"]').exists()).toBe(true)
+  })
+
   it('shows an error banner when loading events fails', async () => {
     const failure = new Error('network down')
     mockGetEvents.mockRejectedValueOnce(failure)

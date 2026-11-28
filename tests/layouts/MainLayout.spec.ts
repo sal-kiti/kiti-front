@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import type * as QuasarModule from 'quasar'
 import { buildGuestUser, buildUser } from '../fixtures/builders'
 import type { UserInfo } from '@/stores/app'
@@ -51,8 +52,18 @@ vi.mock('../../src/stores/app', () => ({
 import MainLayout from '../../src/layouts/MainLayout.vue'
 
 function mountComponent() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: {} },
+      { path: '/events', component: {}, meta: { titleKey: 'event.title', titleCount: 2 } },
+      { path: '/events/:id', component: {}, meta: { titleKey: 'event.title' } },
+      { path: '/:pathMatch(.*)*', component: {}, meta: { titleKey: 'error_404' } },
+    ],
+  })
   return mountWithDefaults(MainLayout, {
     global: {
+      plugins: [router],
       stubs: {
         'router-link': routerLinkStub,
         'router-view': routerViewStub,
@@ -110,6 +121,24 @@ describe('MainLayout.vue', () => {
 
     expect(text).toContain('Logout')
     expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(2)
+  })
+
+  it('gives the mode switches accessible names', () => {
+    mockAppStore.user = buildUser()
+    const wrapper = mountComponent()
+
+    expect(
+      wrapper.findAll('[role="switch"]').map((toggle) => toggle.attributes('aria-label')),
+    ).toEqual(['dark_mode', 'edit_mode'])
+  })
+
+  it('provides a skip link that focuses the main content', async () => {
+    const wrapper = mountComponent()
+    document.body.appendChild(wrapper.element)
+    await wrapper.find('a[href="#main-content"]').trigger('click')
+
+    expect(document.activeElement?.id).toBe('main-content')
+    wrapper.unmount()
   })
 
   it('shows an error and retries when the user could not be loaded', async () => {

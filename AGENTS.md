@@ -35,6 +35,8 @@
 
 ## Quality and Testing
 
+- All user-facing functionality must conform to WCAG 2.2 level AA. Include keyboard and assistive-technology access, semantic structure and accessible names, sufficient contrast, responsive reflow, and accessible errors and status messages.
+- Check accessibility for affected states and viewport sizes using automated checks where practical and manual keyboard and assistive-technology testing; automated checks alone do not establish WCAG conformance.
 - For new or changed code, use strict types; do not introduce `any` or `@ts-ignore`. Reuse generated API types and type component props and emits. Keep templates declarative and follow the existing ESLint and Prettier configuration.
 - New or changed data-fetching views and forms should provide appropriate loading, empty, and user-visible error states. Existing code may not yet meet every standard; do not use that as a reason to introduce more exceptions or perform unrelated cleanup.
 - Add Vitest coverage for new behavior and regressions, including relevant error and permission cases. Use `vitest.setup.ts`, `tests/support/mount.ts`, and existing fixtures and helpers where appropriate.

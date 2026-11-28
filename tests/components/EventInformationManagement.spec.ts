@@ -40,6 +40,24 @@ describe('EventInformationManagement.vue', () => {
 
     expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(3)
     expect(wrapper.findAllComponents({ name: 'QCheckbox' })).toHaveLength(3)
+    expect(
+      wrapper.findAll('[role="switch"]').map((toggle) => toggle.attributes('aria-label')),
+    ).toEqual(['approved', 'published', 'locked'])
+    expect(
+      wrapper.findAll('[role="checkbox"]').map((checkbox) => checkbox.attributes('aria-label')),
+    ).toEqual([
+      'approved: include_competitions',
+      'published: include_competitions',
+      'locked: include_competitions',
+    ])
+  })
+
+  it.each([
+    [true, 'yes'],
+    [false, 'no'],
+  ])('provides textual safety-plan status when it is %s', (safetyPlan, expected) => {
+    const wrapper = mountComponent({ ...fakeEvent, safety_plan: safetyPlan })
+    expect(wrapper.text()).toContain(expected)
   })
 
   it('emits an updated event when approved is toggled', async () => {
