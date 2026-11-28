@@ -18,6 +18,9 @@ export function mockT(key: string, count?: number) {
   const translations: Record<string, string> = {
     app_title: 'Kiti',
     menu: 'Menu',
+    main_navigation: 'Main navigation',
+    login: 'Login',
+    logout: 'Logout',
     statistics: 'Statistics',
     info: 'Info',
     back: 'back',

@@ -5,6 +5,63 @@ describe('Events', () => {
     cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('currentUser')
   })
 
+  it('places intact dates above event names on narrow screens', () => {
+    cy.viewport(320, 800)
+    cy.intercept('GET', '**/api/events/?*', {
+      count: 1,
+      next: null,
+      previous: null,
+      results: [{ ...fakeEvent, date_start: '2027-09-04', date_end: '2027-09-05' }],
+    }).as('events')
+    cy.appVisit('/events')
+    cy.wait(['@currentUser', '@events'])
+
+    cy.get('thead th').contains('Date').should('not.be.visible')
+    cy.get('tbody tr')
+      .first()
+      .within(() => {
+        cy.get('td').first().should('not.be.visible')
+        cy.get('.event-date-mobile').should('be.visible').and('contain.text', '2027-09-04')
+        cy.get('.event-date-mobile').then(($date) => {
+          expect($date[0]!.getBoundingClientRect().bottom).to.be.at.most(
+            $date.siblings('a')[0]!.getBoundingClientRect().top,
+          )
+        })
+        cy.get('.event-date-mobile').invoke('css', 'width', '120px')
+        cy.get('.event-date-mobile .event-date')
+          .should('have.length', 2)
+          .then(($dates) => {
+            const start = $dates[0]!
+            const end = $dates[1]!
+            expect(start.textContent).to.equal('2027-09-04')
+            expect(end.textContent).to.equal('2027-09-05')
+            expect(getComputedStyle(start).whiteSpace).to.equal('nowrap')
+            expect(getComputedStyle(end).whiteSpace).to.equal('nowrap')
+            expect(start.getClientRects()).to.have.length(1)
+            expect(end.getClientRects()).to.have.length(1)
+            expect(end.getBoundingClientRect().top).to.be.greaterThan(
+              start.getBoundingClientRect().top,
+            )
+            expect(start.getBoundingClientRect().width).to.be.at.most(
+              start.parentElement!.clientWidth,
+            )
+            expect(end.getBoundingClientRect().width).to.be.at.most(end.parentElement!.clientWidth)
+          })
+      })
+
+    cy.viewport(599, 800)
+    cy.get('.event-date-mobile').should('be.visible')
+    cy.get('thead th').contains('Date').should('not.be.visible')
+    cy.viewport(600, 800)
+    cy.get('thead th').contains('Date').should('be.visible')
+    cy.get('tbody tr')
+      .first()
+      .within(() => {
+        cy.get('td').first().should('be.visible').and('contain.text', '2027-09-05')
+        cy.get('.event-date-mobile').should('not.be.visible')
+      })
+  })
+
   it('navigates from the event list to event details', () => {
     cy.intercept('GET', '**/api/events/?*', {
       count: 1,

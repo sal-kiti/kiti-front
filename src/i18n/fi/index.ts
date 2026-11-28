@@ -1,6 +1,10 @@
 export default {
   app_title: 'Kiti',
   menu: 'Valikko',
+  main_navigation: 'Päänavigaatio',
+  federation_name: 'Suomen Ampumaurheiluliitto',
+  login: 'Kirjaudu',
+  logout: 'Kirjaudu ulos',
   skip_to_content: 'Siirry pääsisältöön',
   dark_mode: 'Tumma tila',
   edit_mode: 'Muokkaustila',

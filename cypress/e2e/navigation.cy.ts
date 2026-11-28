@@ -1,0 +1,87 @@
+import { authenticatedUser } from '../../tests/fixtures/users'
+
+describe('Responsive navigation', () => {
+  for (const authenticated of [false, true]) {
+    it(`keeps the header controls separate at narrow widths for ${authenticated ? 'authenticated users' : 'guests'}`, () => {
+      cy.intercept(
+        'GET',
+        '**/api/users/current/',
+        authenticated ? authenticatedUser : { is_authenticated: false },
+      ).as('user')
+      cy.viewport(481, 844)
+      cy.appVisit('/')
+      cy.wait('@user')
+
+      for (const language of ['en', 'fi']) {
+        if (language === 'fi') {
+          cy.get('nav').contains('Menu').click()
+          cy.get('.q-menu [aria-label="Suomi"]').click()
+        }
+
+        for (const width of [600, 599, 481, 480, 450, 390, 375, 374, 320]) {
+          cy.viewport(width, 844)
+          cy.get('.q-toolbar__title').should(width > 480 ? 'be.visible' : 'not.be.visible')
+          cy.get('.header-logo').should(width > 374 ? 'be.visible' : 'not.be.visible')
+          cy.get('.q-header .q-toolbar').then(($toolbar) => {
+            const toolbar = $toolbar[0]!
+            const elements = Array.from(
+              toolbar.querySelectorAll<HTMLElement>(
+                '.header-logo, .q-toolbar__title, nav, [role="switch"], [aria-label="English"], [aria-label="Suomi"]',
+              ),
+            ).filter((element) => element.getClientRects().length > 0)
+            const bounds = elements.map((element) => element.getBoundingClientRect())
+
+            expect(toolbar.scrollWidth, `${language} at ${width}px`).to.be.at.most(
+              toolbar.clientWidth,
+            )
+            const title = toolbar.querySelector<HTMLElement>('.q-toolbar__title')!
+            if (width > 480) {
+              expect(title.scrollWidth, `${language} title at ${width}px`).to.be.at.most(
+                title.clientWidth,
+              )
+            }
+            for (let index = 0; index < bounds.length - 1; index++) {
+              expect(bounds[index]!.right, `${language} at ${width}px`).to.be.at.most(
+                bounds[index + 1]!.left + 0.5,
+              )
+            }
+          })
+        }
+      }
+    })
+  }
+
+  it('offers the available event route and language selection on mobile', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
+    cy.appVisit('/')
+    cy.wait('@user')
+
+    cy.get('nav[aria-label="Main navigation"]').contains('Menu').click()
+    cy.get('.q-menu')
+      .contains('Events')
+      .should('have.attr', 'href')
+      .and('match', /\/events$/)
+    cy.get('.q-menu').contains('Competitions').should('be.disabled')
+    cy.get('.q-menu').contains('Info').should('not.exist')
+    cy.get('.q-menu').contains('Login').should('be.visible')
+    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.get('html').should('have.attr', 'lang', 'fi')
+    cy.get('nav[aria-label="Päänavigaatio"]').contains('Valikko').click()
+    cy.get('.q-menu').contains('Kirjaudu').should('be.visible')
+    cy.get('.q-menu').contains('Kilpailut').should('be.disabled')
+  })
+
+  it('shows authenticated controls without exposing unavailable routes', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('user')
+    cy.appVisit('/')
+    cy.wait('@user')
+
+    cy.get('[role="switch"][aria-label="Edit mode"]').should('be.visible').click()
+    cy.get('[role="switch"][aria-label="Edit mode"]').should('have.attr', 'aria-checked', 'true')
+    cy.get('nav').contains('Menu').click()
+    cy.get('.q-menu').contains('Logout').should('be.visible')
+    cy.get('.q-menu').contains('Info').should('be.disabled')
+  })
+})

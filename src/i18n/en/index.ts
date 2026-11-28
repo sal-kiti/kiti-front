@@ -1,6 +1,10 @@
 export default {
   app_title: 'Kiti',
   menu: 'Menu',
+  main_navigation: 'Main navigation',
+  federation_name: 'Finnish Shooting Sport Federation',
+  login: 'Login',
+  logout: 'Logout',
   skip_to_content: 'Skip to main content',
   dark_mode: 'Dark mode',
   edit_mode: 'Edit mode',
