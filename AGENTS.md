@@ -26,6 +26,7 @@
 
 - Use Vue 3 `<script setup lang="ts">` for new components. Do not introduce Options API, mixins, global event buses, or `Vue.prototype` patterns.
 - Prefer Quasar components and directives over custom UI implementations. Use Pinia setup stores for shared state and local state or composables for component-specific behavior.
+- When working with Quasar APIs or configuration, use the Quasar MCP documentation and API tools when available to check the installed versions. If unavailable, consult the installed package documentation or official Quasar documentation; do not block unrelated work on MCP setup.
 - Follow existing route naming and use typed route parameters where applicable. Use the `@/` alias for imports from `src/` and Quasar's `#q-app` APIs for boot files and router setup.
 - Use the shared Axios client for API requests. Preserve Django session credentials, CSRF handling, authentication redirects, and permission behavior; check both the backend and legacy frontend when behavior is unclear. Do not assume all authorization errors are handled globally.
 - Handle DRF pagination, field naming, and validation responses consistently in the service layer without inventing fields or changing backend contracts.
