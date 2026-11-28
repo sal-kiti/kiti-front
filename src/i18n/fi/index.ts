@@ -90,6 +90,7 @@ export default {
     future: 'Tulevat',
     applied: 'Näytä anotut tapahtumat',
     loading: 'Ladataan tapahtumia',
+    loading_detail: 'Ladataan tapahtumaa',
     empty: 'Tapahtumia ei löytynyt',
   },
 }
