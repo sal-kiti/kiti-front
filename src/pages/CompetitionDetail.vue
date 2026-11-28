@@ -64,10 +64,12 @@
 import axios from 'axios'
 import { onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import EventDateRange from '@/components/EventDateRange.vue'
 import { getCompetition } from '@/services/kiti/competitions'
 
 const route = useRoute()
+const { locale } = useI18n()
 const competition = ref<Awaited<ReturnType<typeof getCompetition>> | null>(null)
 const loading = ref(false)
 const error = ref<'error_404' | 'error_loading' | null>(null)
@@ -103,6 +105,7 @@ async function loadCompetition() {
 }
 
 watch(() => route.params.id, loadCompetition, { immediate: true, flush: 'sync' })
+watch(locale, loadCompetition, { flush: 'sync' })
 onUnmounted(() => {
   latestRequest++
 })

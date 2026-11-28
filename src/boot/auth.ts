@@ -1,6 +1,8 @@
 import { defineBoot } from '#q-app'
 import type { Router } from 'vue-router'
+import { watch, type Ref } from 'vue'
 import { useAppStore } from '@/stores/app'
+import { i18n } from '@/boot/i18n'
 
 /** Blocks protected routes until user information is ready, then redirects anonymous users. */
 export function installAuthGuard(router: Router, app: ReturnType<typeof useAppStore>) {
@@ -14,8 +16,16 @@ export function installAuthGuard(router: Router, app: ReturnType<typeof useAppSt
   })
 }
 
+export function installUserLanguageRefresh(
+  locale: Ref<string>,
+  app: ReturnType<typeof useAppStore>,
+) {
+  return watch(locale, () => void app.loadUserInfo(true), { flush: 'sync' })
+}
+
 export default defineBoot(async ({ router }) => {
   const app = useAppStore()
+  installUserLanguageRefresh(i18n.global.locale, app)
   await app.loadUserInfo()
   installAuthGuard(router, app)
 })

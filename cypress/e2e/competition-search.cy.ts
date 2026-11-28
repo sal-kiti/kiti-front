@@ -26,6 +26,69 @@ describe('Competition search', () => {
     }).as('types')
   })
 
+  it('reloads filtered results and reference data in the selected language', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/sports/?*', (req) => {
+      req.reply({
+        count: 1,
+        results: [{ id: 1, name: req.headers['accept-language'] === 'fi' ? 'Lajiryhmä' : 'Sport' }],
+      })
+    }).as('localizedSports')
+    cy.intercept('GET', '**/api/competitionlevels/?*', (req) => {
+      req.reply({
+        count: 1,
+        results: [{ id: 2, name: req.headers['accept-language'] === 'fi' ? 'Luokitus' : 'Level' }],
+      })
+    }).as('localizedLevels')
+    cy.intercept('GET', '**/api/competitiontypes/?*', (req) => {
+      req.reply({
+        count: 1,
+        results: [{ id: 3, name: req.headers['accept-language'] === 'fi' ? 'Kivääri' : 'Rifle' }],
+      })
+    }).as('localizedTypes')
+    cy.intercept('GET', '**/api/competitions/?*', (req) => {
+      req.reply({
+        count: 1,
+        results: [
+          {
+            ...fakeCompetition,
+            name: req.headers['accept-language'] === 'fi' ? 'Kilpailu' : 'Competition',
+          },
+        ],
+      })
+    }).as('localizedSearch')
+    cy.appVisit('/competitions?load=1&future=1&sport=1&type=3&level=2')
+    cy.wait(
+      ['@user', '@localizedSports', '@localizedLevels', '@localizedTypes', '@localizedSearch'],
+      {
+        requestTimeout: 20000,
+      },
+    )
+    cy.get('.keyword-selection input[type="text"]').type('draft')
+    cy.get('nav').contains('Menu').click()
+    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.wait(
+      ['@user', '@localizedSports', '@localizedLevels', '@localizedTypes', '@localizedSearch'],
+      {
+        requestTimeout: 20000,
+      },
+    ).then((requests) => {
+      for (const request of requests)
+        expect(request.request.headers['accept-language']).to.equal('fi')
+      expect(requests[4]!.request.query).to.include({
+        sport: '1',
+        type: '3',
+        level: '2',
+        page: '1',
+      })
+    })
+    cy.contains('button', 'Lajiryhmä').should('be.visible')
+    cy.get('#competition-levels').should('contain.text', 'Luokitus')
+    cy.get('#competition-types').should('contain.text', 'Kivääri')
+    cy.get('.competition-results').should('contain.text', 'Kilpailu')
+    cy.get('.keyword-selection input[type="text"]').should('have.value', 'draft')
+  })
+
   it('restores sport and types and submits changed filters', () => {
     cy.intercept('GET', '**/api/competitions/?*', { count: 0, results: [] }).as('search')
     cy.appVisit('/competitions?load=1&future=1&sport=1&type=3%2C4&level=2')

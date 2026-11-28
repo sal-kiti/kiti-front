@@ -13,7 +13,7 @@
     <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t(error) }}
       <template v-if="retryable" #action>
-        <q-btn flat :label="$t('retry')" @click="loadEvent" />
+        <q-btn flat :label="$t('retry')" @click="loadEvent()" />
       </template>
     </q-banner>
 
@@ -36,7 +36,7 @@
           <EventInformationManagement
             :event="event"
             :can-update="canManageStatus"
-            :saving="saving"
+            :saving="saving || loading"
             @update:event="handleEventUpdate"
           />
         </div>
@@ -74,7 +74,7 @@ import EventContacts from './EventContacts.vue'
 
 type Event = components['schemas']['Event']
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const app = useAppStore()
 const loading = ref(true)
@@ -84,6 +84,7 @@ const saving = ref(false)
 const competitionRevision = ref(0)
 const retryable = ref(false)
 let generation = 0
+let localeReloadPending = false
 
 function showUnknownLoadError() {
   Notify.create({
@@ -95,15 +96,15 @@ function showUnknownLoadError() {
   error.value = 'error_loading'
 }
 
-async function loadEvent() {
+async function loadEvent(preserveEvent = false) {
   const request = ++generation
   const routeId = route.params.id
   const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : NaN
-  event.value = null
+  if (!preserveEvent) event.value = null
   error.value = null
   retryable.value = false
   loading.value = true
-  saving.value = false
+  if (!preserveEvent) saving.value = false
   try {
     if (!Number.isSafeInteger(id) || id < 1) {
       showUnknownLoadError()
@@ -125,9 +126,25 @@ async function loadEvent() {
   }
 }
 
-watch(() => route.params.id, loadEvent, { immediate: true, flush: 'sync' })
+watch(
+  () => route.params.id,
+  () => {
+    localeReloadPending = false
+    void loadEvent()
+  },
+  { immediate: true, flush: 'sync' },
+)
+watch(
+  locale,
+  () => {
+    if (saving.value) localeReloadPending = true
+    else void loadEvent(true)
+  },
+  { flush: 'sync' },
+)
 onUnmounted(() => {
   generation++
+  localeReloadPending = false
 })
 
 const managePermission = computed(
@@ -166,7 +183,8 @@ async function handleEventUpdate(updated: EventPatch) {
     updated.id !== event.value.id ||
     !canManageStatus.value ||
     !app.editMode ||
-    saving.value
+    saving.value ||
+    loading.value
   )
     return
   const request = generation
@@ -193,7 +211,13 @@ async function handleEventUpdate(updated: EventPatch) {
       })
     }
   } finally {
-    if (request === generation) saving.value = false
+    if (request === generation) {
+      saving.value = false
+      if (localeReloadPending) {
+        localeReloadPending = false
+        void loadEvent(true)
+      }
+    }
   }
 }
 </script>

@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeCompetition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
+import { mockLocale } from '../support/i18n'
 
 const route = reactive<{ query: Record<string, string | string[]> }>({ query: {} })
 const { getCompetitions, getCompetitionLevels, getSports, getCompetitionTypes } = vi.hoisted(
@@ -39,6 +40,7 @@ describe('CompetitionSearch', () => {
   beforeEach(() => {
     route.query = {}
     vi.resetAllMocks()
+    mockLocale.value = 'en'
     getCompetitions.mockResolvedValue({ count: 1, results: [fakeCompetition] })
     getCompetitionLevels.mockResolvedValue([
       { id: 1, name: 'Open' },
@@ -52,6 +54,62 @@ describe('CompetitionSearch', () => {
       { id: 3, name: 'Rifle' },
       { id: 4, name: 'Pistol' },
     ])
+  })
+
+  it('reloads translated filters and current results while retaining edited form values and page', async () => {
+    route.query = { load: '1', sport: '1', type: '3', future: '1', search: 'saved' }
+    getCompetitions.mockResolvedValue({ count: 26, results: [fakeCompetition] })
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper.findAll('button').at(-1)!.trigger('click')
+    await wrapper.get('.keyword-selection input[type="text"]').setValue('draft')
+    getSports.mockResolvedValueOnce([{ id: 1, name: 'Lajiryhmä' }])
+    getCompetitionLevels.mockResolvedValueOnce([{ id: 1, name: 'Luokitus' }])
+    getCompetitionTypes.mockResolvedValueOnce([{ id: 3, name: 'Kivääri' }])
+    getCompetitions.mockResolvedValueOnce({
+      count: 26,
+      results: [{ ...fakeCompetition, name: 'Kilpailu' }],
+    })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({
+      limit: 25,
+      page: 2,
+      search: 'saved',
+      sport: [1],
+      type: [3],
+    })
+    expect(getCompetitionTypes).toHaveBeenLastCalledWith(1)
+    expect(wrapper.text()).toContain('Lajiryhmä')
+    expect(wrapper.text()).toContain('Luokitus')
+    expect(wrapper.text()).toContain('Kivääri')
+    expect(wrapper.text()).toContain('Kilpailu')
+    expect(
+      wrapper.get<HTMLInputElement>('.keyword-selection input[type="text"]').element.value,
+    ).toBe('draft')
+    wrapper.unmount()
+    mockLocale.value = 'en'
+  })
+
+  it('discards older-language filter responses and surfaces a failed refresh', async () => {
+    let resolve!: (value: { id: number; name: string }[]) => void
+    getSports.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    getSports.mockResolvedValueOnce([{ id: 1, name: 'Uusi' }])
+    const wrapper = mountPage()
+    getCompetitionLevels.mockRejectedValueOnce(new Error('offline'))
+    mockLocale.value = 'fi'
+    await flushPromises()
+    resolve([{ id: 1, name: 'Old sport' }])
+    await flushPromises()
+    expect(wrapper.get('.sport-selection').text()).toContain('Uusi')
+    expect(wrapper.get('.sport-selection').text()).not.toContain('Old sport')
+    expect(wrapper.get('[role="alert"]').text()).toContain('competition.levels_error')
+    wrapper.unmount()
+    mockLocale.value = 'en'
   })
 
   it('waits for submission, restores the search from the route and shows results', async () => {

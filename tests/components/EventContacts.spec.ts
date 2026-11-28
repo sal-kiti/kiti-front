@@ -1,13 +1,16 @@
-import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountWithDefaults } from '../support/mount'
 import type { components } from '@/services/kiti/schema'
 import { fakeEvent } from '../fixtures/events'
+import { mockLocale } from '../support/i18n'
 
 const { getContacts } = vi.hoisted(() => ({ getContacts: vi.fn() }))
 vi.mock('@/services/kiti/events', () => ({ default: { getEventContacts: getContacts } }))
 
 import EventContacts from '@/components/EventContacts.vue'
+
+enableAutoUnmount(afterEach)
 
 const contact: components['schemas']['EventContact'] = {
   id: 1,
@@ -35,7 +38,23 @@ const contact: components['schemas']['EventContact'] = {
 describe('EventContacts', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    mockLocale.value = 'en'
     getContacts.mockResolvedValue({ count: 1, results: [contact] })
+  })
+
+  it('reloads the current contacts page in the new language', async () => {
+    getContacts.mockResolvedValue({ count: 21, results: [contact] })
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42 } })
+    await flushPromises()
+    await wrapper.findAll('button')[1]!.trigger('click')
+    await flushPromises()
+    getContacts.mockResolvedValueOnce({ count: 21, results: [{ ...contact, first_name: 'Uusi' }] })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(getContacts).toHaveBeenLastCalledWith({ event: 42, limit: 20, offset: 20 })
+    expect(wrapper.text()).toContain('Uusi')
+    wrapper.unmount()
+    mockLocale.value = 'en'
   })
 
   it('loads and displays contact information and merits', async () => {

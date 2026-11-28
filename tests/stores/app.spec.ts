@@ -13,13 +13,16 @@ describe('current user loading', () => {
     getCurrentUser.mockReset()
   })
 
-  it.each([authenticatedUser, unauthenticatedUser])('sets ready on a successful response', async (user) => {
-    getCurrentUser.mockResolvedValue(user)
-    const store = useAppStore()
-    await store.loadUserInfo()
-    expect(store.userStatus).toBe('ready')
-    expect(store.user).toEqual(user)
-  })
+  it.each([authenticatedUser, unauthenticatedUser])(
+    'sets ready on a successful response',
+    async (user) => {
+      getCurrentUser.mockResolvedValue(user)
+      const store = useAppStore()
+      await store.loadUserInfo()
+      expect(store.userStatus).toBe('ready')
+      expect(store.user).toEqual(user)
+    },
+  )
 
   it('reports failure and clears stale permissions, then permits a successful retry', async () => {
     const error = new Error('network failure')
@@ -37,5 +40,25 @@ describe('current user loading', () => {
     expect(store.userStatus).toBe('ready')
     expect(store.user).toEqual(authenticatedUser)
     log.mockRestore()
+  })
+
+  it('keeps ready state during a refresh and ignores an earlier response', async () => {
+    let resolve!: (value: typeof authenticatedUser) => void
+    getCurrentUser.mockResolvedValueOnce(authenticatedUser)
+    const store = useAppStore()
+    await store.loadUserInfo()
+    getCurrentUser.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    const oldRequest = store.loadUserInfo(true)
+    expect(store.userStatus).toBe('ready')
+    getCurrentUser.mockResolvedValueOnce(unauthenticatedUser)
+    await store.loadUserInfo(true)
+    resolve(authenticatedUser)
+    await oldRequest
+    expect(store.user).toEqual(unauthenticatedUser)
+    expect(store.userStatus).toBe('ready')
   })
 })

@@ -1,5 +1,5 @@
-import { flushPromises } from '@vue/test-utils'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 
@@ -25,6 +25,8 @@ vi.mock('../../src/services/kiti/users', () => ({
 }))
 
 import EventList from '../../src/components/EventList.vue'
+
+enableAutoUnmount(afterEach)
 
 function mountComponent() {
   const router = createRouter({
@@ -127,6 +129,24 @@ describe('EventList.vue', () => {
       ordering: '-date_start',
       approved: true,
     })
+  })
+
+  it('reloads the current page when language changes', async () => {
+    mockLocale.value = 'en'
+    mockGetEvents.mockResolvedValue({ count: 40, results: [buildEvent()] })
+    const wrapper = mountComponent()
+    await flushPromises()
+    await wrapper.findComponent({ name: 'QTable' }).vm.$emit('request', {
+      pagination: { page: 2, rowsPerPage: 10, rowsNumber: 40 },
+    })
+    await flushPromises()
+    mockGetEvents.mockResolvedValueOnce({ count: 40, results: [buildEvent({ name: 'Uusi' })] })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(mockGetEvents).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }))
+    expect(wrapper.text()).toContain('Uusi')
+    wrapper.unmount()
+    mockLocale.value = 'en'
   })
 
   it('switches periods, resets pagination and keeps the search', async () => {
