@@ -1,5 +1,5 @@
 <template>
-  <q-page padding :aria-busy="loading">
+  <q-page padding :aria-busy="loading || saving">
     <q-breadcrumbs class="q-mb-md">
       <q-breadcrumbs-el :label="$t('event.title', 2)" to="/events" />
       <q-breadcrumbs-el
@@ -16,7 +16,10 @@
         <q-btn flat :label="$t('retry')" @click="loadCompetition" />
       </template>
     </q-banner>
-    <template v-else-if="competition">
+    <q-banner v-if="saveError" class="text-negative q-mb-md" role="alert">
+      {{ $t(saveError) }}
+    </q-banner>
+    <template v-if="!loading && !error && competition">
       <h1>{{ competition.name }}</h1>
       <div class="bg-secondary q-mb-md">
         <h2 class="heading-background">{{ $t('competition.info') }}</h2>
@@ -56,21 +59,71 @@
         </div>
         <template v-if="canViewStatus">
           <div v-if="competition.locked !== undefined">
-            <dt>{{ $t('competition.status') }}</dt>
-            <dd>{{ $t(competition.locked ? 'locked' : 'competition.unlocked') }}</dd>
+            <dt>{{ $t('locked') }}</dt>
+            <dd>
+              <q-toggle
+                v-if="canEditStatus"
+                :model-value="competition.locked"
+                :disable="saving"
+                checked-icon="lock"
+                unchecked-icon="lock_open"
+                color="black"
+                :aria-label="$t('locked')"
+                @update:model-value="updateStatus('locked', $event)"
+              />
+              <span v-else>{{ $t(competition.locked ? 'locked' : 'competition.unlocked') }}</span>
+            </dd>
           </div>
           <div v-if="competition.approved !== undefined">
             <dt>{{ $t('approved') }}</dt>
-            <dd>{{ $t(competition.approved ? 'yes' : 'no') }}</dd>
+            <dd>
+              <q-toggle
+                v-if="canEditStatus"
+                :model-value="competition.approved"
+                :disable="saving"
+                checked-icon="check"
+                unchecked-icon="clear"
+                color="green"
+                :aria-label="$t('approved')"
+                @update:model-value="updateStatus('approved', $event)"
+              />
+              <span v-else>{{ $t(competition.approved ? 'yes' : 'no') }}</span>
+            </dd>
           </div>
           <div v-if="competition.public !== undefined">
             <dt>{{ $t('competition.visibility') }}</dt>
-            <dd>{{ $t(competition.public ? 'competition.public' : 'competition.hidden') }}</dd>
+            <dd>
+              <q-toggle
+                v-if="canEditStatus"
+                :model-value="competition.public"
+                :disable="saving"
+                checked-icon="visibility"
+                unchecked-icon="clear"
+                color="green"
+                :aria-label="$t('published')"
+                @update:model-value="updateStatus('public', $event)"
+              />
+              <span v-else>{{
+                $t(competition.public ? 'competition.public' : 'competition.hidden')
+              }}</span>
+            </dd>
           </div>
         </template>
         <div v-if="canViewTrial && competition.trial !== undefined">
           <dt>{{ $t('competition.trial') }}</dt>
-          <dd>{{ $t(competition.trial ? 'yes' : 'no') }}</dd>
+          <dd>
+            <q-toggle
+              v-if="canEditStatus"
+              :model-value="competition.trial"
+              :disable="saving"
+              checked-icon="check"
+              unchecked-icon="clear"
+              color="green"
+              :aria-label="$t('competition.trial')"
+              @update:model-value="updateStatus('trial', $event)"
+            />
+            <span v-else>{{ $t(competition.trial ? 'yes' : 'no') }}</span>
+          </dd>
         </div>
       </dl>
       <p>{{ $t('competition.unavailable') }}</p>
@@ -84,7 +137,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import EventDateRange from '@/components/EventDateRange.vue'
-import { getCompetition } from '@/services/kiti/competitions'
+import { getCompetition, patchCompetitionStatus } from '@/services/kiti/competitions'
 import { useAppStore } from '@/stores/app'
 
 const route = useRoute()
@@ -94,6 +147,8 @@ const competition = ref<Awaited<ReturnType<typeof getCompetition>> | null>(null)
 const loading = ref(false)
 const error = ref<'error_404' | 'error_loading' | null>(null)
 const retryable = ref(false)
+const saving = ref(false)
+const saveError = ref<'competition.update_denied' | 'competition.update_failed' | null>(null)
 const canViewTrial = computed(
   () => app.userStatus === 'ready' && app.user.is_authenticated && app.user.is_staff,
 )
@@ -107,7 +162,11 @@ const canViewStatus = computed(() => {
     (current.type_info.sport != null && !!user.sport_manager?.includes(current.type_info.sport))
   )
 })
+const canEditStatus = computed(
+  () => canViewStatus.value && app.editMode && competition.value?.permissions?.update === true,
+)
 let latestRequest = 0
+let localeReloadPending = false
 
 async function loadCompetition() {
   const request = ++latestRequest
@@ -137,10 +196,60 @@ async function loadCompetition() {
   }
 }
 
-watch(() => route.params.id, loadCompetition, { immediate: true, flush: 'sync' })
-watch(locale, loadCompetition, { flush: 'sync' })
+async function updateStatus(field: 'locked' | 'approved' | 'public' | 'trial', value: boolean) {
+  const current = competition.value
+  if (
+    !current ||
+    !canEditStatus.value ||
+    (field === 'trial' && !canViewTrial.value) ||
+    saving.value ||
+    loading.value
+  )
+    return
+  const request = latestRequest
+  saving.value = true
+  saveError.value = null
+  try {
+    const updated = await patchCompetitionStatus(current.id, { [field]: value })
+    if (request === latestRequest) competition.value = updated
+  } catch (err) {
+    if (request !== latestRequest) return
+    saveError.value =
+      axios.isAxiosError(err) && [401, 403].includes(err.response?.status ?? 0)
+        ? 'competition.update_denied'
+        : 'competition.update_failed'
+  } finally {
+    if (request === latestRequest) {
+      saving.value = false
+      if (localeReloadPending) {
+        localeReloadPending = false
+        void loadCompetition()
+      }
+    }
+  }
+}
+
+watch(
+  () => route.params.id,
+  () => {
+    localeReloadPending = false
+    saving.value = false
+    saveError.value = null
+    void loadCompetition()
+  },
+  { immediate: true, flush: 'sync' },
+)
+watch(
+  locale,
+  () => {
+    if (saving.value) localeReloadPending = true
+    else void loadCompetition()
+  },
+  { flush: 'sync' },
+)
 onUnmounted(() => {
   latestRequest++
+  localeReloadPending = false
 })
 </script>
 

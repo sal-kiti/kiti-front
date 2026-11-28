@@ -3,6 +3,11 @@ import type { components, paths } from './schema'
 
 type CompetitionQuery = NonNullable<paths['/api/competitions/']['get']['parameters']['query']>
 type CompetitionList = components['schemas']['PaginatedCompetitionList']
+type CompetitionStatusField = 'locked' | 'approved' | 'public' | 'trial'
+export type CompetitionStatusPatch = Pick<
+  components['schemas']['PatchedCompetition'],
+  CompetitionStatusField
+>
 
 // Django retains competitions after an associated event or organization is deleted.
 type CompetitionDetail = Omit<
@@ -65,5 +70,10 @@ export function getCompetitionTypes(sport?: number) {
 
 export async function getCompetition(id: number) {
   const { data } = await api.get<CompetitionDetail>(`competitions/${id}/`)
+  return data
+}
+
+export async function patchCompetitionStatus(id: number, patch: CompetitionStatusPatch) {
+  const { data } = await api.patch<CompetitionDetail>(`competitions/${id}/`, patch)
   return data
 }

@@ -22,6 +22,7 @@ import {
   getCompetitionTypes,
   getCompetitions,
   getSports,
+  patchCompetitionStatus,
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
 
@@ -89,6 +90,15 @@ describe('Kiti services', () => {
     const error = new Error('Forbidden')
     get.mockRejectedValueOnce(error)
     await expect(getCompetition(1)).rejects.toBe(error)
+  })
+
+  it('patches competition status and propagates errors', async () => {
+    patch.mockResolvedValueOnce({ data: fakeCompetition })
+    await expect(patchCompetitionStatus(1, { locked: true })).resolves.toEqual(fakeCompetition)
+    expect(patch).toHaveBeenCalledWith('competitions/1/', { locked: true })
+    const error = new Error('Forbidden')
+    patch.mockRejectedValueOnce(error)
+    await expect(patchCompetitionStatus(1, { locked: false })).rejects.toBe(error)
   })
 
   it('serializes competition filter arrays as comma-separated values', async () => {
