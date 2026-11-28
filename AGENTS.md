@@ -40,6 +40,7 @@
 - For new or changed code, use strict types; do not introduce `any` or `@ts-ignore`. Reuse generated API types and type component props and emits. Keep templates declarative and follow the existing ESLint and Prettier configuration.
 - New or changed data-fetching views and forms should provide appropriate loading, empty, and user-visible error states. Existing code may not yet meet every standard; do not use that as a reason to introduce more exceptions or perform unrelated cleanup.
 - Add Vitest coverage for new behavior and regressions, including relevant error and permission cases. Use `vitest.setup.ts`, `tests/support/mount.ts`, and existing fixtures and helpers where appropriate.
+- Maintain a passing SonarQube Cloud quality gate, including at least 80% coverage and at most 3% duplication on new code. Add meaningful tests rather than excluding application code to meet coverage; translation dictionaries are excluded only from duplication analysis.
 - Use Cypress for end-to-end behavior. Use `cy.appVisit` for app paths and prefer controlled API responses when a live backend is not part of the test. Do not add tests to the legacy project.
 
 ## Code Documentation
@@ -56,6 +57,7 @@
 ## Validation
 
 - Run focused tests for the change; use `npm test -- --run` for the full Vitest suite.
+- Run `npm run test:coverage` when changing code or tests and ensure the SonarQube quality gate passes in CI.
 - Run `npx vue-tsc --noEmit` for type-checking and `npm run lint` for linting. Use `npm run format` to fix formatting issues.
 - Run `npm run test:e2e` for relevant end-to-end changes. It starts the development server and runs Cypress headlessly in Chrome, which must be installed.
 - Run `npm run build` when changes affect the build, routing, or app configuration. Report checks that could not be run.

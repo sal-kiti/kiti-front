@@ -47,4 +47,5 @@ The end-to-end command requires Chrome.
 3. Require **Checks and coverage** and both **Cypress** jobs in branch protection rules.
 
 Analysis runs on all branch pushes and same-repository pull requests. Fork pull requests skip
-analysis; missing configuration fails trusted runs.
+analysis; missing configuration fails trusted runs. CI waits for the quality gate, including
+80% coverage and at most 3% duplication on new code.

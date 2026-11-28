@@ -60,6 +60,28 @@ describe('EventInformationManagement.vue', () => {
     expect(wrapper.text()).toContain(expected)
   })
 
+  it('updates each setting with its own include-competitions option through the UI', async () => {
+    const wrapper = mountComponent({
+      ...fakeEvent,
+      approved: false,
+      public: false,
+      locked: false,
+    })
+
+    for (const checkbox of wrapper.findAll('[role="checkbox"]')) {
+      await checkbox.trigger('click')
+    }
+    for (const toggle of wrapper.findAll('[role="switch"]')) {
+      await toggle.trigger('click')
+    }
+
+    expect(wrapper.emitted('update:event')).toEqual([
+      [{ id: fakeEvent.id, approved: true, include_competitions: true }],
+      [{ id: fakeEvent.id, public: true, include_competitions: true }],
+      [{ id: fakeEvent.id, locked: true, include_competitions: true }],
+    ])
+  })
+
   it('emits an updated event when approved is toggled', async () => {
     const wrapper = mountComponent(fakeUnapprovedEvent)
 
