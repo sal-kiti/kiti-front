@@ -1,5 +1,8 @@
 <template>
   <q-layout view="hHh lpr fFf">
+    <a class="skip-link" href="#main-content" @click.prevent="focusMainContent">{{
+      $t('skip_to_content')
+    }}</a>
     <q-header elevated>
       <q-toolbar>
         <a href="https://www.ampumaurheiluliitto.fi/"
@@ -25,13 +28,7 @@
             </q-item>
             <q-item v-if="app.userStatus === 'ready'">
               <q-item-section>
-                <q-btn
-                  v-if="!app.user.is_authenticated"
-                  stretch
-                  flat
-                  label="Login"
-                  to="/login"
-                />
+                <q-btn v-if="!app.user.is_authenticated" stretch flat label="Login" to="/login" />
                 <q-btn v-else stretch flat label="Logout" to="/logout" />
               </q-item-section>
             </q-item>
@@ -52,6 +49,7 @@
           checked-icon="dark_mode"
           color="yellow"
           unchecked-icon="light_mode"
+          :aria-label="$t('dark_mode')"
         />
         <q-toggle
           v-if="app.userStatus === 'ready' && app.user.is_authenticated"
@@ -59,6 +57,7 @@
           checked-icon="edit"
           color="green"
           unchecked-icon="edit_off"
+          :aria-label="$t('edit_mode')"
         />
         <LanguageSwitcher custom-class="gt-xs" />
         <q-btn
@@ -87,21 +86,35 @@
           <q-btn flat :label="$t('retry')" @click="app.loadUserInfo()" />
         </template>
       </q-banner>
-      <router-view />
+      <div id="main-content" tabindex="-1">
+        <router-view />
+      </div>
     </q-page-container>
   </q-layout>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useQuasar, Cookies } from 'quasar'
 import { useAppStore } from '@/stores/app'
 const app = useAppStore()
 
 const { t } = useI18n()
+const route = useRoute()
 const $q = useQuasar()
+
+watchEffect(() => {
+  const titleKey = route.meta.titleKey
+  const title = typeof titleKey === 'string' ? t(titleKey, Number(route.meta.titleCount) || 1) : ''
+  document.title = title ? `${title} | ${t('app_title')}` : t('app_title')
+})
+
+function focusMainContent() {
+  document.getElementById('main-content')?.focus()
+}
 
 const darkPref = Cookies.get('dark')
 if (darkPref !== void 0) {

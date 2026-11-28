@@ -12,6 +12,8 @@ describe('LanguageSwitcher', () => {
     expect(wrapper.findAll('.q-btn').length).toBe(2)
     expect(wrapper.text()).toContain('en')
     expect(wrapper.text()).toContain('fi')
+    expect(wrapper.find('[aria-label="English"]').attributes('lang')).toBe('en')
+    expect(wrapper.find('[aria-label="Suomi"]').attributes('lang')).toBe('fi')
   })
 
   it('emits an event when a language is selected', async () => {

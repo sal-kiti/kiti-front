@@ -6,11 +6,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
       { path: '', component: () => import('@/pages/IndexPage.vue') },
-      { path: 'events', component: () => import('@/pages/EventList.vue') },
+      {
+        path: 'events',
+        component: () => import('@/pages/EventList.vue'),
+        meta: { titleKey: 'event.title', titleCount: 2 },
+      },
       {
         path: 'events/:id',
         name: 'event-details',
         component: () => import('@/pages/EventDetail.vue'),
+        meta: { titleKey: 'event.title' },
       },
       {
         path: '/login',
@@ -23,6 +28,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/:catchAll(.*)*',
         component: () => import('@/pages/ErrorNotFound.vue'),
+        meta: { titleKey: 'error_404' },
       },
     ],
   },

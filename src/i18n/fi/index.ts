@@ -1,6 +1,11 @@
 export default {
   app_title: 'Kiti',
   menu: 'Valikko',
+  skip_to_content: 'Siirry pääsisältöön',
+  dark_mode: 'Tumma tila',
+  edit_mode: 'Muokkaustila',
+  yes: 'Kyllä',
+  no: 'Ei',
   search: 'Haku',
   statistics: 'Tilastot',
   record: 'Ennätys | Ennätykset',

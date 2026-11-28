@@ -29,6 +29,21 @@ describe('Main Layout', () => {
   it('switches language when a language is selected', () => {
     cy.get('.q-btn').contains('fi').click()
     cy.contains('Tapahtumat').should('be.visible')
+    cy.get('html').should('have.attr', 'lang', 'fi')
+  })
+
+  it('initializes the document language from the stored language', () => {
+    cy.appVisit('/')
+    cy.window().then((win) => win.localStorage.setItem('language', 'fi'))
+    cy.reload()
+    cy.get('html').should('have.attr', 'lang', 'fi')
+    cy.contains('Tapahtumat').should('be.visible')
+  })
+
+  it('provides a skip link and a named dark mode switch', () => {
+    cy.get('[role="switch"][aria-label="Dark mode"]').should('be.visible')
+    cy.get('a[href="#main-content"]').focus().should('be.visible').click()
+    cy.focused().should('have.id', 'main-content')
   })
 
   it('sends the selected language on subsequent API requests', () => {

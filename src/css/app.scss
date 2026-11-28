@@ -36,6 +36,25 @@
   margin: auto;
 }
 
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 9999;
+  transform: translateY(-200%);
+  padding: 0.75rem;
+  background: #fff;
+  color: #17233b;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+#main-content {
+  scroll-margin-top: 5rem;
+}
+
 .heading-background {
   color: #ffffff;
   margin: 1rem 0;

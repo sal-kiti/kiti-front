@@ -10,11 +10,22 @@
       <div class="info-title">{{ $t('safety_plan') }}</div>
       <q-icon v-if="props.event.safety_plan" name="check" color="positive" size="2rem" />
       <q-icon v-else name="warning_amber" color="negative" size="2rem" />
+      <span>{{ $t(props.event.safety_plan ? 'yes' : 'no') }}</span>
     </div>
     <div v-if="app.editMode" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('approved') }}</div>
-      <q-toggle v-model="approveModel" checked-icon="check" color="green" unchecked-icon="clear" />
-      <q-checkbox v-model="approveIncludeCompetitions" :label="$t('include_competitions')" />
+      <q-toggle
+        v-model="approveModel"
+        checked-icon="check"
+        color="green"
+        unchecked-icon="clear"
+        :aria-label="$t('approved')"
+      />
+      <q-checkbox
+        v-model="approveIncludeCompetitions"
+        :label="$t('include_competitions')"
+        :aria-label="`${$t('approved')}: ${$t('include_competitions')}`"
+      />
     </div>
     <div v-if="app.editMode" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('published') }}</div>
@@ -23,13 +34,28 @@
         checked-icon="visibility"
         color="green"
         unchecked-icon="clear"
+        :aria-label="$t('published')"
       />
-      <q-checkbox v-model="publishIncludeCompetitions" :label="$t('include_competitions')" />
+      <q-checkbox
+        v-model="publishIncludeCompetitions"
+        :label="$t('include_competitions')"
+        :aria-label="`${$t('published')}: ${$t('include_competitions')}`"
+      />
     </div>
     <div v-if="app.editMode" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('locked') }}</div>
-      <q-toggle v-model="lockModel" checked-icon="lock" color="black" unchecked-icon="lock_open" />
-      <q-checkbox v-model="lockIncludeCompetitions" :label="$t('include_competitions')" />
+      <q-toggle
+        v-model="lockModel"
+        checked-icon="lock"
+        color="black"
+        unchecked-icon="lock_open"
+        :aria-label="$t('locked')"
+      />
+      <q-checkbox
+        v-model="lockIncludeCompetitions"
+        :label="$t('include_competitions')"
+        :aria-label="`${$t('locked')}: ${$t('include_competitions')}`"
+      />
     </div>
   </div>
 </template>

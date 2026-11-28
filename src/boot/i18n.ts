@@ -42,6 +42,8 @@ export const i18n = createI18n<{ message: MessageSchema }, MessageLanguages, fal
 
 export default defineBoot(({ app }) => {
   app.use(i18n)
+  // Quasar's language-pack and Lang.set declarations disagree on formatNumber.
+  Lang.set((i18n.global.locale.value === 'fi' ? langFi : langEn) as Parameters<typeof Lang.set>[0])
 
   app.config.globalProperties.$setLanguage = (language: MessageLanguages) => {
     if (messages[language]) {
