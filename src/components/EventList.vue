@@ -67,7 +67,7 @@
           {{ $t('approved') }}: {{ props.row.approved ? $t('yes') : $t('no') }}
         </div>
         <ul :aria-label="$t('competition.title', 2)">
-          <li v-for="competition in props.row.competitions" :key="competition.id">
+          <li v-for="competition in publicCompetitions(props.row)" :key="competition.id">
             {{ competition.type }}
           </li>
         </ul>
@@ -108,6 +108,10 @@ const { t } = useI18n()
 const router = useRouter()
 const app = useAppStore()
 type Event = components['schemas']['Event']
+
+function publicCompetitions(event: Event) {
+  return event.competitions.filter((competition) => competition.public === true)
+}
 
 const listFuture = ref(false)
 const includeApplied = ref(false)

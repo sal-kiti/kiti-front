@@ -273,6 +273,32 @@ describe('EventList.vue', () => {
     expect(wrapper.find('input[aria-label="search"]').exists()).toBe(true)
   })
 
+  it('lists only public competitions, including for signed-in users', async () => {
+    useAppStore().user.is_authenticated = true
+    mockGetEvents.mockResolvedValueOnce({
+      results: [
+        buildEvent({
+          competitions: [
+            { ...fakeEventList[0]!.competitions[0]!, type: 'Public competition', public: true },
+            {
+              ...fakeEventList[0]!.competitions[0]!,
+              id: 2,
+              type: 'Private competition',
+              public: false,
+            },
+            { ...fakeEventList[0]!.competitions[0]!, id: 3, type: 'Unknown visibility' },
+          ],
+        }),
+      ],
+      count: 1,
+    })
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Public competition')
+    expect(wrapper.text()).not.toContain('Private competition')
+    expect(wrapper.text()).not.toContain('Unknown visibility')
+  })
+
   it('renders complete date ranges and omits repeated or missing end dates', async () => {
     mockGetEvents.mockResolvedValueOnce({
       results: [
