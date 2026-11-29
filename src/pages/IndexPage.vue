@@ -43,7 +43,13 @@ const sections = [
     to: '/competitions',
     linkLabel: 'home.to_competitions',
   },
-  { title: 'statistics', count: 1, description: 'home.statistics_description' },
+  {
+    title: 'statistics',
+    count: 1,
+    description: 'home.statistics_description',
+    to: '/statistics',
+    linkLabel: 'home.to_statistics',
+  },
   { title: 'record', count: 2, description: 'home.records_description' },
   { title: 'athlete', count: 2, description: 'home.athletes_description' },
 ]

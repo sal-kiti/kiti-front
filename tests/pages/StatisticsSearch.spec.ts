@@ -1,0 +1,117 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mountWithDefaults } from '../support/mount'
+import { mockLocale } from '../support/i18n'
+
+const m = vi.hoisted(() => ({
+  getSports: vi.fn(),
+  getCompetitionLevels: vi.fn(),
+  getCategories: vi.fn(),
+  getOrganizations: vi.fn(),
+  getStatisticsCompetitionTypes: vi.fn(),
+}))
+vi.mock('@/services/kiti/competitions', () => ({
+  getSports: m.getSports,
+  getCompetitionLevels: m.getCompetitionLevels,
+}))
+vi.mock('@/services/kiti/statistics', () => ({
+  getCategories: m.getCategories,
+  getOrganizations: m.getOrganizations,
+  getStatisticsCompetitionTypes: m.getStatisticsCompetitionTypes,
+}))
+vi.mock('@/components/StatisticsResults.vue', () => ({
+  default: { props: ['query'], template: '<div class="results">{{ JSON.stringify(query) }}</div>' },
+}))
+import StatisticsSearch from '@/pages/StatisticsSearch.vue'
+
+async function mountPage(path: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/statistics', component: StatisticsSearch }],
+  })
+  await router.push(path)
+  const wrapper = mountWithDefaults(StatisticsSearch, { global: { plugins: [router] } })
+  await flushPromises()
+  return { wrapper, router }
+}
+
+enableAutoUnmount(afterEach)
+describe('StatisticsSearch', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    mockLocale.value = 'en'
+    m.getSports.mockResolvedValue([
+      { id: 1, name: 'Rifle' },
+      { id: 2, name: 'Pistol' },
+    ])
+    m.getCompetitionLevels.mockResolvedValue([{ id: 3, name: 'Open' }])
+    m.getCategories.mockResolvedValue([{ id: 4, name: 'Women' }])
+    m.getStatisticsCompetitionTypes.mockResolvedValue([{ id: 5, name: '10m' }])
+    m.getOrganizations.mockResolvedValue([{ id: 6, name: 'Club' }])
+  })
+
+  it('asks for a sport before showing the form', async () => {
+    const { wrapper, router } = await mountPage('/statistics')
+    expect(wrapper.text()).toContain('stats.select_sport')
+    expect(wrapper.find('form').exists()).toBe(false)
+    await wrapper.findAll('button')[0]!.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+    expect(wrapper.find('form').exists()).toBe(true)
+    expect(m.getCategories).toHaveBeenCalled()
+    expect(wrapper.find('.results').exists()).toBe(false)
+  })
+
+  it('submits the form to the route and shows results from the query', async () => {
+    const { wrapper, router } = await mountPage('/statistics?sport=1')
+    await wrapper.find('select#stats-category').setValue(['4'])
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({
+      sport: '1',
+      category: '4',
+      load: '1',
+    })
+    expect(wrapper.find('.results').text()).toContain('"category":[4]')
+  })
+
+  it('resets to the selected sport', async () => {
+    const { wrapper, router } = await mountPage('/statistics?sport=1&category=4&load=1')
+    expect(wrapper.find('.results').exists()).toBe(true)
+    const reset = wrapper.findAll('button').find((b) => b.text() === 'competition.reset')!
+    await reset.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+    expect(wrapper.find('.results').exists()).toBe(false)
+  })
+
+  it('opens the extra filters and loads organizations when the query uses them', async () => {
+    await mountPage('/statistics?sport=1&organization=6&load=1')
+    expect(m.getOrganizations).toHaveBeenCalled()
+  })
+
+  it('sets the current year dates', async () => {
+    const { wrapper } = await mountPage('/statistics?sport=1')
+    const year = new Date().getFullYear()
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'competition.current_year')!
+      .trigger('click')
+    const dates = wrapper
+      .findAll('input[type="date"]')
+      .map((i) => (i.element as HTMLInputElement).value)
+    expect(dates).toEqual([`${year}-01-01`, `${year}-12-31`])
+  })
+
+  it('shows reference and sport errors and reloads on locale change', async () => {
+    m.getCategories.mockRejectedValue(new Error('x'))
+    const { wrapper } = await mountPage('/statistics?sport=1')
+    expect(wrapper.text()).toContain('stats.reference_error')
+    m.getSports.mockRejectedValue(new Error('x'))
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(wrapper.text()).toContain('competition.sports_error')
+    expect(m.getSports).toHaveBeenCalledTimes(2)
+  })
+})

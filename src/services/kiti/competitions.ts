@@ -32,9 +32,9 @@ export async function getCompetitions(query: CompetitionQuery) {
   return data
 }
 
-async function getAllReferenceItems<T>(
+export async function getAllReferenceItems<T>(
   endpoint: string,
-  params: { sport?: number; type?: number } = {},
+  params: Record<string, string | number | boolean> = {},
 ): Promise<T[]> {
   const items: T[] = []
   const limit = 500

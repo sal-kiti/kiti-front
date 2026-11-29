@@ -109,7 +109,8 @@ describe('MainLayout.vue', () => {
     const buttons = wrapper.findAllComponents({ name: 'QBtn' })
     expect(buttons.some((button) => button.props('to') === '/events')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/competitions')).toBe(true)
-    expect(buttons.filter((button) => button.props('disable'))).toHaveLength(3)
+    expect(buttons.some((button) => button.props('to') === '/statistics')).toBe(true)
+    expect(buttons.filter((button) => button.props('disable'))).toHaveLength(2)
   })
 
   it('shows login actions and hides desktop logout when the user is not authenticated', () => {

@@ -34,6 +34,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'competition.title' },
       },
       {
+        path: 'statistics',
+        name: 'statistics',
+        component: () => import('@/pages/StatisticsSearch.vue'),
+        meta: { titleKey: 'statistics' },
+      },
+      {
         path: '/login',
         component: () => import('@/pages/LoginRedirect.vue'),
       },
