@@ -46,6 +46,30 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'record', titleCount: 2 },
       },
       {
+        path: 'info',
+        name: 'info',
+        component: () => import('@/pages/InfoIndex.vue'),
+        meta: { titleKey: 'info' },
+      },
+      {
+        path: 'info/sports',
+        name: 'info-sport',
+        component: () => import('@/pages/InfoSport.vue'),
+        meta: { titleKey: 'info_page.sport' },
+      },
+      {
+        path: 'info/organizations',
+        name: 'info-organization',
+        component: () => import('@/pages/InfoOrganizations.vue'),
+        meta: { titleKey: 'info_page.organization' },
+      },
+      {
+        path: 'info/competition-types/:id',
+        name: 'info-competition-type',
+        component: () => import('@/pages/InfoCompetitionType.vue'),
+        meta: { titleKey: 'info_page.competition_type' },
+      },
+      {
         path: 'athletes',
         name: 'athlete-search',
         component: () => import('@/pages/AthleteSearch.vue'),

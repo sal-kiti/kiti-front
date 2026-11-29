@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { authenticatedUser, unauthenticatedUser } from '../fixtures/users'
+import { unauthenticatedUser } from '../fixtures/users'
 import { mountWithDefaults } from '../support/mount'
 import { useAppStore } from '@/stores/app'
 import IndexPage from '@/pages/IndexPage.vue'
@@ -16,6 +16,7 @@ function mountComponent() {
       { path: '/competitions', component: {} },
       { path: '/statistics', component: {} },
       { path: '/athletes', component: {} },
+      { path: '/info', component: {} },
     ],
   })
   return mountWithDefaults(IndexPage, { global: { plugins: [router] } })
@@ -33,27 +34,13 @@ describe('IndexPage.vue', () => {
     const wrapper = mountComponent()
 
     expect(wrapper.find('h1').text()).toBe('home.heading')
-    expect(wrapper.findAll('section')).toHaveLength(5)
+    expect(wrapper.findAll('section')).toHaveLength(6)
     expect(wrapper.get('a[href="/new/events"]').text()).toContain('home.to_events')
     expect(wrapper.get('a[href="/new/competitions"]').text()).toContain('home.to_competitions')
     expect(wrapper.get('a[href="/new/athletes"]').text()).toContain('home.to_athletes')
     expect(wrapper.get('a[href="/new/statistics"]').text()).toContain('home.to_statistics')
     expect(wrapper.get('a[href="/new/records"]').text()).toContain('home.to_records')
     expect(wrapper.text()).not.toContain('home.not_available')
-    expect(wrapper.text()).not.toContain('home.info_description')
-  })
-
-  it('shows the information section only after an authenticated response', async () => {
-    const app = useAppStore()
-    app.setUserInfo(authenticatedUser)
-    const wrapper = mountComponent()
-
-    expect(wrapper.text()).not.toContain('home.info_description')
-    app.userStatus = 'ready'
-    await wrapper.vm.$nextTick()
-    expect(wrapper.text()).toContain('home.info_description')
-    app.userStatus = 'error'
-    await wrapper.vm.$nextTick()
-    expect(wrapper.text()).not.toContain('home.info_description')
+    expect(wrapper.get('a[href="/new/info"]').text()).toContain('home.to_info')
   })
 })

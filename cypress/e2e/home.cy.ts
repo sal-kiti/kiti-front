@@ -9,7 +9,7 @@ describe('Home page', () => {
 
     cy.title().should('eq', 'Home | Kiti')
     cy.get('h1').should('contain.text', 'Competition and statistics service Kiti')
-    cy.get('main section').should('have.length', 5)
+    cy.get('main section').should('have.length', 6)
     cy.contains('main a', 'Go to records').should('be.visible')
     cy.contains('a', 'Go to events').should(
       'have.attr',
@@ -38,7 +38,7 @@ describe('Home page', () => {
     )
   })
 
-  it('shows the information section for an authenticated user and switches language', () => {
+  it('shows the information section and switches language', () => {
     cy.viewport(1200, 800)
     cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('user')
     cy.appVisit('/')

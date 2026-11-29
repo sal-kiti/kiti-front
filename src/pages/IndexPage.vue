@@ -16,18 +16,10 @@
       <p v-else>{{ $t('home.not_available') }}</p>
     </section>
 
-    <section v-if="app.userStatus === 'ready' && app.user.is_authenticated">
-      <h2 class="heading-background bg-secondary">{{ $t('info') }}</h2>
-      <p>{{ $t('home.info_description') }}</p>
-      <p>{{ $t('home.not_available') }}</p>
-    </section>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { useAppStore } from '@/stores/app'
-
-const app = useAppStore()
 const sections = [
   {
     title: 'event.title',
@@ -63,6 +55,13 @@ const sections = [
     description: 'home.athletes_description',
     to: '/athletes',
     linkLabel: 'home.to_athletes',
+  },
+  {
+    title: 'info',
+    count: 1,
+    description: 'home.info_description',
+    to: '/info',
+    linkLabel: 'home.to_info',
   },
 ]
 </script>

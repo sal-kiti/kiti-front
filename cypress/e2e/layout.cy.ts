@@ -15,11 +15,10 @@ describe('Main Layout', () => {
   })
 
   it('displays the menu items', () => {
-    const menuItems = ['Events', 'Competitions', 'Statistics', 'Records', 'Athletes']
+    const menuItems = ['Events', 'Competitions', 'Statistics', 'Records', 'Athletes', 'Info']
     menuItems.forEach((item) => {
       cy.contains(item).should('be.visible')
     })
-    cy.get('nav').contains('Info').should('not.exist')
   })
 
   it('displays the language switcher', () => {
