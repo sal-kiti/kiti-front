@@ -81,7 +81,7 @@ describe('StatisticsResults', () => {
     const wrapper = mountResults()
     await flushPromises()
     expect(wrapper.text()).toContain('stats.team: Team A')
-    expect(wrapper.text()).toContain('Lee Roe')
+    expect(wrapper.find('a[href="/athletes/5"]').text()).toBe('Lee Roe')
   })
 
   it('shows grouped results with the club and average', async () => {
@@ -93,6 +93,26 @@ describe('StatisticsResults', () => {
     expect(wrapper.text()).toContain('ABC')
     expect(wrapper.text()).toContain('(100,000)')
     expect(wrapper.find('a[href^="/competitions"]').exists()).toBe(false)
+  })
+
+  it('opens the competition, or the athlete for grouped rows, when a row is clicked', async () => {
+    const push = vi.spyOn(router, 'push').mockResolvedValue(undefined)
+    getStatistics.mockResolvedValue(pageOf([row(1, '100')]))
+    const wrapper = mountResults()
+    await flushPromises()
+    await wrapper.find('tbody tr').trigger('click')
+    expect(push).toHaveBeenCalledWith({ name: 'competition-details', params: { id: 1 } })
+    getStatistics.mockResolvedValue(
+      pageOf([{ id: 1, athlete, result: '300' } as unknown as StatisticsResult]),
+    )
+    const grouped = mountResults({ sport: 1, limit: 2, group_results: 3 })
+    await flushPromises()
+    await grouped.find('tbody tr').trigger('click')
+    expect(push).toHaveBeenLastCalledWith({
+      name: 'athlete-details',
+      params: { id: athlete.id },
+    })
+    push.mockRestore()
   })
 
   it('shows the empty state', async () => {

@@ -40,6 +40,7 @@
                     ><router-link
                       v-if="result.athlete && !result.team"
                       :to="{ name: 'athlete-details', params: { id: result.athlete.id } }"
+                      class="internal-link"
                       @click.stop
                     >
                       {{ result.first_name }} {{ result.last_name }}
@@ -47,7 +48,13 @@
                     <template v-else>{{ result.first_name }} {{ result.last_name }}</template>
                     <ul v-if="result.team && result.team_members.length">
                       <li v-for="member in result.team_members" :key="member.id">
-                        {{ member.first_name }} {{ member.last_name }}
+                        <router-link
+                          class="internal-link"
+                          :to="{ name: 'athlete-details', params: { id: member.id } }"
+                          @click.stop
+                        >
+                          {{ member.first_name }} {{ member.last_name }}
+                        </router-link>
                       </li>
                     </ul>
                   </template>

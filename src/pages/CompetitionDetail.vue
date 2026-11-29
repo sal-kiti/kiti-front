@@ -36,7 +36,10 @@
         <div v-if="competition.event && competition.event_info">
           <dt>{{ $t('event.title', 1) }}</dt>
           <dd>
-            <router-link :to="{ name: 'event-details', params: { id: competition.event } }">
+            <router-link
+              class="internal-link"
+              :to="{ name: 'event-details', params: { id: competition.event } }"
+            >
               {{ competition.event_info.name }}
             </router-link>
           </dd>
