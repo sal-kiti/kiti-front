@@ -28,7 +28,12 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="result in block.results" :key="result.id">
+              <tr
+                v-for="result in block.results"
+                :key="result.id"
+                class="result-row"
+                @click="selected = result"
+              >
                 <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
                   <template v-if="column.name === 'athlete'">
                     <span v-if="result.team">{{ $t('results.team') }}: </span
@@ -44,6 +49,17 @@
                     {{ result.info }} {{ formatRecords(result) }}
                     <span v-if="result.approved === false">({{ $t('results.unconfirmed') }})</span>
                   </template>
+                  <q-btn
+                    v-else-if="column.name === 'detail'"
+                    flat
+                    dense
+                    no-caps
+                    color="primary"
+                    class="details-link"
+                    :label="$t('results.details')"
+                    :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
+                    @click="selected = result"
+                  />
                   <template v-else-if="column.name === 'pos'">
                     <div>{{ $t('results.kneeling') }}</div>
                     <div>{{ $t('results.prone') }}</div>
@@ -63,6 +79,11 @@
         </div>
       </section>
     </template>
+    <CompetitionResultDetail
+      :result="selected"
+      :sections="detailSections"
+      @close="selected = null"
+    />
   </section>
 </template>
 
@@ -73,6 +94,8 @@ import { getCompetitionResults, type CompetitionResult } from '@/services/kiti/r
 import { getCompetitionLayout } from '@/services/kiti/competitions'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
+import { formatRecords, formatResult, partialValue, resultTitle } from '@/utils/results'
+import CompetitionResultDetail from '@/components/CompetitionResultDetail.vue'
 
 const props = defineProps<{ competitionId: number; layoutType: number; sportId?: number | null }>()
 const { locale, t } = useI18n()
@@ -115,24 +138,6 @@ const groups = computed(() => {
   }))
 })
 
-function partialValue(result: CompetitionResult, name: string) {
-  const match = /^(.*)-(\d+)$/.exec(name)
-  if (!match) return ''
-  const partial = result.partial.find(
-    (item) => item.type.abbreviation === match[1] && item.order === Number(match[2]),
-  )
-  if (!partial) return ''
-  if (partial.text) return partial.text
-  if (partial.value == null) return ''
-  const value = Number(partial.value)
-  return Number.isFinite(value)
-    ? (Number.isInteger(partial.decimals)
-        ? value.toFixed(partial.decimals)
-        : String(value)
-      ).replace('.', ',')
-    : ''
-}
-
 function cellValue(result: CompetitionResult, name: string): string | number {
   if (name.includes('-')) return partialValue(result, name)
   switch (name) {
@@ -168,6 +173,7 @@ function columnLabel(column: Layout) {
     result: 'results.result',
     pos: 'results.position',
     info: 'results.info',
+    detail: 'results.details',
   }
   return labels[column.name] ? t(labels[column.name]!) : column.label
 }
@@ -225,7 +231,6 @@ function blocksForGroup(items: CompetitionResult[]) {
     const columns = blockFields.filter(
       (field) =>
         field.row === 1 &&
-        field.name !== 'detail' &&
         (!field.name.includes('-') ||
           rows.some((item) =>
             item.partial.some((p) => `${p.type.abbreviation}-${p.order}` === field.name),
@@ -254,39 +259,26 @@ function blocksForGroup(items: CompetitionResult[]) {
   })
 }
 
+const selected = ref<CompetitionResult | null>(null)
+
+const detailSections = computed(() => {
+  const fields = layout.value.length ? layout.value : defaultLayout
+  return fields
+    .filter((field) => field.block === 0)
+    .map((block, index) => ({
+      label: block.label,
+      rows: fields
+        .filter((field) => field.block === index + 1 && field.order)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    }))
+    .filter((section) => section.rows.length > 0)
+})
+
 const displayGroups = computed(() =>
   groups.value
     .map((group) => ({ name: group.name, blocks: blocksForGroup(group.results) }))
     .filter((group) => group.blocks.length > 0),
 )
-
-function formatResult(result: CompetitionResult) {
-  const value = result.result
-  const number = value == null || value === '' ? '' : Number(value)
-  const formatted =
-    number === '' || !Number.isFinite(number)
-      ? ''
-      : (Number.isInteger(result.decimals)
-          ? number.toFixed(result.decimals)
-          : String(number)
-        ).replace('.', ',')
-  return result.result_code && formatted
-    ? `${result.result_code} (${formatted})`
-    : result.result_code || formatted
-}
-
-function formatRecords(result: CompetitionResult) {
-  return [
-    ...new Set(
-      result.record
-        .filter((record) => record.date_end === null)
-        .map((record) => {
-          const label = `${record.level} ${record.category}`
-          return record.approved ? label : `(${label})`
-        }),
-    ),
-  ].join(', ')
-}
 
 async function loadResults() {
   const request = ++generation
@@ -335,6 +327,15 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.result-row {
+  cursor: pointer;
+}
+.result-row:hover {
+  background: rgb(128 128 128 / 12%);
+}
+.details-link :deep(.q-btn__content) {
+  text-decoration: underline;
+}
 .results-table {
   overflow-x: auto;
 }

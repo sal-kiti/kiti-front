@@ -132,7 +132,7 @@ describe('Competition detail status', () => {
     cy.contains('h3', 'W').should('be.visible')
     cy.contains('td', 'Ada Example').should('be.visible')
     cy.contains('td', '123,5').should('be.visible')
-    cy.contains('Result details and management are not yet available.').should('be.visible')
+    cy.contains('Result management is not yet available.').should('be.visible')
     cy.document()
       .its('documentElement')
       .should(($html) => {
