@@ -76,3 +76,13 @@
   white-space: nowrap;
   border: 0;
 }
+
+body.body--dark {
+  color-scheme: dark;
+
+  select,
+  select option {
+    background-color: $dark;
+    color: #fff;
+  }
+}
