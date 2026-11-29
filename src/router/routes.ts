@@ -40,6 +40,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'statistics' },
       },
       {
+        path: 'records',
+        name: 'record-search',
+        component: () => import('@/pages/RecordSearch.vue'),
+        meta: { titleKey: 'record', titleCount: 2 },
+      },
+      {
         path: 'athletes',
         name: 'athlete-search',
         component: () => import('@/pages/AthleteSearch.vue'),

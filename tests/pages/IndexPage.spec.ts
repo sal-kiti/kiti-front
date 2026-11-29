@@ -38,12 +38,8 @@ describe('IndexPage.vue', () => {
     expect(wrapper.get('a[href="/new/competitions"]').text()).toContain('home.to_competitions')
     expect(wrapper.get('a[href="/new/athletes"]').text()).toContain('home.to_athletes')
     expect(wrapper.get('a[href="/new/statistics"]').text()).toContain('home.to_statistics')
-    expect(
-      wrapper
-        .findAll('section')
-        .filter((section) => section.text().includes('home.not_available'))
-        .map((section) => section.find('h2').text()),
-    ).toEqual(['Records'])
+    expect(wrapper.get('a[href="/new/records"]').text()).toContain('home.to_records')
+    expect(wrapper.text()).not.toContain('home.not_available')
     expect(wrapper.text()).not.toContain('home.info_description')
   })
 

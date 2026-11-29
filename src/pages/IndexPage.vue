@@ -50,7 +50,13 @@ const sections = [
     to: '/statistics',
     linkLabel: 'home.to_statistics',
   },
-  { title: 'record', count: 2, description: 'home.records_description' },
+  {
+    title: 'record',
+    count: 2,
+    description: 'home.records_description',
+    to: '/records',
+    linkLabel: 'home.to_records',
+  },
   {
     title: 'athlete',
     count: 2,

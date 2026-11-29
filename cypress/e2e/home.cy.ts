@@ -10,7 +10,7 @@ describe('Home page', () => {
     cy.title().should('eq', 'Home | Kiti')
     cy.get('h1').should('contain.text', 'Competition and statistics service Kiti')
     cy.get('main section').should('have.length', 5)
-    cy.contains('main', 'Not yet available in this version.').should('be.visible')
+    cy.contains('main a', 'Go to records').should('be.visible')
     cy.contains('a', 'Go to events').should(
       'have.attr',
       'href',
