@@ -111,7 +111,8 @@ describe('MainLayout.vue', () => {
     expect(buttons.some((button) => button.props('to') === '/competitions')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/statistics')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/athletes')).toBe(true)
-    expect(buttons.filter((button) => button.props('disable'))).toHaveLength(1)
+    expect(buttons.some((button) => button.props('to') === '/records')).toBe(true)
+    expect(buttons.filter((button) => button.props('disable'))).toHaveLength(0)
   })
 
   it('shows login actions and hides desktop logout when the user is not authenticated', () => {

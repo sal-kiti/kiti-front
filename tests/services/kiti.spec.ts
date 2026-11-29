@@ -27,6 +27,7 @@ import {
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
 import { getCompetitionResults } from '@/services/kiti/results'
+import { getRecordLevels, getRecords } from '@/services/kiti/records'
 import { getAthlete, getAthleteResults, getAthletes } from '@/services/kiti/athletes'
 import {
   getCategories,
@@ -249,5 +250,35 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenLastCalledWith('athletes/5/')
     await getAthleteResults(5)
     expect(get).toHaveBeenLastCalledWith('resultlist/', { params: { athlete: 5 } })
+  })
+
+  it('requests record levels and filtered records', async () => {
+    get.mockResolvedValue({ data: { count: 0, results: [] } })
+    await getRecordLevels()
+    expect(get).toHaveBeenLastCalledWith('recordlevels/', { params: { limit: 500, offset: 0 } })
+    await getRecords({
+      sport: 1,
+      level: 2,
+      category: [3, 4],
+      type: [5],
+      approved: false,
+      historical: false,
+    })
+    expect(get).toHaveBeenLastCalledWith('recordlist/', {
+      params: {
+        sport: 1,
+        historical: false,
+        level: 2,
+        category: '3,4',
+        type: '5',
+        approved: false,
+        limit: 500,
+        offset: 0,
+      },
+    })
+    await getRecords({ sport: 1, historical: true })
+    expect(get).toHaveBeenLastCalledWith('recordlist/', {
+      params: { sport: 1, historical: true, limit: 500, offset: 0 },
+    })
   })
 })
