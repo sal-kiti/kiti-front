@@ -27,6 +27,12 @@ import {
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
 import { getCompetitionResults } from '@/services/kiti/results'
+import {
+  getCategories,
+  getOrganizations,
+  getStatistics,
+  getStatisticsCompetitionTypes,
+} from '@/services/kiti/statistics'
 
 describe('Kiti services', () => {
   beforeEach(() => {
@@ -176,5 +182,59 @@ describe('Kiti services', () => {
     await expect(eventsAPI.getEvents()).rejects.toBe(error)
     get.mockRejectedValueOnce(error)
     await expect(getCurrentUser()).rejects.toBe(error)
+  })
+
+  it('sends statistics filters as the backend expects', async () => {
+    const data = { count: 0, page: 1, limit: 25, num_page: 0, results: [] }
+    get.mockResolvedValue({ data })
+    await expect(
+      getStatistics({
+        sport: 1,
+        category: [2, 3],
+        level: [4],
+        type: [5],
+        organization: [6],
+        approved: true,
+        trial: true,
+        external: true,
+        group_results: 2,
+        page: 3,
+      }),
+    ).resolves.toEqual(data)
+    expect(get).toHaveBeenCalledWith('resultlist/', {
+      params: {
+        sport: 1,
+        group_results: 2,
+        page: 3,
+        'fields!': 'partial',
+        category: '2,3',
+        level: '4',
+        type: '5',
+        organization: '6',
+        approved: 1,
+        trial: 1,
+        external: 1,
+      },
+    })
+    await getStatistics({ sport: 1 })
+    expect(get).toHaveBeenLastCalledWith('resultlist/', {
+      params: { sport: 1, 'fields!': 'partial' },
+    })
+  })
+
+  it('loads statistics reference data with the supported filters', async () => {
+    get.mockResolvedValue({ data: { count: 1, results: [{ id: 1 }] } })
+    await getCategories(7)
+    expect(get).toHaveBeenLastCalledWith('categories/', {
+      params: { sport: 7, limit: 500, offset: 0 },
+    })
+    await getStatisticsCompetitionTypes(7)
+    expect(get).toHaveBeenLastCalledWith('competitiontypes/', {
+      params: { sport: 7, limit: 500, offset: 0 },
+    })
+    await getOrganizations()
+    expect(get).toHaveBeenLastCalledWith('organizations/', {
+      params: { external: false, historical: false, limit: 500, offset: 0 },
+    })
   })
 })

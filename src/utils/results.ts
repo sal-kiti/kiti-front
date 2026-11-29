@@ -18,16 +18,15 @@ export function partialValue(result: CompetitionResult, name: string) {
     : ''
 }
 
+/** Formats a decimal string with the given decimals and a comma separator. */
+export function formatDecimal(value: string | number | null | undefined, decimals?: number) {
+  const number = value == null || value === '' ? NaN : Number(value)
+  if (!Number.isFinite(number)) return ''
+  return (Number.isInteger(decimals) ? number.toFixed(decimals) : String(number)).replace('.', ',')
+}
+
 export function formatResult(result: CompetitionResult) {
-  const value = result.result
-  const number = value == null || value === '' ? '' : Number(value)
-  const formatted =
-    number === '' || !Number.isFinite(number)
-      ? ''
-      : (Number.isInteger(result.decimals)
-          ? number.toFixed(result.decimals)
-          : String(number)
-        ).replace('.', ',')
+  const formatted = formatDecimal(result.result, result.decimals)
   return result.result_code && formatted
     ? `${result.result_code} (${formatted})`
     : result.result_code || formatted

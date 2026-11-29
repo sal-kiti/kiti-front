@@ -14,6 +14,7 @@ function mountComponent() {
     routes: [
       { path: '/events', component: {} },
       { path: '/competitions', component: {} },
+      { path: '/statistics', component: {} },
     ],
   })
   return mountWithDefaults(IndexPage, { global: { plugins: [router] } })
@@ -34,10 +35,11 @@ describe('IndexPage.vue', () => {
     expect(wrapper.findAll('section')).toHaveLength(5)
     expect(wrapper.get('a[href="/new/events"]').text()).toContain('home.to_events')
     expect(wrapper.get('a[href="/new/competitions"]').text()).toContain('home.to_competitions')
+    expect(wrapper.get('a[href="/new/statistics"]').text()).toContain('home.to_statistics')
     expect(
       wrapper
         .findAll('section')
-        .slice(2)
+        .slice(3)
         .every((section) => section.text().includes('home.not_available')),
     ).toBe(true)
     expect(wrapper.text()).not.toContain('home.info_description')
