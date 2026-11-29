@@ -51,8 +51,7 @@
             <thead>
               <tr>
                 <th scope="col">{{ $t('athlete_page.sport_id') }}</th>
-                <th scope="col">{{ $t('results.first_name') }}</th>
-                <th scope="col">{{ $t('results.last_name') }}</th>
+                <th scope="col">{{ $t('name') }}</th>
                 <th scope="col">{{ $t('stats.club') }}</th>
               </tr>
             </thead>
@@ -64,13 +63,13 @@
                 @click="open(athlete.id)"
               >
                 <td>{{ athlete.sport_id }}</td>
-                <td>{{ athlete.first_name }}</td>
                 <td>
                   <router-link
+                    class="internal-link"
                     :to="{ name: 'athlete-details', params: { id: athlete.id } }"
                     @click.stop
                   >
-                    {{ athlete.last_name }}
+                    {{ athlete.first_name }} {{ athlete.last_name }}
                   </router-link>
                 </td>
                 <td>{{ athlete.organization_info.name }}</td>

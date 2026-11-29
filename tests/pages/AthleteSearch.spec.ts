@@ -57,7 +57,7 @@ describe('AthleteSearch', () => {
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ search: 'ada', limit: '10', load: '1' })
     expect(getAthletes).toHaveBeenCalledWith({ search: 'ada', limit: 10, page: 1 })
-    expect(wrapper.find('a[href="/athletes/7"]').text()).toBe('Example')
+    expect(wrapper.find('a[href="/athletes/7"]').text()).toBe('Ada Example')
     await wrapper.find('tbody tr').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/athletes/7')

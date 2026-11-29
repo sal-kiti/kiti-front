@@ -35,12 +35,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, index) in rows" :key="row.id">
+            <tr v-for="(row, index) in rows" :key="row.id" class="clickable-row" @click="open(row)">
               <td>{{ rank(index) }}</td>
               <td>
                 <router-link
                   v-if="row.athlete"
+                  class="internal-link"
                   :to="{ name: 'athlete-details', params: { id: row.athlete.id } }"
+                  @click.stop
                 >
                   {{ row.athlete.first_name }} {{ row.athlete.last_name }}
                 </router-link>
@@ -48,7 +50,13 @@
                   {{ $t('stats.team') }}: {{ row.last_name }}
                   <ul v-if="row.team_members?.length">
                     <li v-for="member in row.team_members" :key="member.id">
-                      {{ member.first_name }} {{ member.last_name }}
+                      <router-link
+                        class="internal-link"
+                        :to="{ name: 'athlete-details', params: { id: member.id } }"
+                        @click.stop
+                      >
+                        {{ member.first_name }} {{ member.last_name }}
+                      </router-link>
                     </li>
                   </ul>
                 </template>
@@ -69,7 +77,9 @@
                 <td class="gt-sm">{{ row.competition.level_info.abbreviation }}</td>
                 <td class="gt-md">
                   <router-link
+                    class="internal-link"
                     :to="{ name: 'competition-details', params: { id: row.competition.id } }"
+                    @click.stop
                   >
                     {{ row.competition.name }}
                   </router-link>
@@ -109,6 +119,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import EventDateRange from '@/components/EventDateRange.vue'
 import {
   getStatistics,
@@ -119,6 +130,7 @@ import { formatDecimal } from '@/utils/results'
 
 const props = defineProps<{ query: StatisticsQuery }>()
 const { locale } = useI18n()
+const router = useRouter()
 const rows = ref<StatisticsResult[]>([])
 const count = ref(0)
 const page = ref(1)
@@ -127,6 +139,14 @@ const error = ref(false)
 const pageSize = computed(() => props.query.limit ?? 25)
 const grouped = computed(() => !!props.query.group_results)
 let generation = 0
+
+function open(row: StatisticsResult) {
+  if (row.competition) {
+    void router.push({ name: 'competition-details', params: { id: row.competition.id } })
+  } else if (row.athlete) {
+    void router.push({ name: 'athlete-details', params: { id: row.athlete.id } })
+  }
+}
 
 /** Tied results share the rank shown on their first row. */
 function rank(index: number) {
@@ -185,6 +205,12 @@ td {
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid currentColor;
+}
+.clickable-row {
+  cursor: pointer;
+}
+.clickable-row:hover {
+  background: rgb(128 128 128 / 12%);
 }
 ul {
   margin: 0;
