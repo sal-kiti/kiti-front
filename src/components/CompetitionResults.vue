@@ -37,8 +37,14 @@
                 <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
                   <template v-if="column.name === 'athlete'">
                     <span v-if="result.team">{{ $t('results.team') }}: </span
-                    >{{ result.first_name }}
-                    {{ result.last_name }}
+                    ><router-link
+                      v-if="result.athlete && !result.team"
+                      :to="{ name: 'athlete-details', params: { id: result.athlete.id } }"
+                      @click.stop
+                    >
+                      {{ result.first_name }} {{ result.last_name }}
+                    </router-link>
+                    <template v-else>{{ result.first_name }} {{ result.last_name }}</template>
                     <ul v-if="result.team && result.team_members.length">
                       <li v-for="member in result.team_members" :key="member.id">
                         {{ member.first_name }} {{ member.last_name }}

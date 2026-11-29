@@ -1,0 +1,96 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { AxiosError } from 'axios'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mountWithDefaults } from '../support/mount'
+import { mockLocale } from '../support/i18n'
+
+const { getAthlete } = vi.hoisted(() => ({ getAthlete: vi.fn() }))
+vi.mock('@/services/kiti/athletes', () => ({ getAthlete }))
+vi.mock('@/components/AthleteResults.vue', () => ({
+  default: { props: ['athleteId'], template: '<div class="results">{{ athleteId }}</div>' },
+}))
+import AthleteDetail from '@/pages/AthleteDetail.vue'
+
+const athlete = {
+  id: 5,
+  first_name: 'Ada',
+  last_name: 'Example',
+  sport_id: '123',
+  organization_info: { name: 'Club' },
+  info: [
+    { id: 1, type: 'licence', value: 'L1' },
+    { id: 2, type: 'merit', value: 'M1' },
+  ],
+}
+
+async function mountPage(id: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/athletes/:id', component: AthleteDetail }],
+  })
+  await router.push(`/athletes/${id}`)
+  const wrapper = mountWithDefaults(AthleteDetail, { global: { plugins: [router] } })
+  await flushPromises()
+  return { wrapper, router }
+}
+const httpError = (status: number) =>
+  new AxiosError('x', undefined, undefined, undefined, { status } as never)
+
+enableAutoUnmount(afterEach)
+describe('AthleteDetail', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    mockLocale.value = 'en'
+  })
+
+  it('shows athlete information, licences, merits and results', async () => {
+    getAthlete.mockResolvedValue(athlete)
+    const { wrapper } = await mountPage('5')
+    expect(wrapper.find('h1').text()).toBe('Ada Example')
+    expect(wrapper.text()).toContain('123')
+    expect(wrapper.text()).toContain('Club')
+    expect(wrapper.text()).toContain('L1')
+    expect(wrapper.text()).toContain('M1')
+    expect(wrapper.find('.results').text()).toBe('5')
+    expect(getAthlete).toHaveBeenCalledWith(5)
+  })
+
+  it('hides optional fields when absent', async () => {
+    getAthlete.mockResolvedValue({ ...athlete, sport_id: null, info: [] })
+    const { wrapper } = await mountPage('5')
+    expect(wrapper.text()).not.toContain('athlete_page.licences')
+    expect(wrapper.text()).not.toContain('athlete_page.merits')
+    expect(wrapper.text()).not.toContain('athlete_page.sport_id')
+  })
+
+  it('shows not found for invalid ids and 404 responses', async () => {
+    const invalid = await mountPage('abc')
+    expect(invalid.wrapper.text()).toContain('error_404')
+    expect(getAthlete).not.toHaveBeenCalled()
+    getAthlete.mockRejectedValue(httpError(404))
+    const missing = await mountPage('9')
+    expect(missing.wrapper.text()).toContain('error_404')
+  })
+
+  it('shows a retryable error', async () => {
+    getAthlete.mockRejectedValueOnce(httpError(500)).mockResolvedValueOnce(athlete)
+    const { wrapper } = await mountPage('5')
+    expect(wrapper.find('[role="alert"]').text()).toContain('error_loading')
+    await wrapper.find('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('h1').text()).toBe('Ada Example')
+  })
+
+  it('reloads on locale change and when the id changes', async () => {
+    getAthlete.mockResolvedValue(athlete)
+    const { wrapper, router } = await mountPage('5')
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(getAthlete).toHaveBeenCalledTimes(2)
+    await router.push('/athletes/6')
+    await flushPromises()
+    expect(getAthlete).toHaveBeenLastCalledWith(6)
+    expect(wrapper.exists()).toBe(true)
+  })
+})

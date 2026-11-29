@@ -37,7 +37,10 @@ const pageOf = (results: StatisticsResult[], count = results.length): Statistics
 
 const router = createRouter({
   history: createMemoryHistory(),
-  routes: [{ path: '/competitions/:id', name: 'competition-details', component: {} }],
+  routes: [
+    { path: '/competitions/:id', name: 'competition-details', component: {} },
+    { path: '/athletes/:id', name: 'athlete-details', component: {} },
+  ],
 })
 const mountResults = (query: Record<string, unknown> = { sport: 1, limit: 2 }) =>
   mountWithDefaults(StatisticsResults, {
@@ -60,7 +63,8 @@ describe('StatisticsResults', () => {
     const cells = wrapper.findAll('tbody tr').map((tr) => tr.find('td').text())
     expect(cells).toEqual(['1', '', '3'])
     expect(wrapper.text()).toContain('100,5')
-    expect(wrapper.find('a').text()).toBe('Test competition')
+    expect(wrapper.find('a[href="/competitions/1"]').text()).toBe('Test competition')
+    expect(wrapper.find('a[href="/athletes/1"]').text()).toBe('Ada Example')
     expect(getStatistics).toHaveBeenCalledWith({ sport: 1, limit: 2, page: 1 })
   })
 
@@ -88,7 +92,7 @@ describe('StatisticsResults', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('ABC')
     expect(wrapper.text()).toContain('(100,000)')
-    expect(wrapper.find('a').exists()).toBe(false)
+    expect(wrapper.find('a[href^="/competitions"]').exists()).toBe(false)
   })
 
   it('shows the empty state', async () => {
