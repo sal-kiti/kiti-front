@@ -215,6 +215,84 @@ describe('CompetitionResults', () => {
     expect(tables[1]!.text()).toContain('Winner')
   })
 
+  it('opens result details with ordered block rows and closes them', async () => {
+    getLayout.mockResolvedValueOnce([
+      field(1, 0, 1, 0, 'nolimit', 'preliminary'),
+      field(2, 1, 1, 1, 'athlete'),
+      field(3, 1, 1, 2, 'detail'),
+      { ...field(4, 1, 2, 1, 'part-1', 'Series B'), order: 2 },
+      { ...field(5, 1, 2, 2, 'result', 'Total'), order: 1 },
+    ])
+    getResults.mockResolvedValueOnce([
+      {
+        ...result,
+        info: 'Note',
+        partial: [
+          {
+            id: 1,
+            type: { id: 1, name: 'Series', abbreviation: 'part' },
+            order: 1,
+            value: '9',
+            decimals: 0,
+          },
+        ],
+      },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, layoutType: 4 },
+    })
+    await flushPromises()
+    const button = wrapper.find('tbody button')
+    expect(button.attributes('aria-label')).toBe('results.details: Ada Example')
+    await wrapper.find('tbody tr').trigger('click')
+    const body = document.body.textContent ?? ''
+    expect(body).toContain('Ada')
+    expect(body).toContain('Note')
+    expect(body.indexOf('Total')).toBeLessThan(body.indexOf('Series B'))
+    expect(body).toContain('123,5')
+    const close = [...document.querySelectorAll('button')].find((item) =>
+      item.textContent?.includes('results.close'),
+    )
+    close?.click()
+    await flushPromises()
+    expect(document.body.textContent).not.toContain('Series B')
+  })
+
+  it('shows team members and translated block titles in team result details', async () => {
+    getLayout.mockResolvedValueOnce([
+      field(1, 0, 1, 0, 'nolimit', 'preliminary'),
+      field(2, 1, 1, 1, 'athlete'),
+      field(3, 1, 1, 2, 'detail'),
+      { ...field(4, 1, 2, 1, 'result'), order: 1 },
+      field(5, 0, 1, 1, 'fin', 'Finals'),
+      { ...field(6, 2, 2, 1, 'fin-1', 'Final score'), order: 1 },
+    ])
+    getResults.mockResolvedValueOnce([
+      {
+        ...result,
+        team: true,
+        last_name: 'ABC',
+        approved: false,
+        organization: null,
+        category: null,
+        position: null,
+        team_members: [{ id: 7, first_name: 'Lee', last_name: 'Example' }],
+      },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, layoutType: 4 },
+    })
+    await flushPromises()
+    await wrapper.find('tbody button').trigger('click')
+    const body = document.body.textContent ?? ''
+    expect(body).toContain('results.team: ABC')
+    expect(body).toContain('Lee Example')
+    expect(body).toContain('results.preliminary')
+    expect(body).not.toContain('results.final')
+    expect(body).not.toContain('Final score')
+    expect(body).toContain('results.unconfirmed')
+  })
+
   it('reports layout errors and retries without showing a misleading fallback', async () => {
     getLayout.mockRejectedValueOnce(new Error('offline'))
     const wrapper = mountWithDefaults(CompetitionResults, {
