@@ -27,6 +27,7 @@ import {
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
 import { getCompetitionResults } from '@/services/kiti/results'
+import { getAthlete, getAthleteResults, getAthletes } from '@/services/kiti/athletes'
 import {
   getCategories,
   getOrganizations,
@@ -236,5 +237,17 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenLastCalledWith('organizations/', {
       params: { external: false, historical: false, limit: 500, offset: 0 },
     })
+  })
+
+  it('requests athletes, an athlete and athlete results', async () => {
+    get.mockResolvedValue({ data: 'x' })
+    await expect(getAthletes({ search: 'ada', limit: 10, page: 2 })).resolves.toBe('x')
+    expect(get).toHaveBeenLastCalledWith('athletes/', {
+      params: { search: 'ada', limit: 10, page: 2 },
+    })
+    await getAthlete(5)
+    expect(get).toHaveBeenLastCalledWith('athletes/5/')
+    await getAthleteResults(5)
+    expect(get).toHaveBeenLastCalledWith('resultlist/', { params: { athlete: 5 } })
   })
 })

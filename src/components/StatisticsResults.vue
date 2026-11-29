@@ -38,9 +38,12 @@
             <tr v-for="(row, index) in rows" :key="row.id">
               <td>{{ rank(index) }}</td>
               <td>
-                <template v-if="row.athlete">
+                <router-link
+                  v-if="row.athlete"
+                  :to="{ name: 'athlete-details', params: { id: row.athlete.id } }"
+                >
                   {{ row.athlete.first_name }} {{ row.athlete.last_name }}
-                </template>
+                </router-link>
                 <template v-else>
                   {{ $t('stats.team') }}: {{ row.last_name }}
                   <ul v-if="row.team_members?.length">
