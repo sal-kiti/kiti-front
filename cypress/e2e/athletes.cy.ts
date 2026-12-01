@@ -1,5 +1,5 @@
 import { fakeCompetition } from '../../tests/fixtures/competitions'
-import { authenticatedUser } from '../../tests/fixtures/users'
+import { authenticatedUser, staffUser } from '../../tests/fixtures/users'
 
 const athlete = {
   id: 7,
@@ -94,5 +94,28 @@ describe('Athletes', () => {
         cy.get('th[aria-sort="ascending"]').should('contain.text', 'Event')
         cy.get('tbody tr').first().should('contain.text', 'Annual event')
       })
+  })
+
+  it('shows backend admin links to staff in edit mode on search and profile', () => {
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
+    cy.intercept('GET', '**/api/eventcontacts/?*', { count: 0, results: [] })
+    cy.appVisit('/athletes?search=ada&load=1')
+    cy.wait(['@staff', '@search'])
+    cy.get('a[aria-label="Admin: Ada Example"]').should('not.exist')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.get('a[aria-label="Admin: Ada Example"]').should(
+      'have.attr',
+      'href',
+      'http://localhost:8000/admin/results/athlete/7/change/',
+    )
+    cy.contains('table a', 'Ada Example').click()
+    cy.wait('@athlete')
+    cy.get('a[aria-label="Admin: Ada Example"]').should(
+      'have.attr',
+      'href',
+      'http://localhost:8000/admin/results/athlete/7/change/',
+    )
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.get('a[aria-label="Admin: Ada Example"]').should('not.exist')
   })
 })

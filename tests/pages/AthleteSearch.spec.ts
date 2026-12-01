@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
-import { resetStoreMock, setMockUser } from '../support/stores'
-import { unauthenticatedUser } from '../fixtures/users'
+import { resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
+import { staffUser, unauthenticatedUser } from '../fixtures/users'
 
 const { getAthletes } = vi.hoisted(() => ({ getAthletes: vi.fn() }))
 vi.mock('@/services/kiti/athletes', () => ({ getAthletes }))
@@ -74,6 +74,17 @@ describe('AthleteSearch', () => {
     const { wrapper } = await mountPage('/athletes?search=ada&info=merit&load=1')
     expect(getAthletes).toHaveBeenCalledWith({ search: 'ada', limit: 10, page: 1 })
     expect(wrapper.text()).not.toContain('athlete_page.info_filter')
+  })
+
+  it('offers the admin link in staff edit mode without navigating the result row', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    const { wrapper, router } = await mountPage('/athletes?search=ada&load=1')
+    const link = wrapper.find('a[href$="/admin/results/athlete/7/change/"]')
+    expect(link.exists()).toBe(true)
+    link.element.addEventListener('click', (event) => event.preventDefault())
+    await link.trigger('click')
+    expect(router.currentRoute.value.path).toBe('/athletes')
   })
 
   it('paginates through the route', async () => {

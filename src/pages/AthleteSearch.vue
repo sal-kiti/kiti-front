@@ -62,7 +62,14 @@
                 class="athlete-row"
                 @click="open(athlete.id)"
               >
-                <td>{{ athlete.sport_id }}</td>
+                <td>
+                  {{ athlete.sport_id }}
+                  <AthleteAdminLink
+                    :athlete-id="athlete.id"
+                    :name="`${athlete.first_name} ${athlete.last_name}`"
+                    class="q-ml-sm"
+                  />
+                </td>
                 <td>
                   <router-link
                     class="internal-link"
@@ -105,6 +112,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getAthletes, type Athlete, type AthleteQuery } from '@/services/kiti/athletes'
 import { useAppStore } from '@/stores/app'
+import AthleteAdminLink from '@/components/AthleteAdminLink.vue'
 
 const limitOptions = ['10', '25', '50', '100']
 const route = useRoute()

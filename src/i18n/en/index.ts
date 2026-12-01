@@ -197,6 +197,8 @@ export default {
     historical: 'Historical',
   },
   athlete_page: {
+    admin: 'Admin',
+    admin_for: 'Admin: {name}',
     search_label: 'Name or sport ID',
     search_hint: 'Search by first name, last name or sport ID.',
     info_filter: 'Athlete information',
