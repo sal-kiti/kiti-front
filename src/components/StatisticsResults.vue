@@ -1,6 +1,9 @@
 <template>
   <section aria-labelledby="statistics-results-heading" :aria-busy="loading">
-    <h2 id="statistics-results-heading">{{ $t('stats.results') }}</h2>
+    <h2 id="statistics-results-heading">
+      {{ $t('stats.results') }}<template v-if="title">: {{ title }}</template>
+    </h2>
+    <p v-if="description">{{ description }}</p>
     <p v-if="loading" role="status">{{ $t('stats.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
@@ -35,7 +38,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, index) in rows" :key="row.id" class="clickable-row" @click="open(row)">
+            <tr
+              v-for="(row, index) in rows"
+              :key="row.id"
+              class="clickable-row"
+              :class="{ 'highlighted-row': isHighlighted(index) }"
+              @click="open(row)"
+            >
               <td>{{ rank(index) }}</td>
               <td>
                 <router-link
@@ -67,9 +76,12 @@
                 <td>{{ row.category }}</td>
               </template>
               <td>
+                <span v-if="isHighlighted(index)" class="visually-hidden">
+                  {{ $t('stats.highlighted') }}
+                </span>
                 {{ formatDecimal(row.result, row.decimals) }}
-                <span v-if="grouped && query.group_results! > 1">
-                  ({{ formatDecimal(Number(row.result) / query.group_results!, 3) }})
+                <span v-if="groupSize > 1">
+                  ({{ formatDecimal(Number(row.result) / groupSize, 3) }})
                 </span>
               </td>
               <template v-if="!grouped && row.competition">
@@ -123,12 +135,18 @@ import { useRouter } from 'vue-router'
 import EventDateRange from '@/components/EventDateRange.vue'
 import {
   getStatistics,
+  getSavedStatistics,
   type StatisticsQuery,
   type StatisticsResult,
 } from '@/services/kiti/statistics'
 import { formatDecimal } from '@/utils/results'
 
-const props = defineProps<{ query: StatisticsQuery }>()
+const props = defineProps<{
+  query: StatisticsQuery | { savedLink: string }
+  title?: string
+  description?: string
+  highlight?: number | null
+}>()
 const { locale } = useI18n()
 const router = useRouter()
 const rows = ref<StatisticsResult[]>([])
@@ -136,9 +154,18 @@ const count = ref(0)
 const page = ref(1)
 const loading = ref(false)
 const error = ref(false)
-const pageSize = computed(() => props.query.limit ?? 25)
-const grouped = computed(() => !!props.query.group_results)
+const pageSize = ref(25)
+const groupSize = computed(() =>
+  'savedLink' in props.query
+    ? Number(new URLSearchParams(props.query.savedLink).get('group_results')) || 0
+    : (props.query.group_results ?? 0),
+)
+const grouped = computed(() => groupSize.value > 0)
 let generation = 0
+
+function isHighlighted(index: number) {
+  return props.highlight != null && (page.value - 1) * pageSize.value + index + 1 <= props.highlight
+}
 
 function open(row: StatisticsResult) {
   if (row.competition) {
@@ -151,7 +178,7 @@ function open(row: StatisticsResult) {
 /** Tied results share the rank shown on their first row. */
 function rank(index: number) {
   const previous = rows.value[index - 1]
-  if (previous && previous.result === rows.value[index]!.result) return ''
+  if (previous && previous.result === rows.value[index]!.result) return null
   return (page.value - 1) * pageSize.value + index + 1
 }
 
@@ -160,10 +187,14 @@ async function load() {
   loading.value = true
   error.value = false
   try {
-    const data = await getStatistics({ ...props.query, page: page.value })
+    const data =
+      'savedLink' in props.query
+        ? await getSavedStatistics(props.query.savedLink, page.value)
+        : await getStatistics({ ...props.query, page: page.value })
     if (request !== generation) return
     rows.value = data.results
     count.value = data.count
+    pageSize.value = data.limit
   } catch {
     if (request !== generation) return
     rows.value = []
@@ -211,6 +242,18 @@ td {
 }
 .clickable-row:hover {
   background: rgb(128 128 128 / 12%);
+}
+.highlighted-row {
+  background-color: rgb(25 118 210 / 12%);
+}
+.highlighted-row:hover {
+  background-color: rgb(25 118 210 / 20%);
+}
+:global(body.body--dark .statistics-table tr.highlighted-row) {
+  background-color: rgb(144 202 249 / 16%);
+}
+:global(body.body--dark .statistics-table tr.highlighted-row:hover) {
+  background-color: rgb(144 202 249 / 24%);
 }
 ul {
   margin: 0;

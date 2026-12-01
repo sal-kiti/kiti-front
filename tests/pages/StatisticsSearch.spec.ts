@@ -23,12 +23,22 @@ vi.mock('@/services/kiti/statistics', () => ({
 vi.mock('@/components/StatisticsResults.vue', () => ({
   default: { props: ['query'], template: '<div class="results">{{ JSON.stringify(query) }}</div>' },
 }))
+vi.mock('@/components/StatisticsLinkSave.vue', () => ({
+  default: { template: '<div class="save-link" />' },
+}))
+const { app } = vi.hoisted(() => ({
+  app: { userStatus: 'ready', user: { is_staff: false }, editMode: false },
+}))
+vi.mock('@/stores/app', () => ({ useAppStore: () => app }))
 import StatisticsSearch from '@/pages/StatisticsSearch.vue'
 
 async function mountPage(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/statistics', component: StatisticsSearch }],
+    routes: [
+      { path: '/statistics', component: StatisticsSearch },
+      { path: '/statistics/links/:id?', name: 'statistics-links', component: {} },
+    ],
   })
   await router.push(path)
   const wrapper = mountWithDefaults(StatisticsSearch, { global: { plugins: [router] } })
@@ -40,6 +50,8 @@ enableAutoUnmount(afterEach)
 describe('StatisticsSearch', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    app.user.is_staff = false
+    app.editMode = false
     mockLocale.value = 'en'
     m.getSports.mockResolvedValue([
       { id: 1, name: 'Rifle' },
@@ -49,6 +61,13 @@ describe('StatisticsSearch', () => {
     m.getCategories.mockResolvedValue([{ id: 4, name: 'Women' }])
     m.getStatisticsCompetitionTypes.mockResolvedValue([{ id: 5, name: '10m' }])
     m.getOrganizations.mockResolvedValue([{ id: 6, name: 'Club' }])
+  })
+
+  it('only offers saving searched statistics to staff in edit mode', async () => {
+    app.user.is_staff = true
+    app.editMode = true
+    const { wrapper } = await mountPage('/statistics?sport=1&load=1')
+    expect(wrapper.find('.save-link').exists()).toBe(true)
   })
 
   it('asks for a sport before showing the form', async () => {

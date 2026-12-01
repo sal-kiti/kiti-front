@@ -1,6 +1,9 @@
 <template>
   <q-page padding>
     <h1>{{ $t('statistics') }}</h1>
+    <router-link class="internal-link" :to="{ name: 'statistics-links' }">
+      {{ $t('stats.saved_links') }}
+    </router-link>
 
     <p v-if="sports.loading.value" role="status">{{ $t('competition.loading_sports') }}</p>
     <q-banner v-else-if="sports.error.value" class="text-negative q-mb-md" role="alert">
@@ -120,6 +123,7 @@
       </div>
     </form>
 
+    <StatisticsLinkSave v-if="searchQuery && canSave" :query="searchQuery" />
     <StatisticsResults v-if="searchQuery" :query="searchQuery" />
   </q-page>
 </template>
@@ -130,6 +134,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MultiSelectField from '@/components/MultiSelectField.vue'
 import StatisticsResults from '@/components/StatisticsResults.vue'
+import StatisticsLinkSave from '@/components/StatisticsLinkSave.vue'
+import { useAppStore } from '@/stores/app'
 import { useReferenceList } from '@/composables/useReferenceList'
 import { getCompetitionLevels, getSports } from '@/services/kiti/competitions'
 import {
@@ -151,6 +157,8 @@ import {
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const app = useAppStore()
+const canSave = computed(() => app.userStatus === 'ready' && app.user.is_staff && app.editMode)
 const sport = ref<number | null>(null)
 const form = reactive(emptyForm())
 const showExtras = ref(false)
