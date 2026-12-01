@@ -45,7 +45,7 @@
                     stretch
                     flat
                     :label="$t('login')"
-                    to="/login"
+                    :to="loginRoute"
                   />
                   <q-btn v-else v-close-popup stretch flat :label="$t('logout')" to="/logout" />
                 </q-item-section>
@@ -86,7 +86,7 @@
           stretch
           flat
           :label="$t('login')"
-          to="/login"
+          :to="loginRoute"
           class="gt-sm"
         />
         <q-btn
@@ -117,7 +117,7 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useQuasar, Cookies } from 'quasar'
 import { useAppStore } from '@/stores/app'
@@ -125,7 +125,13 @@ const app = useAppStore()
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const $q = useQuasar()
+
+const loginRoute = computed(() => ({
+  path: '/login',
+  query: { next: router.resolve(route.fullPath).href },
+}))
 
 watchEffect(() => {
   const titleKey = route.meta.titleKey

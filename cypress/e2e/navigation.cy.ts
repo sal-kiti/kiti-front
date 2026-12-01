@@ -1,6 +1,28 @@
 import { authenticatedUser } from '../../tests/fixtures/users'
 
 describe('Responsive navigation', () => {
+  for (const width of [390, 1200]) {
+    it(`preserves the current page in the login link at ${width}px`, () => {
+      cy.viewport(width, 844)
+      cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
+      cy.appVisit('/info?source=menu#details')
+      cy.wait('@user')
+
+      if (width < 1024) cy.get('nav').contains('Menu').click()
+      cy.contains(width < 1024 ? '.q-menu a' : '.q-header a', 'Login')
+        .should('be.visible')
+        .invoke('attr', 'href')
+        .then((href) => {
+          expect(href).to.be.a('string')
+          const loginUrl = new URL(href!, window.location.origin)
+          const base = (Cypress.expose('APP_PUBLIC_PATH') as string) || '/'
+          expect(loginUrl.searchParams.get('next')).to.equal(
+            `${base.replace(/\/$/, '')}/info?source=menu#details`,
+          )
+        })
+    })
+  }
+
   for (const authenticated of [false, true]) {
     it(`keeps the header controls separate at narrow widths for ${authenticated ? 'authenticated users' : 'guests'}`, () => {
       cy.intercept(

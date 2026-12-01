@@ -51,9 +51,9 @@ vi.mock('../../src/stores/app', () => ({
 
 import MainLayout from '../../src/layouts/MainLayout.vue'
 
-function createTestRouter() {
+function createTestRouter(base = '/') {
   return createRouter({
-    history: createMemoryHistory(),
+    history: createMemoryHistory(base),
     routes: [
       { path: '/', component: {} },
       { path: '/events', component: {}, meta: { titleKey: 'event.title', titleCount: 2 } },
@@ -123,6 +123,28 @@ describe('MainLayout.vue', () => {
     expect(text).toContain('Login')
     expect(text).not.toContain('Logout')
     expect(wrapper.findAllComponents({ name: 'QToggle' })).toHaveLength(1)
+  })
+
+  it('updates the login destination with the base-aware current route, query and fragment', async () => {
+    const router = createTestRouter('/new/')
+    await router.push('/events/42?tab=results#scores')
+    const wrapper = mountComponent(router)
+    const login = wrapper
+      .findAllComponents({ name: 'QBtn' })
+      .find((button) => button.text() === 'Login')
+
+    expect(login?.props('to')).toEqual({
+      path: '/login',
+      query: { next: '/new/events/42?tab=results#scores' },
+    })
+
+    await router.push('/events')
+    await wrapper.vm.$nextTick()
+    expect(login?.props('to')).toEqual({
+      path: '/login',
+      query: { next: '/new/events' },
+    })
+    wrapper.unmount()
   })
 
   it('shows desktop logout when the user is authenticated', () => {

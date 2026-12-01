@@ -34,6 +34,15 @@ describe('LogoutRedirect.vue', () => {
     vi.unstubAllEnvs()
   })
 
+  it('includes the public path in the default next path', async () => {
+    vi.stubEnv('VITE_APP_PUBLIC_PATH', '/new')
+
+    mount(LogoutRedirect)
+    await flushPromises()
+
+    expect(locationReplace.mock.calls[0]![0]).toContain('next=%2Fnew%2F')
+  })
+
   it('redirects to logout with the default next path', async () => {
     mount(LogoutRedirect)
     await flushPromises()

@@ -20,3 +20,9 @@ export function isHttpUrl(value: string): boolean {
     return false
   }
 }
+
+/** Default post-login/logout path: the app root under VITE_APP_PUBLIC_PATH. */
+export function defaultNextPath(): string {
+  const base = import.meta.env.VITE_APP_PUBLIC_PATH || '/'
+  return base.endsWith('/') ? base : base + '/'
+}

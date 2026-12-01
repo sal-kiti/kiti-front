@@ -5,12 +5,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { normalizeBase } from '@/utils/url'
+import { defaultNextPath, normalizeBase } from '@/utils/url'
 
 const route = useRoute()
 
 onMounted(() => {
-  const nextPath = typeof route.query.next === 'string' ? route.query.next : '/'
+  const nextPath = typeof route.query.next === 'string' ? route.query.next : defaultNextPath()
   const url = new URL(normalizeBase(import.meta.env.VITE_APP_LOGIN_PATH))
   url.searchParams.set('next', nextPath)
   window.location.replace(url.toString())
