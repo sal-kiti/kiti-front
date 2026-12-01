@@ -323,6 +323,42 @@ describe('Events', () => {
     cy.contains('Contacts').should('not.exist')
   })
 
+  it('lets authorized users edit event details and handles validation failures', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', staffUser)
+    cy.intercept('GET', '**/api/events/42/', {
+      ...fakeEvent,
+      permissions: { update: true },
+    }).as('eventToEdit')
+    cy.intercept('GET', '**/api/organizations/?*', {
+      count: 1,
+      results: [fakeEvent.organization_info],
+    }).as('managedOrganizations')
+    let attempts = 0
+    cy.intercept('PATCH', '**/api/events/42/', (req) => {
+      attempts++
+      expect(req.body.name).to.equal('Updated event')
+      expect(req.body).not.to.have.property('public')
+      if (attempts === 1) req.reply({ statusCode: 400, body: { name: ['Invalid name'] } })
+      else req.reply({ ...fakeEvent, name: 'Updated event', permissions: { update: true } })
+    }).as('saveEvent')
+    cy.appVisit('/events/42')
+    cy.wait('@eventToEdit')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('a', 'Edit event').click()
+    cy.wait('@managedOrganizations').its('request.query').should('include', {
+      own: 'true',
+      historical: 'false',
+    })
+    cy.contains('label', 'Name').find('input').clear().type('Updated event')
+    cy.contains('button', 'Save event').click()
+    cy.wait('@saveEvent')
+    cy.get('[role="alert"]').should('contain.text', 'Invalid name')
+    cy.contains('button', 'Save event').click()
+    cy.wait('@saveEvent')
+    cy.location('pathname').should('match', /\/events\/42$/)
+  })
+
   it('links an event contact to the associated athlete profile', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/users/current/', authenticatedUser)

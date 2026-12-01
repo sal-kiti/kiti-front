@@ -104,6 +104,18 @@ describe('EventDetail.vue', () => {
     expect(wrapper.text()).toContain('Test Event')
   })
 
+  it('offers editing only with update permission and edit mode', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'QBtn' }).props('to')).toEqual({
+      name: 'event-edit',
+      params: { id: 42 },
+    })
+    setMockEditMode(false)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent({ name: 'QBtn' }).exists()).toBe(false)
+  })
+
   it('renders EventInformationBasic after successful load', async () => {
     const wrapper = mountComponent()
     await flushPromises()
