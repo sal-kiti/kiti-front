@@ -13,6 +13,11 @@
     </q-banner>
     <template v-else-if="athlete">
       <h1>{{ athlete.first_name }} {{ athlete.last_name }}</h1>
+      <AthleteAdminLink
+        :athlete-id="athlete.id"
+        :name="`${athlete.first_name} ${athlete.last_name}`"
+        class="q-mb-md"
+      />
       <div class="bg-secondary q-mb-md">
         <h2 class="heading-background">{{ $t('athlete_page.info') }}</h2>
       </div>
@@ -58,6 +63,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AthleteResults from '@/components/AthleteResults.vue'
 import AthleteEventContacts from '@/components/AthleteEventContacts.vue'
+import AthleteAdminLink from '@/components/AthleteAdminLink.vue'
 import { getAthlete, type Athlete } from '@/services/kiti/athletes'
 import { useAppStore } from '@/stores/app'
 

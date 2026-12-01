@@ -20,7 +20,7 @@ serving as a reference, this project should provide an ideal environment for AI-
 ## Development
 
 Install dependencies with `npm ci` and start the app with `npm run dev`. Development defaults
-connect to Django at `http://localhost:8000`; configure the API, login, logout, and public paths
+connect to Django at `http://localhost:8000`; configure the API, login, logout, admin, and public paths
 in `.env.development` or `.env.production` (see `.env.example`).
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.

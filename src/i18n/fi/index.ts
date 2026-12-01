@@ -199,6 +199,8 @@ export default {
     historical: 'Historiallinen',
   },
   athlete_page: {
+    admin: 'Hallinta',
+    admin_for: 'Hallinta: {name}',
     search_label: 'Nimi tai urheilijanumero',
     search_hint: 'Hae etunimellä, sukunimellä tai urheilijanumerolla.',
     info_filter: 'Urheilijan tiedot',

@@ -77,6 +77,18 @@ describe('AthleteDetail', () => {
     expect(wrapper.find('.contacts').exists()).toBe(false)
   })
 
+  it('offers the athlete admin link only in staff edit mode', async () => {
+    getAthlete.mockResolvedValue(athlete)
+    const app = useAppStore()
+    app.userStatus = 'ready'
+    app.user.is_staff = true
+    const { wrapper } = await mountPage('5')
+    expect(wrapper.find('a[href$="/admin/results/athlete/5/change/"]').exists()).toBe(false)
+    app.editMode = true
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('a[href$="/admin/results/athlete/5/change/"]').exists()).toBe(true)
+  })
+
   it('hides optional fields when absent', async () => {
     getAthlete.mockResolvedValue({ ...athlete, sport_id: null, info: [] })
     const { wrapper } = await mountPage('5')
