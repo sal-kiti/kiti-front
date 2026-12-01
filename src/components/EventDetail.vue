@@ -63,6 +63,18 @@
           <h2 class="heading-background">{{ $t('competition.title', 2) }}</h2>
         </div>
         <div class="col-12">
+          <q-btn
+            v-if="
+              app.userStatus === 'ready' &&
+              app.user?.is_authenticated &&
+              app.editMode &&
+              event.permissions?.update
+            "
+            :to="{ name: 'competition-create', params: { id: event.id } }"
+            outline
+            :label="$t('competition.create')"
+            class="q-mb-md"
+          />
           <CompetitionList :event-id="event.id" :revision="competitionRevision" />
         </div>
       </div>

@@ -114,6 +114,11 @@ describe('EventDetail.vue', () => {
       name: 'event-edit',
       params: { id: 42 },
     })
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .some((button) => button.props('to')?.name === 'competition-create'),
+    ).toBe(true)
     setMockEditMode(false)
     await wrapper.vm.$nextTick()
     expect(wrapper.findComponent({ name: 'QBtn' }).exists()).toBe(false)
