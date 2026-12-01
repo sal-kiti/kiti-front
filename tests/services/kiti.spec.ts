@@ -29,6 +29,7 @@ import { fakeCompetition } from '../fixtures/competitions'
 import { getCompetitionResults } from '@/services/kiti/results'
 import { getRecordLevels, getRecords } from '@/services/kiti/records'
 import { getAthlete, getAthleteResults, getAthletes } from '@/services/kiti/athletes'
+import { getManagedOrganizations } from '@/services/kiti/info'
 import {
   getCategories,
   getOrganizations,
@@ -45,6 +46,14 @@ import {
 describe('Kiti services', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+  })
+
+  it('fetches all managed nonhistorical organizations', async () => {
+    get.mockResolvedValueOnce({ data: { count: 1, results: [{ id: 1 }] } })
+    await expect(getManagedOrganizations()).resolves.toEqual([{ id: 1 }])
+    expect(get).toHaveBeenCalledWith('organizations/', {
+      params: { own: true, historical: false, limit: 500, offset: 0 },
+    })
   })
 
   it('lists, creates and deletes statistics links and propagates permission failures', async () => {

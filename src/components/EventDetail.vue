@@ -21,6 +21,18 @@
       <div class="row">
         <div class="col-12">
           <h1>{{ event.name }}</h1>
+          <q-btn
+            v-if="
+              app.userStatus === 'ready' &&
+              app.user?.is_authenticated &&
+              app.editMode &&
+              event.permissions?.update
+            "
+            :to="{ name: 'event-edit', params: { id: event.id } }"
+            outline
+            :label="$t('event.edit')"
+            class="q-mb-md"
+          />
         </div>
       </div>
       <div class="row">

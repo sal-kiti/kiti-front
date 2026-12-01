@@ -22,6 +22,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'event.title' },
       },
       {
+        path: 'events/:id/edit',
+        name: 'event-edit',
+        component: () => import('@/pages/EventEdit.vue'),
+        meta: { titleKey: 'event.edit', requiresAuth: true },
+      },
+      {
         path: 'competitions',
         name: 'competition-search',
         component: () => import('@/pages/CompetitionSearch.vue'),
