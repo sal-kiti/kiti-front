@@ -25,6 +25,7 @@ import {
   createCompetition,
   getSports,
   patchCompetitionStatus,
+  patchCompetitionDetails,
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
 import { getCompetitionResults } from '@/services/kiti/results'
@@ -47,6 +48,16 @@ import {
 describe('Kiti services', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+  })
+
+  it('patches competition details and propagates errors', async () => {
+    patch.mockResolvedValueOnce({ data: fakeCompetition })
+    await expect(patchCompetitionDetails(1, { name: 'Edited', level: 1 })).resolves.toEqual(
+      fakeCompetition,
+    )
+    expect(patch).toHaveBeenCalledWith('competitions/1/', { name: 'Edited', level: 1 })
+    patch.mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(patchCompetitionDetails(1, { name: 'Edited' })).rejects.toThrow('Forbidden')
   })
 
   it('fetches all managed nonhistorical organizations', async () => {

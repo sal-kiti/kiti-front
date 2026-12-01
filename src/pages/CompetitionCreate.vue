@@ -1,6 +1,6 @@
 <template>
   <q-page padding :aria-busy="loading || loadingTypes || refreshing || saving">
-    <h1>{{ $t('competition.create') }}</h1>
+    <h1>{{ $t(editing ? 'competition.edit' : 'competition.create') }}</h1>
     <p v-if="loading" role="status">{{ $t('competition.loading_detail') }}</p>
     <q-banner v-else-if="loadError" role="alert" class="text-negative">
       {{ $t(loadError) }}
@@ -14,15 +14,21 @@
         <template #action><q-btn flat :label="$t('retry')" @click="refreshReferences" /></template>
       </q-banner>
       <p v-if="created" role="status">
-        {{ $t('competition.created') }}
+        {{ $t(editing ? 'competition.saved' : 'competition.created') }}
         <router-link :to="{ name: 'competition-details', params: { id: created.id } }">
           {{ created.name }}
         </router-link>
       </p>
-      <div v-else-if="!organizations.length || !sports.length || !levels.length">
+      <div
+        v-else-if="
+          (!organizations.length && !competition) ||
+          (!sports.length && !competition) ||
+          !levels.length
+        "
+      >
         <p role="status">{{ $t('competition.required_options') }}</p>
         <q-btn outline :label="$t('retry')" @click="load" />
-        <q-btn flat :to="{ name: 'event-details', params: { id: event.id } }" :label="$t('back')" />
+        <q-btn flat :to="backRoute" :label="$t('back')" />
       </div>
       <form v-else class="competition-form" @submit.prevent="save">
         <label
@@ -45,8 +51,20 @@
         /></label>
         <label>
           {{ $t('organizer') }}
-          <select v-model.number="form.organization" required :disabled="saving">
-            <option :value="0" disabled>{{ $t('competition.select') }}</option>
+          <select
+            v-model.number="form.organization"
+            :required="!competition || !!competition.organization"
+            :disabled="saving"
+          >
+            <option :value="0" :disabled="!competition || !!competition.organization">
+              {{
+                $t(
+                  competition && !competition.organization
+                    ? 'competition.no_organizer'
+                    : 'competition.select',
+                )
+              }}
+            </option>
             <option v-for="item in organizations" :key="item.id" :value="item.id">
               {{ item.name }}
             </option>
@@ -54,15 +72,27 @@
         </label>
         <label>
           {{ $t('competition.sport') }}
-          <select v-model.number="sport" required :disabled="saving">
-            <option :value="0" disabled>{{ $t('competition.select') }}</option>
+          <select
+            v-model.number="sport"
+            :required="!competition || !!competition.type_info.sport"
+            :disabled="saving"
+          >
+            <option :value="0" :disabled="!competition || !!competition.type_info.sport">
+              {{
+                $t(
+                  competition && !competition.type_info.sport
+                    ? 'competition.no_sport'
+                    : 'competition.select',
+                )
+              }}
+            </option>
             <option v-for="item in sports" :key="item.id" :value="item.id">{{ item.name }}</option>
           </select>
         </label>
         <p v-if="loadingTypes" role="status">{{ $t('competition.loading_types') }}</p>
         <q-banner v-if="typeError" role="alert" class="text-negative">
           {{ $t('competition.types_error') }}
-          <template #action><q-btn flat :label="$t('retry')" @click="loadTypes()" /></template>
+          <template #action><q-btn flat :label="$t('retry')" @click="loadTypes(true)" /></template>
         </q-banner>
         <p v-else-if="sport && !loadingTypes && !types.length" role="status">
           {{ $t('competition.types_empty') }}
@@ -97,18 +127,18 @@
             type="submit"
             color="primary"
             :disable="saving || loadingTypes || typeError || refreshing"
-            :label="$t('competition.create')"
+            :label="$t(editing ? 'competition.save' : 'competition.create')"
           />
-          <q-btn
-            outline
-            :disable="saving"
-            :to="{ name: 'event-details', params: { id: event.id } }"
-            :label="$t('back')"
-          />
+          <q-btn outline :disable="saving" :to="backRoute" :label="$t('back')" />
         </div>
       </form>
     </template>
-    <p v-else role="alert">{{ $t('competition.create_denied') }}</p>
+    <p v-else-if="editing && competition && !competition.event" role="alert">
+      {{ $t('competition.edit_requires_event') }}
+    </p>
+    <p v-else role="alert">
+      {{ $t(editing ? 'competition.update_denied' : 'competition.create_denied') }}
+    </p>
   </q-page>
 </template>
 
@@ -119,9 +149,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   createCompetition,
+  getCompetition,
   getCompetitionLevels,
   getCompetitionTypes,
   getSports,
+  patchCompetitionDetails,
 } from '@/services/kiti/competitions'
 import eventsAPI from '@/services/kiti/events'
 import { getManagedOrganizations, type Organization } from '@/services/kiti/info'
@@ -132,7 +164,14 @@ const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
 const { t, locale } = useI18n()
-const event = ref<components['schemas']['Event'] | null>(null)
+const event = ref<components['schemas']['EventLimited'] | null>(null)
+const competition = ref<Awaited<ReturnType<typeof getCompetition>> | null>(null)
+const editing = computed(() => route.name === 'competition-edit')
+const backRoute = computed(() =>
+  competition.value
+    ? { name: 'competition-details', params: { id: competition.value.id } }
+    : { name: 'event-details', params: { id: event.value?.id ?? 0 } },
+)
 const organizations = ref<Organization[]>([])
 const sports = ref<components['schemas']['Sport'][]>([])
 const levels = ref<components['schemas']['CompetitionLevel'][]>([])
@@ -165,9 +204,10 @@ let refreshPending = false
 const canCreate = computed(
   () =>
     app.userStatus === 'ready' &&
-    app.user.is_authenticated &&
-    event.value?.permissions.update === true,
+    app.user?.is_authenticated &&
+    (editing.value ? competition.value?.permissions.update === true : canCreateEvent.value),
 )
+const canCreateEvent = ref(false)
 
 async function load() {
   const request = ++generation
@@ -177,6 +217,8 @@ async function load() {
   referenceError.value = false
   refreshPending = false
   event.value = null
+  competition.value = null
+  canCreateEvent.value = false
   created.value = null
   loadError.value = ''
   saveError.value = ''
@@ -194,31 +236,59 @@ async function load() {
   }
   loading.value = true
   try {
-    const response = await eventsAPI.getEvent(id)
+    const currentCompetition = editing.value ? await getCompetition(id) : null
     if (request !== generation) return
-    const current = response.data
+    if (
+      currentCompetition &&
+      (!currentCompetition.permissions.update || !currentCompetition.event)
+    ) {
+      competition.value = currentCompetition
+      return
+    }
+    const response = currentCompetition?.event_info
+      ? null
+      : await eventsAPI.getEvent(currentCompetition?.event ?? id)
+    if (request !== generation) return
+    const current = currentCompetition?.event_info ?? response?.data
+    if (!current) throw new Error('Competition event information is missing')
     event.value = current
-    if (!current.permissions.update) return
+    competition.value = currentCompetition
+    const sourceEvent = currentCompetition ? null : response?.data
+    canCreateEvent.value = sourceEvent?.permissions.update === true
+    if (!currentCompetition && !canCreateEvent.value) return
     const [managed, availableSports, availableLevels] = await Promise.all([
       getManagedOrganizations(),
       getSports(),
       getCompetitionLevels(),
     ])
     if (request !== generation) return
-    organizations.value = managed
+    const existingOrg = currentCompetition?.organization_info
+    organizations.value =
+      existingOrg && !managed.some((item) => item.id === existingOrg.id)
+        ? [existingOrg, ...managed]
+        : managed
     sports.value = availableSports
-    levels.value = availableLevels
+    levels.value =
+      currentCompetition && !availableLevels.some((item) => item.id === currentCompetition.level)
+        ? [currentCompetition.level_info, ...availableLevels]
+        : availableLevels
+    sport.value = currentCompetition?.type_info.sport ?? 0
+    if (currentCompetition && !sport.value) types.value = [currentCompetition.type_info]
     Object.assign(form, {
-      name: current.name,
-      description: current.description ?? '',
-      location: current.location,
-      date_start: current.date_start,
-      date_end: current.date_end,
-      organization: managed.some((item) => item.id === current.organization)
-        ? current.organization
-        : 0,
-      type: 0,
-      level: 0,
+      name: currentCompetition?.name ?? current.name,
+      description: currentCompetition
+        ? (currentCompetition.description ?? '')
+        : (current.description ?? ''),
+      location: currentCompetition?.location ?? sourceEvent?.location ?? '',
+      date_start: currentCompetition?.date_start ?? current.date_start,
+      date_end: currentCompetition?.date_end ?? current.date_end,
+      organization: currentCompetition
+        ? (currentCompetition.organization ?? 0)
+        : managed.some((item) => item.id === sourceEvent?.organization)
+          ? (sourceEvent?.organization ?? 0)
+          : 0,
+      type: currentCompetition?.type ?? 0,
+      level: currentCompetition?.level ?? 0,
     })
   } catch (error) {
     if (request !== generation) return
@@ -227,7 +297,9 @@ async function load() {
       status === 404
         ? 'error_404'
         : status === 401 || status === 403
-          ? 'competition.create_denied'
+          ? editing.value
+            ? 'competition.update_denied'
+            : 'competition.create_denied'
           : 'error_loading'
   } finally {
     if (request === generation) {
@@ -257,9 +329,16 @@ async function refreshReferences() {
       getCompetitionLevels(),
     ])
     if (request !== referenceGeneration) return
-    organizations.value = managed
+    const existingOrg = competition.value?.organization_info
+    organizations.value =
+      existingOrg && !managed.some((item) => item.id === existingOrg.id)
+        ? [existingOrg, ...managed]
+        : managed
     sports.value = availableSports
-    levels.value = availableLevels
+    levels.value =
+      competition.value && !availableLevels.some((item) => item.id === competition.value?.level)
+        ? [competition.value.level_info, ...availableLevels]
+        : availableLevels
     if (selectedSport && selectedSport === sport.value) await loadTypes(true)
   } catch {
     if (request === referenceGeneration) referenceError.value = true
@@ -276,13 +355,23 @@ async function loadTypes(preserveSelection = false) {
   }
   typeError.value = false
   if (!sport.value) {
+    if (competition.value && !competition.value.type_info.sport)
+      types.value = [competition.value.type_info]
     loadingTypes.value = false
     return
   }
   loadingTypes.value = true
   try {
     const data = await getCompetitionTypes(sport.value)
-    if (request === typesGeneration) types.value = data
+    if (request === typesGeneration) {
+      const current = competition.value
+      types.value =
+        current &&
+        current.type_info.sport === sport.value &&
+        !data.some((item) => item.id === current.type)
+          ? [current.type_info, ...data]
+          : data
+    }
   } catch {
     if (request === typesGeneration) typeError.value = true
   } finally {
@@ -306,8 +395,17 @@ async function save() {
   validationErrors.value = []
   const type = types.value.find((item) => item.id === form.type)
   if (
-    !organizations.value.some((item) => item.id === form.organization) ||
-    !sports.value.some((item) => item.id === sport.value) ||
+    !(
+      organizations.value.some((item) => item.id === form.organization) ||
+      (competition.value && !competition.value.organization && !form.organization)
+    ) ||
+    !(
+      sports.value.some((item) => item.id === sport.value) ||
+      (competition.value &&
+        !competition.value.type_info.sport &&
+        !sport.value &&
+        form.type === competition.value.type)
+    ) ||
     !type ||
     !levels.value.some((item) => item.id === form.level)
   ) {
@@ -325,19 +423,29 @@ async function save() {
   const request = generation
   saving.value = true
   try {
-    const result = await createCompetition({
-      ...form,
-      event: current.id,
-      ...(type.layout === undefined ? {} : { layout: type.layout }),
-    })
+    const { organization, ...otherFields } = form
+    const result = competition.value
+      ? await patchCompetitionDetails(competition.value.id, {
+          ...otherFields,
+          ...(organization ? { organization } : {}),
+        })
+      : await createCompetition({
+          ...form,
+          event: current.id,
+          ...(type.layout === undefined ? {} : { layout: type.layout }),
+        })
     if (request !== generation) return
     created.value = result
   } catch (error) {
     if (request !== generation) return
     saveError.value =
       axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
-        ? 'competition.create_denied'
-        : 'competition.save_error'
+        ? editing.value
+          ? 'competition.update_denied'
+          : 'competition.create_denied'
+        : editing.value
+          ? 'competition.update_failed'
+          : 'competition.save_error'
     if (axios.isAxiosError(error) && error.response?.status === 400) {
       const data: unknown = error.response.data
       if (data && typeof data === 'object' && !Array.isArray(data)) {
@@ -373,12 +481,8 @@ async function save() {
   }
 }
 
-watch(
-  () => route.params.id,
-  () => void load(),
-  { immediate: true },
-)
-watch(sport, () => void loadTypes())
+watch([() => route.name, () => route.params.id], () => void load(), { immediate: true })
+watch(sport, () => void loadTypes(), { flush: 'sync' })
 watch(locale, () => void refreshReferences(), { flush: 'sync' })
 onUnmounted(() => {
   generation++

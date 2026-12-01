@@ -21,6 +21,19 @@
     </q-banner>
     <template v-if="!loading && !error && competition">
       <h1>{{ competition.name }}</h1>
+      <q-btn
+        v-if="
+          app.userStatus === 'ready' &&
+          app.user?.is_authenticated &&
+          app.editMode &&
+          competition.permissions?.update &&
+          competition.event
+        "
+        :to="{ name: 'competition-edit', params: { id: competition.id } }"
+        outline
+        :label="$t('competition.edit')"
+        class="q-mb-md"
+      />
       <div class="bg-secondary q-mb-md">
         <h2 class="heading-background">{{ $t('competition.info') }}</h2>
       </div>

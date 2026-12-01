@@ -9,15 +9,25 @@ import { resetStoreMock, setMockUser } from '../support/stores'
 import { unauthenticatedUser } from '../fixtures/users'
 import { mockLocale } from '../support/i18n'
 
-const { getEvent, getOrganizations, getSports, getLevels, getTypes, createCompetition } =
-  vi.hoisted(() => ({
-    getEvent: vi.fn(),
-    getOrganizations: vi.fn(),
-    getSports: vi.fn(),
-    getLevels: vi.fn(),
-    getTypes: vi.fn(),
-    createCompetition: vi.fn(),
-  }))
+const {
+  getEvent,
+  getOrganizations,
+  getSports,
+  getLevels,
+  getTypes,
+  createCompetition,
+  getCompetition,
+  patchCompetitionDetails,
+} = vi.hoisted(() => ({
+  getEvent: vi.fn(),
+  getOrganizations: vi.fn(),
+  getSports: vi.fn(),
+  getLevels: vi.fn(),
+  getTypes: vi.fn(),
+  createCompetition: vi.fn(),
+  getCompetition: vi.fn(),
+  patchCompetitionDetails: vi.fn(),
+}))
 vi.mock('@/services/kiti/events', () => ({ default: { getEvent } }))
 vi.mock('@/services/kiti/info', () => ({ getManagedOrganizations: getOrganizations }))
 vi.mock('@/services/kiti/competitions', () => ({
@@ -25,6 +35,8 @@ vi.mock('@/services/kiti/competitions', () => ({
   getCompetitionLevels: getLevels,
   getCompetitionTypes: getTypes,
   createCompetition,
+  getCompetition,
+  patchCompetitionDetails,
 }))
 import CompetitionCreate from '@/pages/CompetitionCreate.vue'
 
@@ -38,7 +50,7 @@ const failure = (status: number, data: unknown = {}) =>
     config: { headers: {} },
   } as never)
 
-async function mountPage(id = '42') {
+async function mountPage(id = '42', edit = false) {
   const router = createRouter({
     history: createMemoryHistory('/new/'),
     routes: [
@@ -53,9 +65,14 @@ async function mountPage(id = '42') {
         name: 'competition-details',
         component: { template: '<div />' },
       },
+      {
+        path: '/competitions/:id/edit',
+        name: 'competition-edit',
+        component: CompetitionCreate,
+      },
     ],
   })
-  await router.push(`/events/${id}/competitions/create`)
+  await router.push(edit ? `/competitions/${id}/edit` : `/events/${id}/competitions/create`)
   return {
     wrapper: mountWithDefaults(CompetitionCreate, { global: { plugins: [router] } }),
     router,
@@ -82,6 +99,8 @@ describe('CompetitionCreate', () => {
     getLevels.mockResolvedValue([{ id: 1, name: 'Open' }])
     getTypes.mockResolvedValue([{ id: 1, name: '10m', layout: 3 }])
     createCompetition.mockResolvedValue(fakeCompetition)
+    getCompetition.mockResolvedValue({ ...fakeCompetition, permissions: { update: true } })
+    patchCompetitionDetails.mockResolvedValue(fakeCompetition)
   })
 
   it('prefills from event and creates using the selected type layout', async () => {
@@ -107,6 +126,126 @@ describe('CompetitionCreate', () => {
     expect(router.currentRoute.value.path).toBe('/competitions/1')
   })
 
+  it('edits using competition permission, preserving unmanaged organizer and existing layout', async () => {
+    getOrganizations.mockResolvedValue([])
+    getLevels.mockResolvedValue([])
+    getTypes.mockResolvedValue([])
+    const { wrapper, router } = await mountPage('1', true)
+    await flushPromises()
+    expect(getEvent).not.toHaveBeenCalled()
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe(fakeCompetition.name)
+    expect(
+      wrapper.findAll('select').map((select) => (select.element as HTMLSelectElement).value),
+    ).toEqual(['1', '1', '1', '1'])
+    await wrapper.find('input').setValue('Updated')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(patchCompetitionDetails).toHaveBeenCalledWith(1, {
+      name: 'Updated',
+      description: fakeCompetition.description,
+      location: fakeCompetition.location,
+      date_start: fakeCompetition.date_start,
+      date_end: fakeCompetition.date_end,
+      organization: 1,
+      type: 1,
+      level: 1,
+    })
+    expect(createCompetition).not.toHaveBeenCalled()
+    expect(router.currentRoute.value.path).toBe('/competitions/1')
+  })
+
+  it('denies editing without competition permission or an event', async () => {
+    getCompetition
+      .mockResolvedValueOnce({ ...fakeCompetition, permissions: { update: false } })
+      .mockResolvedValueOnce({ ...fakeCompetition, event: null, permissions: { update: true } })
+    for (let i = 0; i < 2; i++) {
+      const { wrapper } = await mountPage('1', true)
+      await flushPromises()
+      expect(wrapper.text()).toContain(
+        i === 0 ? 'competition.update_denied' : 'competition.edit_requires_event',
+      )
+      expect(wrapper.find('form').exists()).toBe(false)
+    }
+    expect(getOrganizations).not.toHaveBeenCalled()
+  })
+
+  it('preserves absent organizer and sport and reports update errors without losing the draft', async () => {
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      organization: null,
+      organization_info: null,
+      type_info: { ...fakeCompetition.type_info, sport: null },
+      permissions: { update: true },
+    })
+    getOrganizations.mockResolvedValue([])
+    patchCompetitionDetails
+      .mockRejectedValueOnce(failure(400, { name: ['Invalid name'] }))
+      .mockRejectedValueOnce(failure(403))
+    const { wrapper } = await mountPage('1', true)
+    await flushPromises()
+    await wrapper.find('input').setValue('Draft')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Invalid name')
+    expect(patchCompetitionDetails.mock.calls[0]![1]).not.toHaveProperty('organization')
+    expect(patchCompetitionDetails.mock.calls[0]![1]).not.toHaveProperty('layout')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('competition.update_denied')
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Draft')
+  })
+
+  it('preserves edit draft and current reference options when language changes', async () => {
+    getOrganizations.mockResolvedValue([])
+    getLevels.mockResolvedValue([])
+    getTypes.mockResolvedValue([])
+    const { wrapper } = await mountPage('1', true)
+    await flushPromises()
+    await wrapper.find('input').setValue('Draft')
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Draft')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(patchCompetitionDetails).toHaveBeenCalledOnce()
+  })
+
+  it('changes type without changing layout and preserves selection after retrying a failed lookup', async () => {
+    getSports.mockResolvedValue([
+      { id: 1, name: 'Rifle' },
+      { id: 2, name: 'Pistol' },
+    ])
+    getTypes
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce([fakeCompetition.type_info])
+      .mockResolvedValueOnce([{ id: 2, name: 'Pistol type', layout: 8 }])
+    const { wrapper } = await mountPage('1', true)
+    await flushPromises()
+    expect(wrapper.text()).toContain('competition.types_error')
+    await wrapper.find('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect((wrapper.findAll('select')[2]!.element as HTMLSelectElement).value).toBe('1')
+    await wrapper.findAll('select')[1]!.setValue('2')
+    await flushPromises()
+    await wrapper.findAll('select')[2]!.setValue('2')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(patchCompetitionDetails.mock.calls[0]![1]).toMatchObject({ type: 2 })
+    expect(patchCompetitionDetails.mock.calls[0]![1]).not.toHaveProperty('layout')
+  })
+
+  it('retrieves the linked event if embedded event information is missing', async () => {
+    getCompetition.mockResolvedValueOnce({
+      ...fakeCompetition,
+      event_info: null,
+      permissions: { update: true },
+    })
+    getEvent.mockResolvedValueOnce({ data: { ...current, permissions: { update: false } } })
+    const { wrapper } = await mountPage('1', true)
+    await flushPromises()
+    expect(getEvent).toHaveBeenCalledWith(42)
+    expect(wrapper.find('form').exists()).toBe(true)
+  })
   it('denies access without event permission or authentication', async () => {
     getEvent.mockResolvedValueOnce({ data: { ...current, permissions: { update: false } } })
     const denied = await mountPage()

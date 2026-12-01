@@ -42,6 +42,33 @@ describe('CompetitionDetail', () => {
     getCompetition.mockResolvedValue(fakeCompetition)
   })
 
+  it('only offers editing with edit mode, authentication, permission and a linked event', async () => {
+    setMockUser(authenticatedUser)
+    getCompetition.mockResolvedValue({ ...fakeCompetition, permissions: { update: true } })
+    const wrapper = mountPage()
+    await flushPromises()
+    const editButton = () =>
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .find((button) => button.props('label') === 'competition.edit')
+    expect(editButton()).toBeUndefined()
+    setMockEditMode(true)
+    await flushPromises()
+    expect(editButton()?.props('to')).toEqual({ name: 'competition-edit', params: { id: 1 } })
+    mockUserStatus.value = 'error'
+    await flushPromises()
+    expect(editButton()).toBeUndefined()
+    mockUserStatus.value = 'ready'
+    getCompetition.mockResolvedValue({
+      ...fakeCompetition,
+      event: null,
+      permissions: { update: true },
+    })
+    mockLocale.value = 'fi'
+    await flushPromises()
+    expect(editButton()).toBeUndefined()
+  })
+
   it.each([
     ['anonymous', unauthenticatedUser, false, false],
     ['ordinary user', authenticatedUser, false, false],
