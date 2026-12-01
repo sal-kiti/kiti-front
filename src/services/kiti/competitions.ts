@@ -18,6 +18,17 @@ export type CompetitionStatusPatch = Pick<
   components['schemas']['PatchedCompetition'],
   CompetitionStatusField
 >
+export type CompetitionDetailsPatch = Pick<
+  components['schemas']['PatchedCompetition'],
+  | 'name'
+  | 'description'
+  | 'date_start'
+  | 'date_end'
+  | 'location'
+  | 'organization'
+  | 'type'
+  | 'level'
+>
 
 // Django retains competitions after an associated event or organization is deleted.
 type CompetitionDetail = Omit<
@@ -90,6 +101,11 @@ export async function getCompetition(id: number) {
 
 export async function createCompetition(competition: CompetitionCreate) {
   const { data } = await api.post<CompetitionDetail>('competitions/', competition)
+  return data
+}
+
+export async function patchCompetitionDetails(id: number, patch: CompetitionDetailsPatch) {
+  const { data } = await api.patch<CompetitionDetail>(`competitions/${id}/`, patch)
   return data
 }
 

@@ -14,6 +14,52 @@ describe('Competition detail status', () => {
     }).as('competition')
   })
 
+  it('edits competition details without changing its layout or status', () => {
+    const competition = { ...fakeCompetition, permissions: { update: true }, layout: 3 }
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('user')
+    cy.intercept('GET', '**/api/competitions/1/', competition).as('competition')
+    cy.intercept('GET', '**/api/organizations/?*', { count: 0, results: [] })
+    cy.intercept('GET', '**/api/sports/?*', { count: 1, results: [{ id: 1, name: 'Rifle' }] })
+    cy.intercept('GET', '**/api/competitionlevels/?*', {
+      count: 1,
+      results: [competition.level_info],
+    })
+    cy.intercept('GET', '**/api/competitiontypes/?*', {
+      count: 1,
+      results: [competition.type_info],
+    }).as('types')
+    cy.intercept('PATCH', '**/api/competitions/1/', (request) => {
+      request.reply({ ...competition, ...request.body })
+    }).as('update')
+    cy.viewport(320, 800)
+    cy.appVisit('/competitions/1')
+    cy.wait(['@user', '@competition'], { requestTimeout: 20000 })
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('a', 'Edit competition').click()
+    cy.wait('@types')
+    for (const width of [320, 1200]) {
+      cy.viewport(width, 800)
+      cy.document()
+        .its('documentElement')
+        .should(($html) => {
+          expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+        })
+    }
+    cy.get('form input').first().focus().clear().type('Updated competition')
+    cy.contains('button', 'Save competition').click()
+    cy.wait('@update').its('request.body').should('deep.equal', {
+      name: 'Updated competition',
+      description: competition.description,
+      location: competition.location,
+      date_start: competition.date_start,
+      date_end: competition.date_end,
+      organization: 1,
+      type: 1,
+      level: 1,
+    })
+    cy.location('pathname').should('match', /\/competitions\/1$/)
+  })
+
   it('shows read-only statuses to staff at narrow and wide viewport sizes', () => {
     cy.intercept('GET', '**/api/users/current/', staffUser).as('user')
     cy.viewport(320, 800)

@@ -37,6 +37,9 @@ describe('application routes', () => {
     const detail = router.resolve({ name: 'competition-details', params: { id: 1 } })
     expect(detail.href).toBe('/new/competitions/1')
     expect(detail.meta.titleKey).toBe('competition.title')
+    const edit = router.resolve({ name: 'competition-edit', params: { id: 1 } })
+    expect(edit.href).toBe('/new/competitions/1/edit')
+    expect(edit.meta).toMatchObject({ titleKey: 'competition.edit', requiresAuth: true })
   })
 
   it('loads the event list page when navigating to it', async () => {
