@@ -31,6 +31,9 @@ describe('application routes', () => {
 
   it('resolves competition detail links under a public base path', () => {
     expect(router.resolve({ name: 'competition-search' }).href).toBe('/new/competitions')
+    const create = router.resolve({ name: 'competition-create', params: { id: 42 } })
+    expect(create.href).toBe('/new/events/42/competitions/create')
+    expect(create.meta).toMatchObject({ titleKey: 'competition.create', requiresAuth: true })
     const detail = router.resolve({ name: 'competition-details', params: { id: 1 } })
     expect(detail.href).toBe('/new/competitions/1')
     expect(detail.meta.titleKey).toBe('competition.title')

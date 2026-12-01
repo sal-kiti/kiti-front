@@ -417,6 +417,56 @@ describe('Events', () => {
     cy.contains('Ada Example').should('not.exist')
   })
 
+  it('creates a competition for an event', () => {
+    cy.viewport(320, 800)
+    cy.setCookie('editMode', 'true')
+    cy.intercept('GET', '**/api/users/current/', staffUser)
+    cy.intercept('GET', '**/api/events/42/', {
+      ...fakeEvent,
+      permissions: { update: true },
+    }).as('event')
+    cy.intercept('GET', '**/api/organizations/?*', {
+      count: 1,
+      results: [fakeEvent.organization_info],
+    }).as('organizations')
+    cy.intercept('GET', '**/api/sports/?*', { count: 1, results: [{ id: 1, name: 'Rifle' }] })
+    cy.intercept('GET', '**/api/competitionlevels/?*', {
+      count: 1,
+      results: [{ id: 1, name: 'Open' }],
+    })
+    cy.intercept('GET', '**/api/competitiontypes/?*', {
+      count: 1,
+      results: [{ id: 1, name: '10m', layout: 3 }],
+    }).as('types')
+    cy.intercept('POST', '**/api/competitions/', (req) => {
+      expect(req.body).to.include({ event: 42, organization: 1, type: 1, level: 1, layout: 3 })
+      expect(req.body).not.to.have.property('public')
+      expect(req.body).not.to.have.property('approved')
+      req.reply({ statusCode: 201, body: fakeCompetition })
+    }).as('createCompetition')
+    cy.intercept('GET', '**/api/competitions/1/', fakeCompetition).as('competition')
+    cy.appVisit('/events/42')
+    cy.wait('@event')
+    cy.contains('a', 'Add competition').click()
+    cy.wait('@organizations')
+    cy.contains('label', 'Sport').find('select').select('1')
+    cy.wait('@types')
+    cy.contains('label', 'Type').find('select').select('1')
+    cy.contains('label', 'Level').find('select').select('1')
+    cy.document()
+      .its('documentElement')
+      .should(($html) => {
+        expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+      })
+    cy.contains('button', 'Add competition').click()
+    cy.wait(['@createCompetition', '@competition'])
+    cy.contains('h1', fakeCompetition.name).should('be.visible')
+    cy.location('pathname').should(
+      'eq',
+      `${String(Cypress.expose('APP_PUBLIC_PATH')).replace(/\/$/, '')}/competitions/1`,
+    )
+  })
+
   it('lets authorized users edit event details and handles validation failures', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/users/current/', staffUser)

@@ -22,6 +22,7 @@ import {
   getCompetitionTypes,
   getCompetitionLayout,
   getCompetitions,
+  createCompetition,
   getSports,
   patchCompetitionStatus,
 } from '@/services/kiti/competitions'
@@ -180,6 +181,25 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenCalledWith('competitions/', {
       params: { event: 42, limit: 100, page: 2 },
     })
+  })
+
+  it('creates a competition and propagates errors', async () => {
+    const request = {
+      name: 'Match',
+      location: 'Helsinki',
+      date_start: '2024-01-01',
+      date_end: '2024-01-02',
+      event: 42,
+      organization: 1,
+      type: 1,
+      level: 1,
+      layout: 3,
+    }
+    post.mockResolvedValueOnce({ data: fakeCompetition })
+    await expect(createCompetition(request)).resolves.toEqual(fakeCompetition)
+    expect(post).toHaveBeenCalledWith('competitions/', request)
+    post.mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(createCompetition(request)).rejects.toThrow('Forbidden')
   })
 
   it('retrieves a competition by id and propagates errors', async () => {

@@ -3,6 +3,16 @@ import type { components, paths } from './schema'
 
 type CompetitionQuery = NonNullable<paths['/api/competitions/']['get']['parameters']['query']>
 type CompetitionList = components['schemas']['PaginatedCompetitionList']
+export type CompetitionCreate = Omit<
+  paths['/api/competitions/']['post']['requestBody']['content']['application/json'],
+  | 'id'
+  | 'organization_info'
+  | 'event_info'
+  | 'type_info'
+  | 'level_info'
+  | 'permissions'
+  | 'has_results'
+>
 type CompetitionStatusField = 'locked' | 'approved' | 'public' | 'trial'
 export type CompetitionStatusPatch = Pick<
   components['schemas']['PatchedCompetition'],
@@ -75,6 +85,11 @@ export function getCompetitionLayout(type: number) {
 }
 export async function getCompetition(id: number) {
   const { data } = await api.get<CompetitionDetail>(`competitions/${id}/`)
+  return data
+}
+
+export async function createCompetition(competition: CompetitionCreate) {
+  const { data } = await api.post<CompetitionDetail>('competitions/', competition)
   return data
 }
 
