@@ -63,13 +63,19 @@ describe('Athletes', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/users/current/', authenticatedUser)
     cy.intercept('GET', '**/api/eventcontacts/?*', {
-      count: 1,
+      count: 2,
       results: [
         {
           id: 1,
           event: 42,
           event_info: { id: 42, name: 'Championship', date_start: '2025-05-01' },
           type: 'manager',
+        },
+        {
+          id: 2,
+          event: 43,
+          event_info: { id: 43, name: 'Annual event', date_start: '2024-05-01' },
+          type: 'contact',
         },
       ],
     }).as('contacts')
@@ -80,5 +86,13 @@ describe('Athletes', () => {
       .and('have.attr', 'href')
       .and('include', '/events/42')
     cy.contains('td', 'Competition manager').should('be.visible')
+    cy.get('#athlete-contacts-heading')
+      .parent()
+      .within(() => {
+        cy.get('th[aria-sort="descending"]').should('contain.text', 'Date')
+        cy.contains('th button', 'Event').focus().type('{enter}')
+        cy.get('th[aria-sort="ascending"]').should('contain.text', 'Event')
+        cy.get('tbody tr').first().should('contain.text', 'Annual event')
+      })
   })
 })

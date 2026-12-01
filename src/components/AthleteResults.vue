@@ -14,10 +14,14 @@
             <table>
               <thead>
                 <tr>
-                  <th scope="col">{{ $t('competition.type') }}</th>
-                  <th scope="col">{{ $t('stats.category') }}</th>
-                  <th scope="col">{{ $t('stats.result') }}</th>
-                  <th scope="col">{{ $t('date') }}</th>
+                  <SortableTableHeader
+                    v-for="column in bestColumns"
+                    :key="column.key"
+                    :label="$t(column.label)"
+                    :active="bestKey === column.key"
+                    :descending="bestDescending"
+                    @sort="sortBest(column.key)"
+                  />
                 </tr>
               </thead>
               <tbody>
@@ -54,11 +58,14 @@
             <table>
               <thead>
                 <tr>
-                  <th scope="col">{{ $t('record', 1) }}</th>
-                  <th scope="col">{{ $t('competition.type') }}</th>
-                  <th scope="col">{{ $t('stats.category') }}</th>
-                  <th scope="col">{{ $t('stats.result') }}</th>
-                  <th scope="col">{{ $t('date') }}</th>
+                  <SortableTableHeader
+                    v-for="column in recordColumns"
+                    :key="column.key"
+                    :label="$t(column.label, 1)"
+                    :active="recordKey === column.key"
+                    :descending="recordDescending"
+                    @sort="sortRecord(column.key)"
+                  />
                 </tr>
               </thead>
               <tbody>
@@ -93,13 +100,15 @@
           <table>
             <thead>
               <tr>
-                <th scope="col">{{ $t('date') }}</th>
-                <th scope="col">{{ $t('competition.title', 1) }}</th>
-                <th scope="col">{{ $t('competition.type') }}</th>
-                <th scope="col" class="gt-sm">{{ $t('competition.level') }}</th>
-                <th scope="col">{{ $t('stats.category') }}</th>
-                <th scope="col" class="gt-xs">#</th>
-                <th scope="col">{{ $t('stats.result') }}</th>
+                <SortableTableHeader
+                  v-for="column in resultColumns"
+                  :key="column.key"
+                  :class="column.class"
+                  :label="$t(column.label, 1)"
+                  :active="resultKey === column.key"
+                  :descending="resultDescending"
+                  @sort="sortResult(column.key)"
+                />
                 <th scope="col" class="gt-sm">{{ $t('results.info') }}</th>
               </tr>
             </thead>
@@ -143,8 +152,10 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { getAthleteResults, type AthleteResult } from '@/services/kiti/athletes'
-import { activeRecords, formatAthleteResult, personalBests, sortByDate } from '@/utils/athletes'
-import { formatRecords } from '@/utils/results'
+import { activeRecords, formatAthleteResult, personalBests } from '@/utils/athletes'
+import { formatRecords, numericSortValue } from '@/utils/results'
+import { useTableSort } from '@/composables/useTableSort'
+import SortableTableHeader from '@/components/SortableTableHeader.vue'
 
 const props = defineProps<{ athleteId: number }>()
 const { locale } = useI18n()
@@ -154,9 +165,78 @@ const loading = ref(false)
 const error = ref(false)
 let generation = 0
 
-const bests = computed(() => personalBests(results.value))
-const records = computed(() => activeRecords(results.value))
-const sorted = computed(() => sortByDate(results.value))
+const bestColumns = [
+  { key: 'type', label: 'competition.type' },
+  { key: 'category', label: 'stats.category' },
+  { key: 'result', label: 'stats.result' },
+  { key: 'date', label: 'date' },
+] as const
+const recordColumns = [{ key: 'level', label: 'record' }, ...bestColumns] as const
+const resultColumns = [
+  { key: 'date', label: 'date', class: '' },
+  { key: 'name', label: 'competition.title', class: '' },
+  { key: 'type', label: 'competition.type', class: '' },
+  { key: 'level', label: 'competition.level', class: 'gt-sm' },
+  { key: 'category', label: 'stats.category', class: '' },
+  { key: 'position', label: 'results.position', class: 'gt-xs' },
+  { key: 'result', label: 'stats.result', class: '' },
+] as const
+const {
+  key: bestKey,
+  descending: bestDescending,
+  sorted: bests,
+  toggle: sortBest,
+} = useTableSort(
+  computed(() => personalBests(results.value)),
+  {
+    type: (item) => item.competition.type_info.name,
+    category: (item) => item.category,
+    result: (item) => numericSortValue(item.result),
+    date: (item) => item.competition.date_start,
+  },
+  'type',
+  false,
+  locale,
+)
+const {
+  key: recordKey,
+  descending: recordDescending,
+  sorted: records,
+  toggle: sortRecord,
+} = useTableSort(
+  computed(() => activeRecords(results.value)),
+  {
+    level: (item) => item.level,
+    defaultType: (item) => item.typeAbbreviation,
+    type: (item) => item.type,
+    category: (item) => item.category,
+    result: (item) => item.numericResult,
+    date: (item) => item.date,
+  },
+  'defaultType',
+  false,
+  locale,
+)
+const {
+  key: resultKey,
+  descending: resultDescending,
+  sorted,
+  toggle: sortResult,
+} = useTableSort(
+  results,
+  {
+    date: (item) => item.competition.date_start,
+    name: (item) => item.competition.name,
+    type: (item) => item.competition.type_info.abbreviation,
+    level: (item) => item.competition.level_info.abbreviation,
+    category: (item) => item.category,
+    position: (item) => item.position,
+    result: (item) => numericSortValue(item.result),
+  },
+  'date',
+  true,
+  locale,
+)
 
 function open(id: number) {
   void router.push({ name: 'competition-details', params: { id } })

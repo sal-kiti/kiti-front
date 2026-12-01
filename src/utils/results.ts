@@ -1,5 +1,9 @@
 import type { CompetitionResult } from '@/services/kiti/results'
 
+export function numericSortValue(value: string | number | null | undefined) {
+  return value == null || value === '' ? null : Number(value)
+}
+
 export function partialValue(result: CompetitionResult, name: string) {
   const match = /^(.*)-(\d+)$/.exec(name)
   if (!match) return ''

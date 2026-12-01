@@ -12,13 +12,18 @@
       <table>
         <thead>
           <tr>
-            <th scope="col">{{ $t('date') }}</th>
-            <th scope="col">{{ $t('event.title', 1) }}</th>
-            <th scope="col">{{ $t('contact.type') }}</th>
+            <SortableTableHeader
+              v-for="column in columns"
+              :key="column.key"
+              :label="$t(column.label, 1)"
+              :active="sortKey === column.key"
+              :descending="descending"
+              @sort="toggle(column.key)"
+            />
           </tr>
         </thead>
         <tbody>
-          <tr v-for="contact in contacts" :key="contact.id">
+          <tr v-for="contact in sorted" :key="contact.id">
             <td>{{ contact.event_info.date_start }}</td>
             <td>
               <router-link :to="{ name: 'event-details', params: { id: contact.event } }">
@@ -38,10 +43,33 @@ import { onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
+import { useTableSort } from '@/composables/useTableSort'
+import SortableTableHeader from '@/components/SortableTableHeader.vue'
 
 const props = defineProps<{ athleteId: number }>()
 const { locale } = useI18n()
 const contacts = ref<components['schemas']['EventContact'][]>([])
+const columns = [
+  { key: 'date', label: 'date' },
+  { key: 'event', label: 'event.title' },
+  { key: 'type', label: 'contact.type' },
+] as const
+const {
+  key: sortKey,
+  descending,
+  sorted,
+  toggle,
+} = useTableSort(
+  contacts,
+  {
+    date: (contact) => contact.event_info.date_start,
+    event: (contact) => contact.event_info.name,
+    type: (contact) => contact.type,
+  },
+  'date',
+  true,
+  locale,
+)
 const loading = ref(false)
 const error = ref(false)
 let generation = 0
@@ -64,9 +92,7 @@ async function load() {
       }
       all.push(...page.results)
     } while (all.length < count)
-    contacts.value = all.sort((a, b) =>
-      b.event_info.date_start.localeCompare(a.event_info.date_start),
-    )
+    contacts.value = all
   } catch {
     if (request === generation) error.value = true
   } finally {
