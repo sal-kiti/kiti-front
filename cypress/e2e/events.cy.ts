@@ -339,6 +339,7 @@ describe('Events', () => {
         location: 'Helsinki',
         toc_agreement: true,
       })
+
       expect(req.body).not.to.have.property('public')
       expect(req.body).not.to.have.property('approved')
       req.reply({ statusCode: 201, body: { ...fakeEvent, name: 'New event' } })
@@ -371,6 +372,49 @@ describe('Events', () => {
       `${String(Cypress.expose('APP_PUBLIC_PATH')).replace(/\/$/, '')}/events/42`,
     )
     cy.contains('h1', 'New event').should('be.visible')
+  })
+
+  it('adds and removes a contact on a narrow screen', () => {
+    cy.viewport(320, 800)
+    cy.setCookie('editMode', 'true')
+    cy.intercept('GET', '**/api/users/current/', staffUser)
+    cy.intercept('GET', '**/api/events/42/', { ...fakeEvent, locked: false }).as('event')
+    cy.intercept('GET', '**/api/sports/?*', { count: 1, results: [{ id: 2, name: 'Rifle' }] })
+    let contacts: object[] = []
+    cy.intercept('GET', '**/api/eventcontacts/?*', (req) => {
+      req.reply({ count: contacts.length, results: contacts })
+    }).as('managedContacts')
+    cy.intercept('POST', '**/api/eventcontacts/', (req) => {
+      expect(req.body).to.include({
+        event: 42,
+        type: 'manager',
+        first_name: 'Ada',
+        last_name: 'Example',
+      })
+      contacts = [{ ...req.body, id: 1 }]
+      req.reply({ statusCode: 201, body: contacts[0] })
+    }).as('createContact')
+    cy.intercept('DELETE', '**/api/eventcontacts/1/', (req) => {
+      contacts = []
+      req.reply({ statusCode: 204 })
+    }).as('deleteContact')
+    cy.appVisit('/events/42')
+    cy.wait(['@event', '@managedContacts'])
+    cy.contains('label', 'Role').find('select').select('manager')
+    cy.contains('label', 'First name').find('input').type('Ada')
+    cy.contains('label', 'Last name').find('input').type('Example')
+    cy.contains('form', 'First name').contains('button', 'Add contact').click()
+    cy.wait(['@createContact', '@managedContacts'])
+    cy.contains('Ada Example').should('be.visible')
+    cy.document()
+      .its('documentElement')
+      .should(($html) => {
+        expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+      })
+    cy.contains('button', 'Remove').click()
+    cy.get('[role="group"][aria-label="Confirm removal"]').contains('button', 'Remove').click()
+    cy.wait(['@deleteContact', '@managedContacts'])
+    cy.contains('Ada Example').should('not.exist')
   })
 
   it('lets authorized users edit event details and handles validation failures', () => {

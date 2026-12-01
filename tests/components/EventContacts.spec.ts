@@ -5,9 +5,25 @@ import { mountWithDefaults } from '../support/mount'
 import type { components } from '@/services/kiti/schema'
 import { fakeEvent } from '../fixtures/events'
 import { mockLocale } from '../support/i18n'
+import { resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
+import { staffUser, authenticatedUser } from '../fixtures/users'
 
-const { getContacts } = vi.hoisted(() => ({ getContacts: vi.fn() }))
-vi.mock('@/services/kiti/events', () => ({ default: { getEventContacts: getContacts } }))
+const { getContacts, deleteContact, getManagedOrganizations } = vi.hoisted(() => ({
+  getContacts: vi.fn(),
+  deleteContact: vi.fn(),
+  getManagedOrganizations: vi.fn(),
+}))
+vi.mock('@/services/kiti/events', () => ({
+  default: { getEventContacts: getContacts, deleteEventContact: deleteContact },
+}))
+vi.mock('@/services/kiti/info', () => ({ getManagedOrganizations }))
+vi.mock('@/components/EventContactForm.vue', () => ({
+  default: {
+    props: ['eventId'],
+    emits: ['created'],
+    template: '<button @click="$emit(\'created\')">create</button>',
+  },
+}))
 
 import EventContacts from '@/components/EventContacts.vue'
 
@@ -40,6 +56,8 @@ describe('EventContacts', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     mockLocale.value = 'en'
+    resetStoreMock()
+    getManagedOrganizations.mockResolvedValue([fakeEvent.organization_info])
     getContacts.mockResolvedValue({ count: 1, results: [contact] })
   })
 
@@ -152,5 +170,69 @@ describe('EventContacts', () => {
     await flushPromises()
     expect(wrapper.text()).not.toContain('Test Person')
     expect(wrapper.text()).toContain('contact.empty')
+  })
+
+  it('only enables management for organizers, area managers and staff', async () => {
+    setMockEditMode(true)
+    const wrapper = mountWithDefaults(EventContacts, {
+      props: { eventId: 42, event: { ...fakeEvent, locked: false } },
+    })
+    await flushPromises()
+    expect(getManagedOrganizations).toHaveBeenCalledWith(true)
+    expect(wrapper.text()).toContain('contact.remove')
+    await wrapper.setProps({ event: { ...fakeEvent, locked: true } })
+    expect(wrapper.text()).not.toContain('contact.remove')
+    setMockUser({ ...authenticatedUser, area_manager: [1] })
+    await flushPromises()
+    expect(wrapper.text()).toContain('contact.remove')
+    setMockUser(staffUser)
+    await flushPromises()
+    expect(wrapper.text()).toContain('contact.remove')
+    setMockEditMode(false)
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('contact.remove')
+  })
+
+  it('confirms and deletes contacts, handles failures, and refreshes the list', async () => {
+    setMockEditMode(true)
+    setMockUser(staffUser)
+    deleteContact.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(undefined)
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42, event: fakeEvent } })
+    await flushPromises()
+    await wrapper.get('[aria-label="contact.remove_named"]').trigger('click')
+    expect(deleteContact).not.toHaveBeenCalled()
+    await wrapper.find('[role="group"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('contact.remove_error')
+    await wrapper.find('[role="group"] button').trigger('click')
+    await flushPromises()
+    expect(deleteContact).toHaveBeenCalledWith(1)
+    expect(getContacts).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('[role="group"]').exists()).toBe(false)
+  })
+
+  it('reports and retries organization permission loading', async () => {
+    setMockEditMode(true)
+    getManagedOrganizations.mockRejectedValueOnce(new Error('offline'))
+    const wrapper = mountWithDefaults(EventContacts, {
+      props: { eventId: 42, event: { ...fakeEvent, locked: false } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('contact.permission_error')
+    await wrapper.find('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('contact.remove')
+  })
+
+  it('does not enable contacts for a sport manager who does not manage the organization', async () => {
+    setMockEditMode(true)
+    setMockUser({ ...authenticatedUser, sport_manager: [1] })
+    getManagedOrganizations.mockResolvedValue([])
+    const wrapper = mountWithDefaults(EventContacts, {
+      props: { eventId: 42, event: { ...fakeEvent, locked: false, permissions: { update: true } } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('contact.remove')
+    expect(wrapper.text()).not.toContain('create')
   })
 })

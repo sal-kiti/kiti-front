@@ -12,8 +12,11 @@ export function getAllOrganizations() {
 }
 
 /** Organizations managed by the current user, excluding historical organizations. */
-export function getManagedOrganizations() {
-  return getAllReferenceItems<Organization>('organizations/', { own: true, historical: false })
+export function getManagedOrganizations(includeHistorical = false) {
+  return getAllReferenceItems<Organization>(
+    'organizations/',
+    includeHistorical ? { own: true } : { own: true, historical: false },
+  )
 }
 
 export function getAreas() {
