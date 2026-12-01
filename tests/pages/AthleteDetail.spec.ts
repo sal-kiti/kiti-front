@@ -1,14 +1,20 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { AxiosError } from 'axios'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
+import { useAppStore } from '@/stores/app'
 
 const { getAthlete } = vi.hoisted(() => ({ getAthlete: vi.fn() }))
 vi.mock('@/services/kiti/athletes', () => ({ getAthlete }))
+vi.mock('@/services/kiti/users', () => ({ getCurrentUser: vi.fn() }))
 vi.mock('@/components/AthleteResults.vue', () => ({
   default: { props: ['athleteId'], template: '<div class="results">{{ athleteId }}</div>' },
+}))
+vi.mock('@/components/AthleteEventContacts.vue', () => ({
+  default: { props: ['athleteId'], template: '<div class="contacts">{{ athleteId }}</div>' },
 }))
 import AthleteDetail from '@/pages/AthleteDetail.vue'
 
@@ -41,6 +47,7 @@ enableAutoUnmount(afterEach)
 describe('AthleteDetail', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    setActivePinia(createPinia())
     mockLocale.value = 'en'
   })
 
@@ -54,6 +61,20 @@ describe('AthleteDetail', () => {
     expect(wrapper.text()).toContain('M1')
     expect(wrapper.find('.results').text()).toBe('5')
     expect(getAthlete).toHaveBeenCalledWith(5)
+  })
+
+  it('shows contacts only to authenticated users after user status is ready', async () => {
+    getAthlete.mockResolvedValue(athlete)
+    const app = useAppStore()
+    app.user.is_authenticated = true
+    const { wrapper } = await mountPage('5')
+    expect(wrapper.find('.contacts').exists()).toBe(false)
+    app.userStatus = 'ready'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.contacts').text()).toBe('5')
+    app.user.is_authenticated = false
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.contacts').exists()).toBe(false)
   })
 
   it('hides optional fields when absent', async () => {

@@ -1,4 +1,5 @@
 import { fakeCompetition } from '../../tests/fixtures/competitions'
+import { authenticatedUser } from '../../tests/fixtures/users'
 
 const athlete = {
   id: 7,
@@ -56,5 +57,28 @@ describe('Athletes', () => {
     cy.wait(['@athlete', '@results'])
     cy.contains('h2', 'Personal bests').should('be.visible')
     cy.contains('td', '598').should('be.visible')
+  })
+
+  it('shows authorized event contacts and links on a mobile viewport', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser)
+    cy.intercept('GET', '**/api/eventcontacts/?*', {
+      count: 1,
+      results: [
+        {
+          id: 1,
+          event: 42,
+          event_info: { id: 42, name: 'Championship', date_start: '2025-05-01' },
+          type: 'manager',
+        },
+      ],
+    }).as('contacts')
+    cy.appVisit('/athletes/7')
+    cy.wait('@contacts').its('request.url').should('include', 'athlete=7')
+    cy.contains('a', 'Championship')
+      .should('be.visible')
+      .and('have.attr', 'href')
+      .and('include', '/events/42')
+    cy.contains('td', 'Competition manager').should('be.visible')
   })
 })

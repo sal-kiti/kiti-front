@@ -43,6 +43,10 @@
         </div>
       </dl>
       <AthleteResults :athlete-id="athlete.id" />
+      <AthleteEventContacts
+        v-if="app.userStatus === 'ready' && app.user.is_authenticated"
+        :athlete-id="athlete.id"
+      />
     </template>
   </q-page>
 </template>
@@ -53,9 +57,12 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AthleteResults from '@/components/AthleteResults.vue'
+import AthleteEventContacts from '@/components/AthleteEventContacts.vue'
 import { getAthlete, type Athlete } from '@/services/kiti/athletes'
+import { useAppStore } from '@/stores/app'
 
 const route = useRoute()
+const app = useAppStore()
 const { locale } = useI18n()
 const athlete = ref<Athlete | null>(null)
 const loading = ref(false)
