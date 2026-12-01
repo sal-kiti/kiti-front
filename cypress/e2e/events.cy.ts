@@ -323,6 +323,56 @@ describe('Events', () => {
     cy.contains('Contacts').should('not.exist')
   })
 
+  it('creates an event from the list on a narrow screen', () => {
+    cy.viewport(320, 800)
+    cy.clearCookie('editMode')
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
+    cy.intercept('GET', '**/api/events/?*', { count: 0, results: [] }).as('events')
+    cy.intercept('GET', '**/api/organizations/?*', {
+      count: 1,
+      results: [fakeEvent.organization_info],
+    }).as('managedOrganizations')
+    cy.intercept('POST', '**/api/events/', (req) => {
+      expect(req.body).to.include({
+        organization: 1,
+        name: 'New event',
+        location: 'Helsinki',
+        toc_agreement: true,
+      })
+      expect(req.body).not.to.have.property('public')
+      expect(req.body).not.to.have.property('approved')
+      req.reply({ statusCode: 201, body: { ...fakeEvent, name: 'New event' } })
+    }).as('createEvent')
+    cy.intercept('GET', '**/api/events/42/', { ...fakeEvent, name: 'New event' }).as('event')
+    cy.appVisit('/events')
+    cy.wait(['@signedInUser', '@events'])
+    cy.contains('a', 'Create event').should('not.exist')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('a', 'Create event').focus()
+    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.wait('@managedOrganizations').its('request.query').should('include', {
+      own: 'true',
+      historical: 'false',
+    })
+    cy.contains('label', 'Organisation').find('select').select('1')
+    cy.contains('label', 'Name').find('input').type('New event')
+    cy.contains('label', 'Location').find('input').type('Helsinki')
+    cy.contains('label', 'Start date').find('input').type('2026-03-01')
+    cy.contains('label', 'End date').find('input').type('2026-03-02')
+    cy.document()
+      .its('documentElement')
+      .should(($html) => {
+        expect($html.scrollWidth).to.be.at.most($html.clientWidth)
+      })
+    cy.contains('button', 'Save event').click()
+    cy.wait(['@createEvent', '@event'])
+    cy.location('pathname').should(
+      'eq',
+      `${String(Cypress.expose('APP_PUBLIC_PATH')).replace(/\/$/, '')}/events/42`,
+    )
+    cy.contains('h1', 'New event').should('be.visible')
+  })
+
   it('lets authorized users edit event details and handles validation failures', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/users/current/', staffUser)

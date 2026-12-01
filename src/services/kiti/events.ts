@@ -6,7 +6,10 @@ type EventList = components['schemas']['PaginatedEventList']
 type EventRetrieve = paths['/api/events/']['get']
 type EventContactQuery = NonNullable<paths['/api/eventcontacts/']['get']['parameters']['query']>
 type EventContactList = components['schemas']['PaginatedEventContactList']
-type EventCreate = paths['/api/events/']['post']['requestBody']['content']['application/json']
+type EventCreate = Omit<
+  paths['/api/events/']['post']['requestBody']['content']['application/json'],
+  'id' | 'organization_info' | 'competitions' | 'permissions' | 'has_results'
+>
 type EventUpdate = paths['/api/events/{id}/']['put']['requestBody']['content']['application/json']
 type EventPatchBody = NonNullable<
   paths['/api/events/{id}/']['patch']['requestBody']

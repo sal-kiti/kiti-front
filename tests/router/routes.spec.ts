@@ -19,6 +19,10 @@ describe('application routes', () => {
     const detail = router.resolve({ name: 'event-details', params: { id: 42 } })
     expect(detail.href).toBe('/new/events/42')
     expect(detail.meta.titleKey).toBe('event.title')
+    const create = router.resolve('/events/create')
+    expect(create.name).toBe('event-create')
+    expect(create.href).toBe('/new/events/create')
+    expect(create.meta).toMatchObject({ titleKey: 'event.create', requiresAuth: true })
   })
 
   it('resolves unmatched paths to the not-found page', () => {

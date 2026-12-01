@@ -7,12 +7,13 @@ import { fakeEvent } from '../fixtures/events'
 import { resetStoreMock, setMockUser } from '../support/stores'
 import { authenticatedUser } from '../fixtures/users'
 
-const { getEvent, patchEvent, getOrganizations } = vi.hoisted(() => ({
+const { getEvent, patchEvent, createEvent, getOrganizations } = vi.hoisted(() => ({
   getEvent: vi.fn(),
   patchEvent: vi.fn(),
+  createEvent: vi.fn(),
   getOrganizations: vi.fn(),
 }))
-vi.mock('@/services/kiti/events', () => ({ default: { getEvent, patchEvent } }))
+vi.mock('@/services/kiti/events', () => ({ default: { getEvent, patchEvent, createEvent } }))
 vi.mock('@/services/kiti/info', () => ({ getManagedOrganizations: getOrganizations }))
 import EventEdit from '@/pages/EventEdit.vue'
 
@@ -30,11 +31,13 @@ async function mountPage(id = '42') {
   const router = createRouter({
     history: createMemoryHistory('/new/'),
     routes: [
+      { path: '/events', component: { template: '<div />' } },
       { path: '/events/:id/edit', component: EventEdit },
+      { path: '/events/create', name: 'event-create', component: EventEdit },
       { path: '/events/:id', name: 'event-details', component: { template: '<div />' } },
     ],
   })
-  await router.push(`/events/${id}/edit`)
+  await router.push(id === 'create' ? '/events/create' : `/events/${id}/edit`)
   const wrapper = mountWithDefaults(EventEdit, { global: { plugins: [router] } })
   return { wrapper, router }
 }
@@ -48,6 +51,7 @@ describe('EventEdit', () => {
     getEvent.mockResolvedValue({ data: current })
     getOrganizations.mockResolvedValue([])
     patchEvent.mockResolvedValue({ data: current })
+    createEvent.mockResolvedValue({ data: current })
   })
 
   it('loads the event and keeps its organizer available to sport managers', async () => {
@@ -157,5 +161,118 @@ describe('EventEdit', () => {
     expect((wrapper.find('input[maxlength="255"]').element as HTMLInputElement).value).toBe(
       'New event',
     )
+  })
+
+  it('creates an event for a selected managed organization without changing its status', async () => {
+    getOrganizations.mockResolvedValue([current.organization_info])
+    const { wrapper, router } = await mountPage('create')
+    await flushPromises()
+    expect(getEvent).not.toHaveBeenCalled()
+    await wrapper.find('select').setValue('1')
+    await wrapper.findAll('input[maxlength="255"]')[0]!.setValue('New event')
+    await wrapper.findAll('input[maxlength="255"]')[1]!.setValue('Helsinki')
+    await wrapper.findAll('input[type="date"]')[0]!.setValue('2026-03-01')
+    await wrapper.findAll('input[type="date"]')[1]!.setValue('2026-03-02')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(createEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organization: 1,
+        name: 'New event',
+        location: 'Helsinki',
+        toc_agreement: true,
+      }),
+    )
+    expect(createEvent.mock.calls[0]![0]).not.toHaveProperty('approved')
+    expect(createEvent.mock.calls[0]![0]).not.toHaveProperty('public')
+    expect(router.currentRoute.value.path).toBe('/events/42')
+  })
+
+  it('shows empty organizations, prevents invalid selection and handles creation denial', async () => {
+    const empty = await mountPage('create')
+    await flushPromises()
+    expect(empty.wrapper.text()).toContain('event.organizations_empty')
+    expect(empty.wrapper.find('form').exists()).toBe(false)
+    getOrganizations.mockResolvedValue([current.organization_info])
+    createEvent.mockRejectedValue(failure(403))
+    const { wrapper } = await mountPage('create')
+    await flushPromises()
+    await wrapper.find('form').trigger('submit')
+    expect(createEvent).not.toHaveBeenCalled()
+    expect(wrapper.find('[role="alert"]').text()).toContain('event.choose_organization')
+    await wrapper.find('select').setValue('1')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').text()).toContain('event.create_denied')
+  })
+
+  it('retries failed organization loading without submitting', async () => {
+    getOrganizations
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce([current.organization_info])
+    const { wrapper } = await mountPage('create')
+    await flushPromises()
+    expect(wrapper.text()).toContain('error_loading')
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('form').exists()).toBe(true)
+    expect(createEvent).not.toHaveBeenCalled()
+  })
+
+  it('handles validation and network errors while preserving a creation draft', async () => {
+    getOrganizations.mockResolvedValue([current.organization_info])
+    createEvent
+      .mockRejectedValueOnce(failure(400, { name: ['Invalid name'] }))
+      .mockRejectedValueOnce(new Error('offline'))
+    const { wrapper } = await mountPage('create')
+    await flushPromises()
+    await wrapper.find('select').setValue('1')
+    const name = wrapper.find('input[maxlength="255"]')
+    await name.setValue('Draft')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').text()).toContain('Invalid name')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').text()).toContain('event.save_error')
+    expect((name.element as HTMLInputElement).value).toBe('Draft')
+  })
+
+  it('prevents duplicate creation and retains a link if navigation fails', async () => {
+    getOrganizations.mockResolvedValue([current.organization_info])
+    let resolve!: (value: { data: typeof current }) => void
+    createEvent.mockReturnValue(new Promise((done) => (resolve = done)))
+    const { wrapper, router } = await mountPage('create')
+    await flushPromises()
+    await wrapper.find('select').setValue('1')
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(router, 'push').mockRejectedValueOnce(new Error('navigation failed'))
+    await wrapper.find('form').trigger('submit')
+    await wrapper.find('form').trigger('submit')
+    expect(createEvent).toHaveBeenCalledTimes(1)
+    resolve({ data: current })
+    await flushPromises()
+    expect(wrapper.text()).toContain('event.created')
+    expect(wrapper.find('a').attributes('href')).toBe('/new/events/42')
+    expect(wrapper.find('form').exists()).toBe(false)
+    log.mockRestore()
+  })
+
+  it('blocks creation for invalid dates and denied organization loading', async () => {
+    getOrganizations
+      .mockResolvedValueOnce([current.organization_info])
+      .mockRejectedValueOnce(failure(403))
+    const { wrapper } = await mountPage('create')
+    await flushPromises()
+    await wrapper.find('select').setValue('1')
+    await wrapper.findAll('input[type="date"]')[0]!.setValue('2026-03-02')
+    await wrapper.findAll('input[type="date"]')[1]!.setValue('2026-03-01')
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.text()).toContain('event.date_order_error')
+    expect(createEvent).not.toHaveBeenCalled()
+    const denied = await mountPage('create')
+    await flushPromises()
+    expect(denied.wrapper.text()).toContain('event.create_denied')
+    expect(denied.wrapper.find('form').exists()).toBe(false)
   })
 })

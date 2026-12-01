@@ -1,6 +1,6 @@
 <template>
   <q-page padding :aria-busy="loading || saving">
-    <h1>{{ $t('event.edit') }}</h1>
+    <h1>{{ $t(creating ? 'event.create' : 'event.edit') }}</h1>
     <p v-if="loading" role="status">{{ $t('event.loading_detail') }}</p>
     <q-banner v-else-if="loadError" role="alert" class="text-negative q-mb-md">
       {{ $t(loadError) }}
@@ -8,17 +8,23 @@
         <q-btn flat :label="$t('retry')" @click="load" />
       </template>
     </q-banner>
-    <template v-else-if="event && canEdit">
+    <template v-else-if="canManage">
       <p v-if="saved" role="status">
-        {{ $t('event.saved') }}
-        <router-link :to="{ name: 'event-details', params: { id: event.id } }">
+        {{ $t(creating ? 'event.created' : 'event.saved') }}
+        <router-link v-if="event" :to="{ name: 'event-details', params: { id: event.id } }">
           {{ event.name }}
         </router-link>
       </p>
+      <div v-else-if="creating && organizations.length === 0">
+        <p role="status">{{ $t('event.organizations_empty') }}</p>
+        <q-btn outline :label="$t('retry')" @click="load" />
+        <q-btn flat to="/events" :label="$t('back')" />
+      </div>
       <form v-else class="event-form" @submit.prevent="save">
         <label>
           {{ $t('organizer') }}
           <select v-model.number="form.organization" required :disabled="saving">
+            <option :value="0" disabled>{{ $t('event.choose_organization') }}</option>
             <option
               v-for="organization in organizations"
               :key="organization.id"
@@ -55,11 +61,11 @@
         <label
           >{{ $t('invitation') }} <input v-model="form.invitation" type="url" :disabled="saving"
         /></label>
-        <label v-if="event.safety_plan !== undefined" class="checkbox">
+        <label v-if="creating || event?.safety_plan !== undefined" class="checkbox">
           <input v-model="form.safety_plan" type="checkbox" :disabled="saving" />
           {{ $t('safety_plan') }}
         </label>
-        <label v-if="event.notes !== undefined"
+        <label v-if="creating || event?.notes !== undefined"
           >{{ $t('notes') }} <textarea v-model="form.notes" :disabled="saving" />
         </label>
         <q-banner v-if="saveError" role="alert" class="text-negative">
@@ -73,14 +79,14 @@
           <q-btn
             outline
             :disable="saving"
-            :to="{ name: 'event-details', params: { id: event.id } }"
+            :to="event ? { name: 'event-details', params: { id: event.id } } : '/events'"
             :label="$t('back')"
           />
         </div>
         <p v-if="saving" role="status">{{ $t('event.saving') }}</p>
       </form>
     </template>
-    <p v-else-if="event" role="alert">{{ $t('event.denied') }}</p>
+    <p v-else role="alert">{{ $t(creating ? 'event.create_denied' : 'event.denied') }}</p>
   </q-page>
 </template>
 
@@ -100,6 +106,7 @@ const router = useRouter()
 const app = useAppStore()
 const { t } = useI18n()
 const event = ref<Event | null>(null)
+const creating = computed(() => route.name === 'event-create')
 const organizations = ref<Organization[]>([])
 const loading = ref(false)
 const saving = ref(false)
@@ -127,6 +134,10 @@ const canEdit = computed(
     app.user.is_authenticated &&
     event.value?.permissions.update === true,
 )
+const canManage = computed(
+  () =>
+    app.userStatus === 'ready' && app.user.is_authenticated && (creating.value || canEdit.value),
+)
 
 async function load() {
   const request = ++generation
@@ -140,6 +151,34 @@ async function load() {
   validationErrors.value = []
   saving.value = false
   saved.value = false
+  organizations.value = []
+  if (creating.value) {
+    Object.assign(form, {
+      organization: 0,
+      name: '',
+      description: '',
+      location: '',
+      date_start: '',
+      date_end: '',
+      categories: '',
+      web_page: '',
+      invitation: '',
+      safety_plan: false,
+      notes: '',
+    })
+    loading.value = true
+    try {
+      const managed = await getManagedOrganizations()
+      if (request === generation) organizations.value = managed
+    } catch (error) {
+      if (request !== generation) return
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined
+      loadError.value = status === 401 || status === 403 ? 'event.create_denied' : 'error_loading'
+    } finally {
+      if (request === generation) loading.value = false
+    }
+    return
+  }
   if (!Number.isSafeInteger(id) || id < 1) {
     loadError.value = 'error_404'
     loading.value = false
@@ -188,17 +227,20 @@ async function load() {
 }
 
 async function save() {
-  if (!event.value || !canEdit.value || saving.value || saved.value) return
+  if (!canManage.value || saving.value || saved.value || (!creating.value && !event.value)) return
   saveError.value = ''
   validationErrors.value = []
   if (form.date_end < form.date_start) {
     saveError.value = 'event.date_order_error'
     return
   }
+  if (!organizations.value.some((organization) => organization.id === form.organization)) {
+    saveError.value = 'event.choose_organization'
+    return
+  }
   const current = event.value
   const request = generation
-  const patch: EventPatch = {
-    id: current.id,
+  const details = {
     organization: form.organization,
     name: form.name,
     description: form.description,
@@ -208,12 +250,16 @@ async function save() {
     categories: form.categories,
     web_page: form.web_page,
     invitation: form.invitation,
-    ...(current.safety_plan !== undefined ? { safety_plan: form.safety_plan } : {}),
-    ...(current.notes !== undefined ? { notes: form.notes } : {}),
+    ...(creating.value || current?.safety_plan !== undefined
+      ? { safety_plan: form.safety_plan }
+      : {}),
+    ...(creating.value || current?.notes !== undefined ? { notes: form.notes } : {}),
   }
   saving.value = true
   try {
-    const response = await eventsAPI.patchEvent(current.id, patch)
+    const response = current
+      ? await eventsAPI.patchEvent(current.id, { ...details, id: current.id } satisfies EventPatch)
+      : await eventsAPI.createEvent({ ...details, toc_agreement: true })
     if (request !== generation) return
     event.value = response.data
     saved.value = true
@@ -221,7 +267,9 @@ async function save() {
     if (request !== generation) return
     saveError.value =
       axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
-        ? 'event.denied'
+        ? creating.value
+          ? 'event.create_denied'
+          : 'event.denied'
         : 'event.save_error'
     if (axios.isAxiosError(error) && error.response?.status === 400) {
       const data: unknown = error.response.data
@@ -257,20 +305,16 @@ async function save() {
   } finally {
     if (request === generation) saving.value = false
   }
-  if (request === generation && saved.value) {
+  if (request === generation && saved.value && event.value) {
     try {
-      await router.push({ name: 'event-details', params: { id: current.id } })
+      await router.push({ name: 'event-details', params: { id: event.value.id } })
     } catch (error) {
-      console.error('Failed to open updated event:', error)
+      console.error('Failed to open saved event:', error)
     }
   }
 }
 
-watch(
-  () => route.params.id,
-  () => void load(),
-  { immediate: true },
-)
+watch([() => route.name, () => route.params.id], () => void load(), { immediate: true })
 onUnmounted(() => {
   generation++
 })
