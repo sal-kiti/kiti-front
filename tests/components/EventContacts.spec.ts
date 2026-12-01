@@ -1,5 +1,6 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { mountWithDefaults } from '../support/mount'
 import type { components } from '@/services/kiti/schema'
 import { fakeEvent } from '../fixtures/events'
@@ -67,6 +68,37 @@ describe('EventContacts', () => {
     expect(wrapper.text()).toContain('123456789')
     expect(wrapper.text()).toContain('Judge')
     expect(wrapper.text()).not.toContain('Hidden')
+  })
+
+  it('links contacts with an athlete to their profile and leaves other names as text', async () => {
+    const router = createRouter({
+      history: createMemoryHistory('/new/'),
+      routes: [
+        { path: '/', component: {} },
+        { path: '/athletes/:id', name: 'athlete-details', component: {} },
+      ],
+    })
+    await router.push('/')
+    getContacts.mockResolvedValue({
+      count: 2,
+      results: [
+        { ...contact, athlete: 7 },
+        { ...contact, id: 2, athlete: null, first_name: 'Other' },
+      ],
+    })
+    const wrapper = mountWithDefaults(EventContacts, {
+      props: { eventId: 42 },
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+    const contacts = wrapper.findAll('.contact-item')
+    expect(contacts[0]!.find('a').attributes('href')).toBe('/new/athletes/7')
+    expect(contacts[0]!.find('a').text()).toBe('Test Person')
+    expect(contacts[1]!.find('a').exists()).toBe(false)
+    expect(contacts[1]!.text()).toContain('Other Person')
+    await contacts[0]!.find('a').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/athletes/7')
   })
 
   it('shows loading and empty states', async () => {

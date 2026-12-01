@@ -323,6 +323,44 @@ describe('Events', () => {
     cy.contains('Contacts').should('not.exist')
   })
 
+  it('links an event contact to the associated athlete profile', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser)
+    cy.intercept('GET', '**/api/events/42/', fakeEvent)
+    cy.intercept('GET', '**/api/eventcontacts/?*', (req) => {
+      if (req.query.athlete) {
+        req.reply({ count: 0, results: [] })
+      } else {
+        req.reply({
+          count: 2,
+          results: [
+            { id: 1, athlete: 7, type: 'manager', first_name: 'Ada', last_name: 'Example' },
+            { id: 2, athlete: null, type: 'contact', first_name: 'Other', last_name: 'Person' },
+          ],
+        })
+      }
+    }).as('contactsWithAthletes')
+    cy.intercept('GET', '**/api/athletes/7/', {
+      id: 7,
+      first_name: 'Ada',
+      last_name: 'Example',
+      organization: 1,
+      organization_info: { id: 1, name: 'Club', abbreviation: 'C' },
+      info: [],
+    }).as('athleteProfile')
+    cy.appVisit('/events/42')
+    cy.wait('@contactsWithAthletes')
+    cy.contains('.contact-item a', 'Ada Example')
+      .should('be.visible')
+      .and('have.attr', 'href')
+      .and('match', /\/athletes\/7$/)
+    cy.contains('.contact-item', 'Other Person').find('a').should('not.exist')
+    cy.contains('.contact-item a', 'Ada Example').click()
+    cy.wait('@athleteProfile')
+    cy.location('pathname').should('match', /\/athletes\/7$/)
+    cy.get('h1').should('contain.text', 'Ada Example')
+  })
+
   it('uses responsive contact columns without horizontal overflow', () => {
     cy.viewport(1200, 800)
     cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('signedInUser')
