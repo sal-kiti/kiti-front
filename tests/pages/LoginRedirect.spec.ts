@@ -33,6 +33,15 @@ describe('LoginRedirect.vue', () => {
     vi.unstubAllEnvs()
   })
 
+  it('includes the public path in the default next path', async () => {
+    vi.stubEnv('VITE_APP_PUBLIC_PATH', '/new')
+
+    mount(LoginRedirect)
+    await flushPromises()
+
+    expect(locationReplace.mock.calls[0]![0]).toContain('next=%2Fnew%2F')
+  })
+
   it('redirects to login with the default next path', async () => {
     mount(LoginRedirect)
     await flushPromises()
