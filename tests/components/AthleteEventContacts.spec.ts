@@ -68,6 +68,24 @@ describe('AthleteEventContacts', () => {
     expect(wrapper.text()).toContain('contact.empty')
   })
 
+  it('sorts contacts by event and exposes the sort direction', async () => {
+    getContacts.mockResolvedValue({
+      count: 2,
+      results: [contact(1, '2022-01-01'), contact(2, '2025-01-01')],
+    })
+    const wrapper = mountContacts()
+    await flushPromises()
+    expect(wrapper.find('th[aria-sort="descending"]').text()).toContain('date')
+    await wrapper.findAll('th button')[1]!.trigger('click')
+    expect(wrapper.find('th[aria-sort="ascending"]').text()).toContain('Event')
+    expect(wrapper.find('tbody a').text()).toBe('Event 1')
+    await wrapper.findAll('th button')[1]!.trigger('click')
+    expect(wrapper.find('th[aria-sort="descending"]').text()).toContain('Event')
+    expect(wrapper.find('tbody a').text()).toBe('Event 2')
+    await wrapper.findAll('th button')[2]!.trigger('click')
+    expect(wrapper.find('th[aria-sort="ascending"]').text()).toContain('contact.type')
+  })
+
   it('shows errors and retries without displaying partial results', async () => {
     getContacts
       .mockResolvedValueOnce({ count: 2, results: [contact(1, '2022-01-01')] })

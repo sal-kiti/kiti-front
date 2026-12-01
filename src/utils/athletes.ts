@@ -1,5 +1,5 @@
 import type { AthleteResult } from '@/services/kiti/athletes'
-import { formatDecimal } from '@/utils/results'
+import { formatDecimal, numericSortValue } from '@/utils/results'
 
 export interface AthleteBest {
   key: string
@@ -13,6 +13,7 @@ export interface AthleteBest {
 export interface AthleteRecord extends AthleteBest {
   level: string
   typeAbbreviation: string
+  numericResult: number | null
 }
 
 /** Formats a result with its result code, e.g. `DNF (12,3)`. */
@@ -66,6 +67,7 @@ export function activeRecords(results: AthleteResult[]): AthleteRecord[] {
         result: partial
           ? formatDecimal(partial.value, partial.decimals)
           : formatAthleteResult(item),
+        numericResult: numericSortValue(partial ? partial.value : item.result),
         date: item.competition.date_start,
       })
     }

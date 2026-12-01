@@ -76,6 +76,43 @@ describe('AthleteResults', () => {
     expect(router.currentRoute.value.path).toBe('/competitions/10')
   })
 
+  it('sorts each table independently, including numeric and partial-record values', async () => {
+    getAthleteResults.mockResolvedValue([
+      result(1, '9', {
+        category: 'A',
+        record: [{ id: 1, level: 'NR', category: 'A', date_end: null, partial_result: 4 }],
+        partial: [{ id: 4, type: { name: 'Prone' }, value: '12', decimals: 0 }],
+      }),
+      result(2, '100', {
+        category: 'B',
+        record: [{ id: 2, level: 'AR', category: 'B', date_end: null, partial_result: null }],
+      }),
+    ])
+    const wrapper = mountResults()
+    await flushPromises()
+    const [best, records, results] = wrapper.findAll('table')
+    await best!.findAll('th button')[2]!.trigger('click')
+    expect(best!.findAll('tbody tr').map((row) => row.find('a').attributes('href'))).toEqual([
+      '/competitions/10',
+      '/competitions/20',
+    ])
+    await best!.findAll('th button')[2]!.trigger('click')
+    expect(best!.find('th[aria-sort="descending"]').text()).toContain('stats.result')
+    expect(best!.find('tbody tr a').attributes('href')).toBe('/competitions/20')
+    await records!.findAll('th button')[3]!.trigger('click')
+    expect(records!.find('tbody tr a').attributes('href')).toBe('/competitions/10')
+    await results!.findAll('th button')[6]!.trigger('click')
+    expect(results!.find('tbody tr a').attributes('href')).toBe('/competitions/10')
+    expect(best!.find('th[aria-sort="descending"]').text()).toContain('stats.result')
+    expect(results!.find('th[aria-sort="ascending"]').text()).toContain('stats.result')
+    for (const table of [best!, records!, results!]) {
+      for (const button of table.findAll('th button')) {
+        await button.trigger('click')
+        expect(table.findAll('th[aria-sort]')).toHaveLength(1)
+      }
+    }
+  })
+
   it('omits the records table when there are none', async () => {
     getAthleteResults.mockResolvedValue([result(1, '90')])
     const wrapper = mountResults()
