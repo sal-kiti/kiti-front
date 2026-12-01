@@ -8,6 +8,7 @@ export interface AthleteQuery {
   search: string
   limit: number
   info?: 'merit' | 'licence'
+  sport?: number
   page?: number
 }
 

@@ -49,6 +49,16 @@
             </dd>
           </template>
         </dl>
+        <q-btn
+          v-if="canManage"
+          outline
+          :disable="deleting"
+          :label="$t('contact.remove')"
+          :aria-label="
+            $t('contact.remove_named', { name: `${contact.first_name} ${contact.last_name}` })
+          "
+          @click="pendingDelete = contact"
+        />
       </li>
     </ul>
     <div v-if="count > pageSize" class="row q-gutter-sm q-mb-md">
@@ -70,17 +80,45 @@
         @click="changePage(1)"
       />
     </div>
+    <div v-if="pendingDelete && canManage" role="group" :aria-label="$t('contact.confirm_remove')">
+      <p>
+        {{
+          $t('contact.confirm_remove_named', {
+            name: `${pendingDelete.first_name} ${pendingDelete.last_name}`,
+          })
+        }}
+      </p>
+      <q-btn
+        color="negative"
+        :disable="deleting"
+        :label="$t('contact.remove')"
+        @click="deleteContact"
+      />
+      <q-btn flat :disable="deleting" :label="$t('contact.cancel')" @click="pendingDelete = null" />
+    </div>
+    <q-banner v-if="deleteError" role="alert" class="text-negative">{{ $t(deleteError) }}</q-banner>
+    <p v-if="deleting" role="status">{{ $t('contact.removing') }}</p>
+    <q-banner v-if="permissionError" role="alert" class="text-negative">
+      {{ $t('contact.permission_error') }}
+      <template #action><q-btn flat :label="$t('retry')" @click="loadPermission" /></template>
+    </q-banner>
+    <EventContactForm v-if="canManage" :event-id="eventId" @created="contactCreated" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onUnmounted } from 'vue'
+import axios from 'axios'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import eventsAPI from '@/services/kiti/events'
+import { getManagedOrganizations } from '@/services/kiti/info'
 import type { components } from '@/services/kiti/schema'
+import { useAppStore } from '@/stores/app'
+import EventContactForm from './EventContactForm.vue'
 
-const props = defineProps<{ eventId: number }>()
+const props = defineProps<{ eventId: number; event?: components['schemas']['Event'] }>()
 const { locale } = useI18n()
+const app = useAppStore()
 const pageSize = 20
 const headingId = 'event-contacts-heading'
 const contacts = ref<components['schemas']['EventContact'][]>([])
@@ -89,6 +127,41 @@ const error = ref(false)
 const offset = ref(0)
 const count = ref(0)
 let latestRequest = 0
+let permissionRequest = 0
+const managedOrganization = ref(false)
+const permissionError = ref(false)
+const pendingDelete = ref<components['schemas']['EventContact'] | null>(null)
+const deleting = ref(false)
+const deleteError = ref('')
+const canManage = computed(() => {
+  const event = props.event
+  const user = app.user
+  if (!event || !app.editMode || app.userStatus !== 'ready' || !user?.is_authenticated) return false
+  if (user.is_staff || user.is_superuser) return true
+  return (
+    managedOrganization.value &&
+    (user.area_manager?.includes(event.organization) === true || event.locked === false)
+  )
+})
+
+async function loadPermission() {
+  const request = ++permissionRequest
+  managedOrganization.value = false
+  permissionError.value = false
+  if (!props.event || !app.editMode || app.userStatus !== 'ready' || !app.user?.is_authenticated)
+    return
+  if (app.user.is_staff || app.user.is_superuser) return
+  try {
+    const organizations = await getManagedOrganizations(true)
+    if (request === permissionRequest) {
+      managedOrganization.value = organizations.some(
+        (item) => item.id === props.event?.organization,
+      )
+    }
+  } catch {
+    if (request === permissionRequest) permissionError.value = true
+  }
+}
 
 async function loadContacts() {
   const request = ++latestRequest
@@ -117,9 +190,39 @@ function changePage(direction: -1 | 1) {
   void loadContacts()
 }
 
+function contactCreated() {
+  offset.value = 0
+  void loadContacts()
+}
+
+async function deleteContact() {
+  const contact = pendingDelete.value
+  if (!contact || !canManage.value || deleting.value) return
+  const eventId = props.eventId
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    await eventsAPI.deleteEventContact(contact.id)
+    if (eventId !== props.eventId) return
+    pendingDelete.value = null
+    if (contacts.value.length === 1 && offset.value > 0) offset.value -= pageSize
+    await loadContacts()
+  } catch (error) {
+    if (eventId !== props.eventId) return
+    deleteError.value =
+      axios.isAxiosError(error) && [401, 403, 404].includes(error.response?.status ?? 0)
+        ? 'contact.denied'
+        : 'contact.remove_error'
+  } finally {
+    deleting.value = false
+  }
+}
+
 watch(
   () => props.eventId,
   () => {
+    pendingDelete.value = null
+    deleteError.value = ''
     offset.value = 0
     count.value = 0
     contacts.value = []
@@ -128,8 +231,20 @@ watch(
   { immediate: true },
 )
 watch(locale, () => void loadContacts(), { flush: 'sync' })
+watch(
+  [
+    () => props.event?.id,
+    () => props.event?.organization,
+    () => app.editMode,
+    () => app.userStatus,
+    () => app.user,
+  ],
+  () => void loadPermission(),
+  { immediate: true },
+)
 onUnmounted(() => {
   latestRequest++
+  permissionRequest++
 })
 </script>
 

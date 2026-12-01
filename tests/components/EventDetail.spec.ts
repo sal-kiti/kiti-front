@@ -23,6 +23,9 @@ vi.mock('vue-router', () => ({
   useRoute: () => mockRoute,
 }))
 vi.mock('@/services/kiti/competitions', () => ({ getCompetitions: vi.fn() }))
+vi.mock('@/components/EventContacts.vue', () => ({
+  default: { props: ['eventId'], template: '<div data-testid="event-contacts" />' },
+}))
 
 import EventDetail from '../../src/components/EventDetail.vue'
 

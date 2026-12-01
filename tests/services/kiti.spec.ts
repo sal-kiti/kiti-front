@@ -54,6 +54,11 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenCalledWith('organizations/', {
       params: { own: true, historical: false, limit: 500, offset: 0 },
     })
+    get.mockResolvedValueOnce({ data: { count: 0, results: [] } })
+    await getManagedOrganizations(true)
+    expect(get).toHaveBeenLastCalledWith('organizations/', {
+      params: { own: true, limit: 500, offset: 0 },
+    })
   })
 
   it('lists, creates and deletes statistics links and propagates permission failures', async () => {
@@ -149,6 +154,23 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenCalledWith('eventcontacts/', {
       params: { event: 42, limit: 20, offset: 20 },
     })
+  })
+
+  it('creates and removes event contacts and propagates permission failures', async () => {
+    const contact = {
+      event: 42,
+      type: 'manager' as const,
+      first_name: 'Ada',
+      last_name: 'Example',
+    }
+    post.mockResolvedValueOnce({ data: { ...contact, id: 1 } })
+    await expect(eventsAPI.createEventContact(contact)).resolves.toMatchObject({ id: 1 })
+    expect(post).toHaveBeenCalledWith('eventcontacts/', contact)
+    remove.mockResolvedValueOnce({})
+    await eventsAPI.deleteEventContact(1)
+    expect(remove).toHaveBeenCalledWith('eventcontacts/1/')
+    remove.mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(eventsAPI.deleteEventContact(1)).rejects.toThrow('Forbidden')
   })
 
   it('requests a page of competitions for an event', async () => {

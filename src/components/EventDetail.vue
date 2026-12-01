@@ -56,6 +56,7 @@
       <EventContacts
         v-if="app.userStatus === 'ready' && app.user?.is_authenticated"
         :event-id="event.id"
+        :event="event"
       />
       <div class="row">
         <div class="col-12 bg-secondary q-mb-md">
