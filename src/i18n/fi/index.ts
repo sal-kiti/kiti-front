@@ -268,6 +268,11 @@ export default {
   event: {
     title: 'Tapahtuma | Tapahtumat',
     edit: 'Muokkaa tapahtumaa',
+    create: 'Luo tapahtuma',
+    choose_organization: 'Valitse järjestäjä',
+    organizations_empty: 'Hallinnoitavia järjestäjiä ei ole saatavilla.',
+    created: 'Tapahtuma luotu.',
+    create_denied: 'Sinulla ei ole oikeutta luoda tapahtumaa.',
     save: 'Tallenna tapahtuma',
     saving: 'Tallennetaan tapahtumaa',
     saved: 'Tapahtuma tallennettu.',

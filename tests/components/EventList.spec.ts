@@ -31,7 +31,10 @@ enableAutoUnmount(afterEach)
 function mountComponent() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/events/:id', name: 'event-details', component: { template: '<div />' } }],
+    routes: [
+      { path: '/events/:id', name: 'event-details', component: { template: '<div />' } },
+      { path: '/events/create', name: 'event-create', component: { template: '<div />' } },
+    ],
   })
   vi.spyOn(router, 'push').mockImplementation((to) => {
     mockRouterPush(to)
@@ -193,6 +196,7 @@ describe('EventList.vue', () => {
       start: new Date().toISOString().slice(0, 10),
       ordering: 'date_start',
     })
+
     expect(
       wrapper
         .findComponent({ name: 'QTable' })
@@ -204,6 +208,28 @@ describe('EventList.vue', () => {
     await flushPromises()
     expect(wrapper.findComponent({ name: 'QToggle' }).exists()).toBe(false)
     expect(mockGetEvents).toHaveBeenLastCalledWith(expect.objectContaining({ approved: true }))
+  })
+
+  it('shows creation only to authenticated users in edit mode', async () => {
+    const app = useAppStore()
+    app.editMode = false
+    app.user.is_authenticated = false
+    const wrapper = mountComponent()
+    await flushPromises()
+    const createButton = () =>
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .find((button) => button.props('label') === 'event.create')
+    expect(createButton()).toBeUndefined()
+    app.editMode = true
+    await flushPromises()
+    expect(createButton()).toBeUndefined()
+    app.user.is_authenticated = true
+    await flushPromises()
+    expect(createButton()?.props('to')).toEqual({ name: 'event-create' })
+    app.userStatus = 'error'
+    await flushPromises()
+    expect(createButton()).toBeUndefined()
   })
 
   it('ignores stale requests after changing filters', async () => {

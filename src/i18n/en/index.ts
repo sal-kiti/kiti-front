@@ -266,6 +266,11 @@ export default {
   event: {
     title: 'Event | Events',
     edit: 'Edit event',
+    create: 'Create event',
+    choose_organization: 'Select an organizer',
+    organizations_empty: 'No managed organizations are available.',
+    created: 'Event created.',
+    create_denied: 'You do not have permission to create an event.',
     save: 'Save event',
     saving: 'Saving event',
     saved: 'Event saved.',

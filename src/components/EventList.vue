@@ -1,4 +1,11 @@
 <template>
+  <q-btn
+    v-if="canShowApplied && app.editMode"
+    :to="{ name: 'event-create' }"
+    outline
+    :label="$t('event.create')"
+    class="q-mb-md"
+  />
   <div class="row items-center q-gutter-sm q-mb-md" role="group" :aria-label="$t('event.period')">
     <q-btn
       :outline="listFuture"

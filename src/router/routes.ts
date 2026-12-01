@@ -16,6 +16,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'event.title', titleCount: 2 },
       },
       {
+        path: 'events/create',
+        name: 'event-create',
+        component: () => import('@/pages/EventEdit.vue'),
+        meta: { titleKey: 'event.create', requiresAuth: true },
+      },
+      {
         path: 'events/:id',
         name: 'event-details',
         component: () => import('@/pages/EventDetail.vue'),
