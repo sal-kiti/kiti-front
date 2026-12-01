@@ -6,8 +6,11 @@ import { mockLocale } from '../support/i18n'
 import { fakeCompetition } from '../fixtures/competitions'
 import type { StatisticsPage, StatisticsResult } from '@/services/kiti/statistics'
 
-const { getStatistics } = vi.hoisted(() => ({ getStatistics: vi.fn() }))
-vi.mock('@/services/kiti/statistics', () => ({ getStatistics }))
+const { getStatistics, getSavedStatistics } = vi.hoisted(() => ({
+  getStatistics: vi.fn(),
+  getSavedStatistics: vi.fn(),
+}))
+vi.mock('@/services/kiti/statistics', () => ({ getStatistics, getSavedStatistics }))
 import StatisticsResults from '@/components/StatisticsResults.vue'
 
 const athlete = {
@@ -68,6 +71,51 @@ describe('StatisticsResults', () => {
     expect(getStatistics).toHaveBeenCalledWith({ sport: 1, limit: 2, page: 1 })
   })
 
+  it('runs saved queries and highlights the entire result row', async () => {
+    getSavedStatistics.mockResolvedValue(pageOf([row(1, '100'), row(2, '90')]))
+    const wrapper = mountWithDefaults(StatisticsResults, {
+      props: {
+        query: { savedLink: '?sport=1&group_results=2' },
+        title: 'Saved',
+        description: 'Description',
+        highlight: 1,
+      },
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+    expect(getSavedStatistics).toHaveBeenCalledWith('?sport=1&group_results=2', 1)
+    expect(wrapper.text()).toContain('Saved')
+    expect(wrapper.text()).toContain('Description')
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows[0]!.classes()).toContain('highlighted-row')
+    expect(rows[0]!.text()).toContain('stats.highlighted')
+    expect(rows[0]!.text()).toContain('100,0')
+    expect(rows[1]!.classes()).not.toContain('highlighted-row')
+    expect(wrapper.text()).toContain('(50,000)')
+  })
+
+  it('highlights tied scores independently and respects the threshold across pages', async () => {
+    getSavedStatistics
+      .mockResolvedValueOnce(pageOf([row(1, '100'), row(2, '100')], 4))
+      .mockResolvedValueOnce(pageOf([row(3, '90'), row(4, '80')], 4))
+    const wrapper = mountWithDefaults(StatisticsResults, {
+      props: { query: { savedLink: '?sport=1' }, highlight: 3 },
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+    expect(wrapper.findAll('tr.highlighted-row')).toHaveLength(2)
+    await wrapper
+      .findAll('.q-btn')
+      .find((b) => b.text() === 'stats.next')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('tr.highlighted-row')).toHaveLength(1)
+    expect(wrapper.find('tr.highlighted-row').text()).toContain('90,0')
+    await wrapper.setProps({ highlight: null })
+    expect(wrapper.findAll('tr.highlighted-row')).toHaveLength(0)
+    await wrapper.setProps({ highlight: 0 })
+    expect(wrapper.findAll('tr.highlighted-row')).toHaveLength(0)
+  })
   it('shows teams and members', async () => {
     getStatistics.mockResolvedValue(
       pageOf([

@@ -2,6 +2,36 @@ import { api } from '@/boot/axios'
 import { getAllReferenceItems } from './competitions'
 import type { components } from './schema'
 
+export type StatisticsLink = components['schemas']['StatisticsLink']
+export type NewStatisticsLink = Pick<
+  StatisticsLink,
+  'group' | 'name' | 'link' | 'description' | 'highlight'
+>
+
+export function getStatisticsLinks() {
+  return getAllReferenceItems<StatisticsLink>('statisticslinks/')
+}
+
+export async function createStatisticsLink(link: NewStatisticsLink) {
+  const { data } = await api.post<StatisticsLink>('statisticslinks/', link)
+  return data
+}
+
+export async function updateStatisticsLink(
+  id: number,
+  changes: Pick<
+    components['schemas']['PatchedStatisticsLink'],
+    'public' | 'order' | 'name' | 'group' | 'description' | 'highlight'
+  >,
+) {
+  const { data } = await api.patch<StatisticsLink>(`statisticslinks/${id}/`, changes)
+  return data
+}
+
+export async function deleteStatisticsLink(id: number) {
+  await api.delete(`statisticslinks/${id}/`)
+}
+
 export interface StatisticsQuery {
   sport: number
   category?: number[]
@@ -37,10 +67,9 @@ export interface StatisticsPage {
   results: StatisticsResult[]
 }
 
-/** Lists ranked results; multi-value filters are sent as comma-separated identifiers. */
-export async function getStatistics(query: StatisticsQuery) {
+function statisticsParams(query: StatisticsQuery) {
   const { category, level, type, organization, approved, trial, external, ...rest } = query
-  const params = {
+  return {
     ...rest,
     'fields!': 'partial',
     ...(category?.length ? { category: category.join(',') } : {}),
@@ -51,7 +80,34 @@ export async function getStatistics(query: StatisticsQuery) {
     ...(trial ? { trial: 1 } : {}),
     ...(external ? { external: 1 } : {}),
   }
+}
+
+/** Encodes the search in the query-string format used by legacy saved links. */
+export function statisticsLinkQuery(query: StatisticsQuery) {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(statisticsParams(query))) {
+    if (value !== undefined) params.set(key, String(value))
+  }
+  params.delete('page')
+  return `?${params.toString()}`
+}
+
+/** Lists ranked results; multi-value filters are sent as comma-separated identifiers. */
+export async function getStatistics(query: StatisticsQuery) {
+  const params = statisticsParams(query)
   const { data } = await api.get<StatisticsPage>('resultlist/', { params })
+  return data
+}
+
+/** Runs a saved legacy query against the result endpoint, never against a URL from the API. */
+export async function getSavedStatistics(link: string, page: number) {
+  if (!link.startsWith('?')) throw new Error('Invalid saved statistics query')
+  const params = new URLSearchParams(link.slice(1))
+  params.set('page', String(page))
+  const { data } = await api.get<StatisticsPage | StatisticsResult[]>('resultlist/', { params })
+  if (Array.isArray(data)) {
+    return { count: data.length, page: 1, limit: data.length || 25, num_page: 1, results: data }
+  }
   return data
 }
 

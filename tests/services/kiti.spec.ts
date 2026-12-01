@@ -34,11 +34,69 @@ import {
   getOrganizations,
   getStatistics,
   getStatisticsCompetitionTypes,
+  getStatisticsLinks,
+  createStatisticsLink,
+  deleteStatisticsLink,
+  updateStatisticsLink,
+  getSavedStatistics,
+  statisticsLinkQuery,
 } from '@/services/kiti/statistics'
 
 describe('Kiti services', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+  })
+
+  it('lists, creates and deletes statistics links and propagates permission failures', async () => {
+    const link = { id: 12, group: 'Group', name: 'Link', link: '?sport=1' }
+    get.mockResolvedValueOnce({ data: { count: 1, results: [link] } })
+    await expect(getStatisticsLinks()).resolves.toEqual([link])
+    expect(get).toHaveBeenCalledWith('statisticslinks/', { params: { limit: 500, offset: 0 } })
+
+    const payload = { group: 'Group', name: 'Link', link: '?sport=1' }
+    post.mockResolvedValueOnce({ data: link })
+    await expect(createStatisticsLink(payload)).resolves.toEqual(link)
+    expect(post).toHaveBeenCalledWith('statisticslinks/', payload)
+
+    remove.mockResolvedValueOnce({})
+    await deleteStatisticsLink(12)
+    expect(remove).toHaveBeenCalledWith('statisticslinks/12/')
+    const error = new Error('Forbidden')
+    remove.mockRejectedValueOnce(error)
+    await expect(deleteStatisticsLink(12)).rejects.toBe(error)
+  })
+
+  it('updates visibility and order and propagates failures', async () => {
+    const updated = { id: 12, public: false, order: -3 }
+    patch.mockResolvedValueOnce({ data: updated })
+    await expect(updateStatisticsLink(12, { public: false, order: -3 })).resolves.toEqual(updated)
+    expect(patch).toHaveBeenCalledWith('statisticslinks/12/', { public: false, order: -3 })
+    const error = new Error('Forbidden')
+    patch.mockRejectedValueOnce(error)
+    await expect(updateStatisticsLink(12, { order: 2 })).rejects.toBe(error)
+  })
+
+  it('preserves saved query parameters and requests only the result endpoint', async () => {
+    const link = statisticsLinkQuery({ sport: 2, category: [3, 4], external: true, limit: 50 })
+    const params = new URLSearchParams(link)
+    expect(params.get('category')).toBe('3,4')
+    expect(params.get('limit')).toBe('50')
+    expect(params.get('external')).toBe('1')
+    get.mockResolvedValueOnce({ data: { count: 0, page: 2, limit: 50, results: [] } })
+    await getSavedStatistics(`${link}&division=1&page=9`, 2)
+    const sent = get.mock.calls[0]![1].params as URLSearchParams
+    expect(get.mock.calls[0]![0]).toBe('resultlist/')
+    expect(sent.get('division')).toBe('1')
+    expect(sent.get('page')).toBe('2')
+    await expect(getSavedStatistics('https://example.test/', 1)).rejects.toThrow(
+      'Invalid saved statistics query',
+    )
+    get.mockResolvedValueOnce({ data: [{ id: 1 }] })
+    await expect(getSavedStatistics('?athlete=1', 1)).resolves.toMatchObject({
+      count: 1,
+      limit: 1,
+      results: [{ id: 1 }],
+    })
   })
 
   it('passes pagination and search parameters and returns the event list body', async () => {

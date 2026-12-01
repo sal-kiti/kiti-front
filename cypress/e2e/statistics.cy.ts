@@ -1,4 +1,5 @@
 import { fakeCompetition } from '../../tests/fixtures/competitions'
+import { staffUser } from '../../tests/fixtures/users'
 
 const athlete = {
   id: 1,
@@ -64,5 +65,163 @@ describe('Statistics search', () => {
     cy.contains('a', 'Test competition')
       .should('have.attr', 'href')
       .and('include', 'competitions/1')
+  })
+
+  it('opens a saved legacy search with its description and highlighted scores', () => {
+    cy.intercept('GET', '**/api/statisticslinks/?*', {
+      count: 1,
+      results: [
+        {
+          id: 8,
+          group: 'Championships',
+          name: 'Finals',
+          description: 'Best results',
+          highlight: 1,
+          link: '?fields!=partial&sport=1&limit=25&division=2',
+          permissions: { read: true, write: false },
+        },
+      ],
+    }).as('links')
+    cy.viewport(390, 844)
+    cy.appVisit('/statistics')
+    cy.contains('a', 'Saved statistics').click()
+    cy.wait('@links')
+    cy.contains('a', 'Finals').click()
+    cy.wait('@results').its('request.url').should('include', 'division=2')
+    cy.contains('Best results').should('be.visible')
+    cy.get('tbody tr.highlighted-row').should('contain', '598')
+    cy.get('tbody tr.highlighted-row')
+      .should('have.css', 'background-color', 'rgba(25, 118, 210, 0.12)')
+    cy.get('[role="switch"][aria-label="Dark mode"]')
+      .should('have.attr', 'aria-checked', 'false')
+      .click()
+      .should('have.attr', 'aria-checked', 'true')
+    cy.get('body').should('have.class', 'body--dark')
+    cy.get('tbody tr.highlighted-row')
+      .should('have.css', 'background-color', 'rgba(144, 202, 249, 0.16)')
+    cy.location('pathname').should('match', /\/statistics\/links\/8$/)
+  })
+
+  it('lets staff save and delete a search in edit mode', () => {
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
+    let saved = false
+    cy.intercept('GET', '**/api/statisticslinks/?*', (req) => {
+      req.reply({
+        count: saved ? 1 : 0,
+        results: saved
+          ? [
+              {
+                id: 10,
+                group: 'Group',
+                name: 'Saved',
+                link: '?sport=1&limit=25',
+                permissions: { write: true },
+              },
+            ]
+          : [],
+      })
+    }).as('links')
+    cy.intercept('POST', '**/api/statisticslinks/', (req) => {
+      expect(req.body.link).to.include('sport=1')
+      expect(req.body.link).to.include('limit=25')
+      saved = true
+      req.reply({ statusCode: 201, body: { id: 10 } })
+    }).as('save')
+    cy.intercept('DELETE', '**/api/statisticslinks/10/', (req) => {
+      saved = false
+      req.reply({ statusCode: 204 })
+    }).as('delete')
+    cy.appVisit('/statistics?sport=1&load=1')
+    cy.wait('@staff')
+    cy.wait('@results')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('section', 'Save statistics').within(() => {
+      cy.get('input').eq(0).type('Saved')
+      cy.get('input').eq(1).type('Group')
+      cy.contains('button', 'Save').click()
+    })
+    cy.wait('@save')
+    cy.wait('@links')
+    cy.contains('a', 'Saved').should('be.visible')
+    cy.contains('button', 'Delete').click()
+    cy.get('[role="dialog"]').contains('button', 'Delete').click()
+    cy.wait('@delete')
+    cy.wait('@links')
+    cy.contains('No saved statistics are available.').should('be.visible')
+  })
+
+  it('lets staff update a saved link’s visibility and ordering', () => {
+    cy.viewport(390, 844)
+    cy.intercept('GET', '**/api/users/current/', staffUser)
+    let updated = {
+      order: 10,
+      public: true,
+      name: 'Second',
+      group: 'Group',
+      description: '',
+      highlight: null as number | null,
+    }
+    cy.intercept('GET', '**/api/statisticslinks/?*', (req) => {
+      const links = [
+        {
+          id: 1,
+          group: 'Group',
+          name: 'First',
+          link: '?sport=1',
+          order: 0,
+          public: true,
+          permissions: { update: true, write: true },
+        },
+        {
+          id: 2,
+          group: updated.group,
+          name: updated.name,
+          link: '?sport=1',
+          order: updated.order,
+          public: updated.public,
+          description: updated.description,
+          highlight: updated.highlight,
+          permissions: { update: true, write: true },
+        },
+      ]
+      req.reply({ count: links.length, results: links.sort((a, b) => a.order - b.order) })
+    }).as('links')
+    cy.intercept('PATCH', '**/api/statisticslinks/2/', (req) => {
+      expect(req.body).to.deep.equal({
+        public: false,
+        order: -1,
+        name: 'Changed',
+        group: 'New group',
+        description: 'Updated',
+        highlight: 2,
+      })
+      updated = req.body
+      req.reply({ id: 2, ...updated })
+    }).as('update')
+    cy.appVisit('/statistics/links')
+    cy.wait('@links')
+    cy.get('.link-visibility').should('not.exist')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('li', 'Second').find('.link-visibility').should('contain', 'Public')
+    cy.get('button[aria-label="Edit: Second"]').click()
+    cy.get('form[aria-label="Edit: Second"]').within(() => {
+      cy.get('[role="switch"]').click()
+      cy.get('#statistics-link-name-2').clear().type('Changed')
+      cy.get('#statistics-link-group-2').clear().type('New group')
+      cy.get('#statistics-link-description-2').type('Updated')
+      cy.get('#statistics-link-highlight-2').type('2')
+      cy.get('#statistics-link-order-2').clear().type('-1')
+      cy.contains('button', 'Save').click()
+    })
+    cy.wait('@update')
+    cy.wait('@links')
+    cy.get('.groups li > a').first().should('have.text', 'Changed')
+    cy.contains('li', 'Changed').find('.link-visibility').should('contain', 'Hidden')
+    cy.get('button[aria-label="Edit: Changed"]').click()
+    cy.get('form[aria-label="Edit: Changed"]').within(() => {
+      cy.get('[role="switch"]').should('have.attr', 'aria-checked', 'false')
+      cy.get('#statistics-link-order-2').should('have.value', '-1')
+      cy.get('#statistics-link-highlight-2').should('have.value', '2')
+    })
   })
 })
