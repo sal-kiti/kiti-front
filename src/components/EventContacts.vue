@@ -14,7 +14,16 @@
     <p v-else-if="contacts.length === 0" role="status">{{ $t('contact.empty') }}</p>
     <ul v-else class="contact-list">
       <li v-for="contact in contacts" :key="contact.id" class="contact-item">
-        <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
+        <strong>
+          <router-link
+            v-if="contact.athlete"
+            class="contact-athlete-link"
+            :to="{ name: 'athlete-details', params: { id: contact.athlete } }"
+          >
+            {{ contact.first_name }} {{ contact.last_name }}
+          </router-link>
+          <template v-else>{{ contact.first_name }} {{ contact.last_name }}</template>
+        </strong>
         <dl>
           <dt>{{ $t('contact.type') }}</dt>
           <dd>{{ $t(`contact.${contact.type}`) }}</dd>
@@ -136,6 +145,10 @@ onUnmounted(() => {
 .contact-item {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.contact-athlete-link {
+  color: inherit;
 }
 
 .contact-item dl {
