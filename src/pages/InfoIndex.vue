@@ -40,8 +40,17 @@ const sections = [
     to: '/info/athlete-check',
     authenticated: true,
   },
+  {
+    title: 'athlete_import.title',
+    description: 'athlete_import.description',
+    link: 'athlete_import.to_import',
+    to: '/info/athlete-import',
+    staff: true,
+  },
 ]
 const visibleSections = computed(() =>
-  sections.filter((item) => !item.authenticated || app.isAuthenticated),
+  sections.filter(
+    (item) => (!item.authenticated || app.isAuthenticated) && (!item.staff || app.isStaff),
+  ),
 )
 </script>

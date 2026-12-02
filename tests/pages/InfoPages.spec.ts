@@ -28,7 +28,7 @@ vi.mock('@/services/kiti/info', () => ({
   getCompetitionType: m.getCompetitionType,
 }))
 vi.mock('@/services/kiti/athletes', () => ({ getAthletes: m.getAthletes }))
-const { app } = vi.hoisted(() => ({ app: { isAuthenticated: false } }))
+const { app } = vi.hoisted(() => ({ app: { isAuthenticated: false, isStaff: false } }))
 vi.mock('@/stores/app', () => ({ useAppStore: () => app }))
 import InfoIndex from '@/pages/InfoIndex.vue'
 import InfoSport from '@/pages/InfoSport.vue'
@@ -84,6 +84,16 @@ describe('InfoIndex', () => {
     app.isAuthenticated = false
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
     expect(hrefs).toContain('/info/athlete-check')
+  })
+
+  it('links to the athlete import for staff only', async () => {
+    app.isAuthenticated = true
+    app.isStaff = true
+    const { wrapper } = await mountPage(InfoIndex, '/info')
+    app.isAuthenticated = false
+    app.isStaff = false
+    const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
+    expect(hrefs).toContain('/info/athlete-import')
   })
 
   it('links to the public information pages', async () => {

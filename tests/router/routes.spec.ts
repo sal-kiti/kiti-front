@@ -41,6 +41,12 @@ describe('application routes', () => {
     expect(check.meta).toMatchObject({ titleKey: 'tools.athlete_check', requiresAuth: true })
   })
 
+  it('resolves the athlete import page as protected', () => {
+    const page = router.resolve({ name: 'athlete-import' })
+    expect(page.href).toBe('/new/info/athlete-import')
+    expect(page.meta).toMatchObject({ titleKey: 'athlete_import.title', requiresAuth: true })
+  })
+
   it('resolves the Pohjolan malja statistics page', () => {
     const malja = router.resolve({ name: 'statistics-malja' })
     expect(malja.href).toBe('/new/statistics/malja')
