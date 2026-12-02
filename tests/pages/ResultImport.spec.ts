@@ -1,0 +1,390 @@
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { AxiosError } from 'axios'
+import { reactive } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { components } from '@/services/kiti/schema'
+import { fakeCompetition } from '../fixtures/competitions'
+import { createMockRoute } from '../support/router'
+import { mountWithDefaults } from '../support/mount'
+import { resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
+import { authenticatedUser } from '../fixtures/users'
+
+const route = reactive(createMockRoute({ params: { id: '1' } }))
+const mocks = vi.hoisted(() => ({
+  getCompetition: vi.fn(),
+  getAllReferenceItems: vi.fn(),
+  getCompetitionResultTypes: vi.fn(),
+  getCompetitionRawResults: vi.fn(),
+  searchResultImportAthletes: vi.fn(),
+  createExternalAthlete: vi.fn(),
+  createImportedResult: vi.fn(),
+  updateImportedResult: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({ useRoute: () => route }))
+vi.mock('@/services/kiti/competitions', () => ({
+  getCompetition: mocks.getCompetition,
+  getAllReferenceItems: mocks.getAllReferenceItems,
+  getCompetitionResultTypes: mocks.getCompetitionResultTypes,
+}))
+vi.mock('@/services/kiti/athletes', () => ({
+  searchResultImportAthletes: mocks.searchResultImportAthletes,
+  createExternalAthlete: mocks.createExternalAthlete,
+}))
+vi.mock('@/services/kiti/results', () => ({
+  getCompetitionRawResults: mocks.getCompetitionRawResults,
+  createImportedResult: mocks.createImportedResult,
+  updateImportedResult: mocks.updateImportedResult,
+}))
+
+import ResultImport from '@/pages/ResultImport.vue'
+
+enableAutoUnmount(afterEach)
+
+const category = {
+  id: 2,
+  abbreviation: 'Senior',
+  name: 'Senior',
+  division: 1,
+  division_info: { id: 1, name: 'Open', abbreviation: 'O', permissions: {} },
+  team: false,
+} as components['schemas']['Category']
+const teamCategory = { ...category, id: 5, abbreviation: 'Team', team: true }
+const partialType = {
+  id: 7,
+  competition_type: 1,
+  name: 'Partial',
+  abbreviation: 'part',
+  max_result: '10',
+  min_result: '0',
+  permissions: {},
+} as components['schemas']['CompetitionResultType']
+const organization = {
+  id: 3,
+  name: 'Example Club',
+  abbreviation: 'ORG',
+  external: false,
+} as components['schemas']['Organization']
+const athlete = {
+  id: 4,
+  first_name: 'Ada',
+  last_name: 'Example',
+  sport_id: '123',
+  organization: 3,
+  organization_info: organization,
+  additional_organizations: [],
+  info: [],
+} as components['schemas']['AthleteLimited']
+
+function mountPage() {
+  return mountWithDefaults(ResultImport)
+}
+
+describe('ResultImport', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    resetStoreMock()
+    route.params = { id: '1' }
+    mocks.getCompetition.mockResolvedValue({
+      ...fakeCompetition,
+      permissions: { update: true },
+    })
+    mocks.getAllReferenceItems.mockImplementation(async (endpoint: string) =>
+      endpoint === 'categories/' ? [category] : [organization],
+    )
+    mocks.getCompetitionResultTypes.mockResolvedValue([])
+    mocks.getCompetitionRawResults.mockResolvedValue([])
+    mocks.searchResultImportAthletes.mockResolvedValue([athlete])
+  })
+
+  it('hides the import form when update permission or edit mode is unavailable', async () => {
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('result_import.permission_denied')
+    expect(wrapper.find('form').exists()).toBe(false)
+  })
+
+  it('previews valid spreadsheet rows without persisting result data', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File(['category,sport_id,organization,result\nSenior,123,ORG,90'], 'results.csv', {
+        type: 'text/csv',
+      }),
+    )
+    const dryRun = wrapper
+      .findAllComponents({ name: 'QCheckbox' })
+      .find((checkbox) => checkbox.props('label') === 'result_import.dry_run')
+    await dryRun?.vm.$emit('update:modelValue', true)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.searchResultImportAthletes).toHaveBeenCalledWith({ sport_id: '123' })
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({
+        athlete: 4,
+        category: 2,
+        competition: 1,
+        dry_run: true,
+        result: '90',
+      }),
+    )
+    expect(wrapper.text()).toContain('result_import.previewed')
+    expect(wrapper.text()).toContain('result_import.show_results')
+  })
+
+  it('updates a matching existing result instead of creating a duplicate', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getCompetitionRawResults.mockResolvedValue([
+      { id: 9, category: 2, athlete: 4, team: false },
+    ])
+    mocks.updateImportedResult.mockResolvedValue({ id: 9 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File(['category,sport_id,organization,result\nSenior,123,ORG,90'], 'results.csv', {
+        type: 'text/csv',
+      }),
+    )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.updateImportedResult).toHaveBeenCalledWith(
+      9,
+      expect.objectContaining({ athlete: 4, category: 2, competition: 1 }),
+    )
+    expect(mocks.createImportedResult).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('result_import.success')
+  })
+
+  it('creates a new external athlete only for a real import, not a preview', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getAllReferenceItems.mockImplementation(async (endpoint: string) =>
+      endpoint === 'categories/' ? [category] : [{ ...organization, external: true }],
+    )
+    mocks.searchResultImportAthletes.mockResolvedValue([])
+    mocks.createExternalAthlete.mockResolvedValue(athlete)
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File(
+        ['category,first_name,last_name,organization,result\nSenior,Ada,Example,ORG,90'],
+        'results.csv',
+        {
+          type: 'text/csv',
+        },
+      ),
+    )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.createExternalAthlete).toHaveBeenCalledWith({
+      first_name: 'Ada',
+      last_name: 'Example',
+      organization: 3,
+    })
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({ athlete: 4, dry_run: false }),
+    )
+  })
+
+  it('reports the external-athlete limitation during dry-run preview', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getAllReferenceItems.mockImplementation(async (endpoint: string) =>
+      endpoint === 'categories/' ? [category] : [{ ...organization, external: true }],
+    )
+    mocks.searchResultImportAthletes.mockResolvedValue([])
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File(
+        ['category,first_name,last_name,organization,result\nSenior,Ada,Example,ORG,90'],
+        'results.csv',
+        {
+          type: 'text/csv',
+        },
+      ),
+    )
+    const dryRun = wrapper
+      .findAllComponents({ name: 'QCheckbox' })
+      .find((checkbox) => checkbox.props('label') === 'result_import.dry_run')
+    await dryRun?.vm.$emit('update:modelValue', true)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.createExternalAthlete).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('result_import.external_athlete_preview_unavailable')
+    expect(wrapper.text()).toContain('result_import.athlete_not_found')
+  })
+
+  it('shows validation and API errors for rows without submitting invalid data', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File(
+        ['category,sport_id,organization,result\nSenior,123,ORG,not-a-score'],
+        'results.csv',
+        {
+          type: 'text/csv',
+        },
+      ),
+    )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(mocks.createImportedResult).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('result_import.invalid_result')
+
+    mocks.createImportedResult.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { data: { result: ['Rejected by server'] } },
+    })
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File(['category,sport_id,organization,result\nSenior,123,ORG,90'], 'results.csv', {
+        type: 'text/csv',
+      }),
+    )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Rejected by server')
+    expect(wrapper.text()).toContain('result_import.failed')
+  })
+
+  it('uses the selected default category for SIUS files', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const sius = wrapper
+      .findAllComponents({ name: 'QRadio' })
+      .find((radio) => radio.props('val') === 'sius')
+    await sius?.vm.$emit('update:modelValue', 'sius')
+    await wrapper.get('#sius-category').setValue('2')
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File([',Rank,Bib No,Name,Nation,Total\n,1,123,Example Ada,ORG,90'], 'sius.csv', {
+        type: 'text/csv',
+      }),
+    )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({ category: 2, athlete: 4 }),
+    )
+  })
+
+  it('imports team members and associates the result with a team category', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getAllReferenceItems.mockImplementation(async (endpoint: string) =>
+      endpoint === 'categories/' ? [teamCategory] : [organization],
+    )
+    mocks.searchResultImportAthletes.mockImplementation(
+      async ({ sport_id }: { sport_id: string }) => [
+        { ...athlete, id: sport_id === '123' ? 4 : 5 },
+      ],
+    )
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper
+      .findComponent({ name: 'QFile' })
+      .vm.$emit(
+        'update:modelValue',
+        new File(
+          ['category,team_name,team_members,organization,result\nTeam,Example team,123&456,ORG,80'],
+          'teams.csv',
+          { type: 'text/csv' },
+        ),
+      )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({ team: true, team_members: [4, 5], last_name: 'Example team' }),
+    )
+    expect(wrapper.text()).toContain('result_import.success')
+  })
+
+  it('maps positions and dynamic partial result types to the API payload', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getCompetitionResultTypes.mockResolvedValue([partialType])
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper
+      .findComponent({ name: 'QFile' })
+      .vm.$emit(
+        'update:modelValue',
+        new File(
+          [
+            'category,sport_id,organization,result,position,position_pre,info,part-1\nSenior,123,ORG,90,1,2,Imported,9.5',
+          ],
+          'results.csv',
+          { type: 'text/csv' },
+        ),
+      )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({
+        info: 'Imported',
+        position: 1,
+        position_pre: 2,
+        partial: [{ type: 7, order: 1, decimals: 1, value: '9.5' }],
+      }),
+    )
+  })
+
+  it('rejects unsupported files before parsing', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    const wrapper = mountPage()
+    await flushPromises()
+    await wrapper
+      .findComponent({ name: 'QFile' })
+      .vm.$emit('update:modelValue', new File(['invalid'], 'results.txt'))
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('result_import.invalid_file')
+    expect(mocks.createImportedResult).not.toHaveBeenCalled()
+  })
+
+  it('allows retry after the competition reference data fails to load', async () => {
+    mocks.getCompetition.mockRejectedValueOnce(new AxiosError('offline'))
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('result_import.load_error')
+
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(mocks.getCompetition).toHaveBeenCalledTimes(2)
+    expect(wrapper.text()).toContain('result_import.permission_denied')
+  })
+})

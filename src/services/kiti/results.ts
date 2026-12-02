@@ -1,4 +1,5 @@
 import { api } from '@/boot/axios'
+import { getAllReferenceItems } from '@/services/kiti/competitions'
 import type { components } from './schema'
 
 // The competition-filtered endpoint disables pagination; nullable relations differ from the schema.
@@ -14,10 +15,38 @@ export type CompetitionResult = Omit<
 
 export type ResultStatusPatch = Pick<components['schemas']['PatchedResult'], 'approved' | 'public'>
 
+type ResultPartialInput = Required<
+  Pick<components['schemas']['PatchedResultPartial'], 'type' | 'order'>
+> &
+  Pick<
+    components['schemas']['PatchedResultPartial'],
+    'value' | 'decimals' | 'code' | 'time' | 'text'
+  >
+export type ResultImportInput = Omit<
+  components['schemas']['Result'],
+  'id' | 'permissions' | 'partial'
+> & {
+  partial?: ResultPartialInput[]
+}
+
 export async function getCompetitionResults(competition: number) {
   const { data } = await api.get<CompetitionResult[]>('resultlist/', {
     params: { competition, external: 1, ordering: 'category,position', 'fields!': 'competition' },
   })
+  return data
+}
+
+export function getCompetitionRawResults(competition: number) {
+  return getAllReferenceItems<components['schemas']['Result']>('results/', { competition })
+}
+
+export async function createImportedResult(result: ResultImportInput) {
+  const { data } = await api.post<components['schemas']['Result']>('results/', result)
+  return data
+}
+
+export async function updateImportedResult(id: number, result: ResultImportInput) {
+  const { data } = await api.put<components['schemas']['Result']>(`results/${id}/`, result)
   return data
 }
 

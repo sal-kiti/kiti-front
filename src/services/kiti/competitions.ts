@@ -89,6 +89,13 @@ export function getCompetitionTypes(sport?: number) {
   )
 }
 
+export function getCompetitionResultTypes(competitionType: number) {
+  return getAllReferenceItems<components['schemas']['CompetitionResultType']>(
+    'competitionresulttypes/',
+    { competition_type: competitionType },
+  )
+}
+
 export function getCompetitionLayout(type: number) {
   return getAllReferenceItems<components['schemas']['CompetitionLayout']>('competitionlayouts/', {
     type,
