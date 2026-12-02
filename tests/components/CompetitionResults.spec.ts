@@ -2,13 +2,20 @@ import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
-import { mockUserStatus, resetStoreMock, setMockUser } from '../support/stores'
+import { mockUserStatus, resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
 import { staffUser } from '../fixtures/users'
 import type { CompetitionResult } from '@/services/kiti/results'
 import type { components } from '@/services/kiti/schema'
 
-const { getResults, getLayout } = vi.hoisted(() => ({ getResults: vi.fn(), getLayout: vi.fn() }))
-vi.mock('@/services/kiti/results', () => ({ getCompetitionResults: getResults }))
+const { getResults, getLayout, patchStatus } = vi.hoisted(() => ({
+  getResults: vi.fn(),
+  getLayout: vi.fn(),
+  patchStatus: vi.fn(),
+}))
+vi.mock('@/services/kiti/results', () => ({
+  getCompetitionResults: getResults,
+  patchResultStatus: patchStatus,
+}))
 vi.mock('@/services/kiti/competitions', () => ({ getCompetitionLayout: getLayout }))
 import CompetitionResults from '@/components/CompetitionResults.vue'
 
@@ -54,6 +61,7 @@ describe('CompetitionResults', () => {
     resetStoreMock()
     getResults.mockResolvedValue([result])
     getLayout.mockResolvedValue([])
+    patchStatus.mockResolvedValue({ approved: true, public: true })
   })
 
   it('displays category groups, teams, records, result codes and unconfirmed results', async () => {
@@ -143,6 +151,99 @@ describe('CompetitionResults', () => {
     setMockUser(staffUser)
     await flushPromises()
     expect(getResults).toHaveBeenCalledTimes(2)
+  })
+
+  it('updates individual result status and reports failed updates', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    getResults.mockResolvedValueOnce([{ ...result, approved: false, public: false }])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, canUpdate: true },
+    })
+    await flushPromises()
+
+    const publish = wrapper
+      .findAll('button')
+      .find((button) => button.attributes('aria-label') === 'results.publish_for')
+    expect(publish).toBeDefined()
+    expect(
+      wrapper
+        .findAll('button')
+        .some((button) => button.attributes('aria-label') === 'results.approve_for'),
+    ).toBe(false)
+    patchStatus.mockResolvedValueOnce({ approved: false, public: true })
+    await publish!.trigger('click')
+    await flushPromises()
+    expect(patchStatus).toHaveBeenCalledWith(1, { public: true })
+    expect(
+      wrapper
+        .findAll('button')
+        .some((button) => button.attributes('aria-label') === 'results.approve_for'),
+    ).toBe(true)
+    expect(
+      wrapper
+        .findAll('button')
+        .some((button) => button.attributes('aria-label') === 'results.unpublish_for'),
+    ).toBe(true)
+
+    patchStatus.mockRejectedValueOnce(new Error('Forbidden'))
+    const unpublish = wrapper
+      .findAll('button')
+      .find((button) => button.attributes('aria-label') === 'results.unpublish_for')
+    await unpublish!.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('results.action_error')
+  })
+
+  it('only allows area managers to approve results for area competitions', async () => {
+    setMockUser({ ...staffUser, is_staff: false, area_manager: [10] })
+    setMockEditMode(true)
+    getResults.mockResolvedValueOnce([{ ...result, approved: false, public: true }])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: {
+        competitionId: 1,
+        organizationId: 10,
+        areaCompetition: true,
+        competitionLocked: false,
+      },
+    })
+    await flushPromises()
+    const approve = wrapper
+      .findAll('button')
+      .find((button) => button.attributes('aria-label') === 'results.approve_for')
+    expect(approve).toBeDefined()
+    patchStatus.mockResolvedValueOnce({ approved: true, public: true })
+    await approve!.trigger('click')
+    await flushPromises()
+    expect(patchStatus).toHaveBeenCalledWith(1, { approved: true })
+
+    await wrapper.setProps({ areaCompetition: false })
+    expect(
+      wrapper
+        .findAll('button')
+        .some((button) => button.attributes('aria-label') === 'results.approve_for'),
+    ).toBe(false)
+  })
+
+  it('publishes eligible results in bulk through the status endpoint', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    getResults.mockResolvedValueOnce([
+      { ...result, approved: false, public: false },
+      { ...result, id: 2, approved: false, public: false },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, canUpdate: true },
+    })
+    await flushPromises()
+    const publishAll = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'results.publish_all')
+    expect(publishAll).toBeDefined()
+    await publishAll!.trigger('click')
+    await flushPromises()
+    expect(patchStatus).toHaveBeenNthCalledWith(1, 1, { public: true })
+    expect(patchStatus).toHaveBeenNthCalledWith(2, 2, { public: true })
   })
 
   it('handles missing categories, zero scores and current approved records', async () => {

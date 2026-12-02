@@ -28,7 +28,7 @@ import {
   patchCompetitionDetails,
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
-import { getCompetitionResults } from '@/services/kiti/results'
+import { getCompetitionResults, patchResultStatus } from '@/services/kiti/results'
 import { getRecordLevels, getRecords } from '@/services/kiti/records'
 import { getAthlete, getAthleteResults, getAthletes } from '@/services/kiti/athletes'
 import { getManagedOrganizations } from '@/services/kiti/info'
@@ -235,6 +235,16 @@ describe('Kiti services', () => {
     })
     get.mockRejectedValueOnce(new Error('Forbidden'))
     await expect(getCompetitionResults(1)).rejects.toThrow('Forbidden')
+  })
+
+  it('patches result status and propagates permission failures', async () => {
+    const updated = { id: 1, approved: true, public: true }
+    patch.mockResolvedValueOnce({ data: updated })
+    await expect(patchResultStatus(1, { approved: true })).resolves.toEqual(updated)
+    expect(patch).toHaveBeenCalledWith('results/1/', { approved: true })
+    const error = new Error('Forbidden')
+    patch.mockRejectedValueOnce(error)
+    await expect(patchResultStatus(1, { public: true })).rejects.toBe(error)
   })
 
   it('patches competition status and propagates errors', async () => {
