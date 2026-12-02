@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   searchResultImportAthletes: vi.fn(),
   createExternalAthlete: vi.fn(),
   createImportedResult: vi.fn(),
-  updateImportedResult: vi.fn(),
+  updateResult: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({ useRoute: () => route }))
@@ -34,7 +34,7 @@ vi.mock('@/services/kiti/athletes', () => ({
 vi.mock('@/services/kiti/results', () => ({
   getCompetitionRawResults: mocks.getCompetitionRawResults,
   createImportedResult: mocks.createImportedResult,
-  updateImportedResult: mocks.updateImportedResult,
+  updateResult: mocks.updateResult,
 }))
 
 import ResultImport from '@/pages/ResultImport.vue'
@@ -144,7 +144,7 @@ describe('ResultImport', () => {
     mocks.getCompetitionRawResults.mockResolvedValue([
       { id: 9, category: 2, athlete: 4, team: false },
     ])
-    mocks.updateImportedResult.mockResolvedValue({ id: 9 })
+    mocks.updateResult.mockResolvedValue({ id: 9 })
     const wrapper = mountPage()
     await flushPromises()
 
@@ -157,7 +157,7 @@ describe('ResultImport', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(mocks.updateImportedResult).toHaveBeenCalledWith(
+    expect(mocks.updateResult).toHaveBeenCalledWith(
       9,
       expect.objectContaining({ athlete: 4, category: 2, competition: 1 }),
     )

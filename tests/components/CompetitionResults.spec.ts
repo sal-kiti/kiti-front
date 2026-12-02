@@ -195,6 +195,66 @@ describe('CompetitionResults', () => {
     expect(wrapper.get('[role="alert"]').text()).toContain('results.action_error')
   })
 
+  it('offers result editing only to authorized users in edit mode when unlocked', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    getResults.mockResolvedValue([{ ...result, approved: false }])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, canUpdate: true, competitionLocked: false },
+    })
+    await flushPromises()
+    const edit = wrapper
+      .findAllComponents({ name: 'QBtn' })
+      .find((button) => button.props('label') === 'result_edit.edit')
+    expect(edit?.props('to')).toEqual({ name: 'result-edit', params: { id: 1 } })
+
+    await wrapper.setProps({ competitionLocked: true })
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .some((button) => button.props('label') === 'result_edit.edit'),
+    ).toBe(true)
+    setMockUser({
+      ...staffUser,
+      is_staff: false,
+      is_superuser: false,
+      sport_manager: [],
+      area_manager: [],
+    })
+    await flushPromises()
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .some((button) => button.props('label') === 'result_edit.edit'),
+    ).toBe(false)
+    await wrapper.setProps({ competitionLocked: false })
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .some((button) => button.props('label') === 'result_edit.edit'),
+    ).toBe(true)
+  })
+
+  it('hides editing of approved results from managers without approval rights', async () => {
+    setMockUser({
+      ...staffUser,
+      is_staff: false,
+      is_superuser: false,
+      sport_manager: [],
+      area_manager: [],
+    })
+    setMockEditMode(true)
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, canUpdate: true, competitionLocked: false },
+    })
+    await flushPromises()
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .some((button) => button.props('label') === 'result_edit.edit'),
+    ).toBe(false)
+  })
+
   it('only allows area managers to approve results for area competitions', async () => {
     setMockUser({ ...staffUser, is_staff: false, area_manager: [10] })
     setMockEditMode(true)

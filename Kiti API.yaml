@@ -6550,6 +6550,8 @@ components:
           pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
           nullable: true
           title: Minimum result
+        type:
+          $ref: '#/components/schemas/TypeCe2Enum'
         permissions:
           type: object
           properties:
@@ -6581,6 +6583,8 @@ components:
         abbreviation:
           type: string
           maxLength: 10
+        type:
+          $ref: '#/components/schemas/TypeCe2Enum'
       required:
       - abbreviation
       - id
@@ -6805,7 +6809,7 @@ components:
           readOnly: true
         type:
           allOf:
-          - $ref: '#/components/schemas/TypeEnum'
+          - $ref: '#/components/schemas/EventContactTypeEnum'
           title: Contact type
         athlete:
           type: integer
@@ -6844,6 +6848,22 @@ components:
       - id
       - last_name
       - type
+    EventContactTypeEnum:
+      enum:
+      - contact
+      - manager
+      - chiefjudge
+      - chiefrange
+      - technical
+      - range
+      type: string
+      description: |-
+        * `contact` - Generic contact
+        * `manager` - Competition manager
+        * `chiefjudge` - Chief judge
+        * `chiefrange` - Chief range officer
+        * `technical` - Technical manager
+        * `range` - Range officer
     EventLimited:
       type: object
       description: Limited info serializer for events
@@ -7762,6 +7782,8 @@ components:
           pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
           nullable: true
           title: Minimum result
+        type:
+          $ref: '#/components/schemas/TypeCe2Enum'
         permissions:
           type: object
           properties:
@@ -7883,7 +7905,7 @@ components:
           readOnly: true
         type:
           allOf:
-          - $ref: '#/components/schemas/TypeEnum'
+          - $ref: '#/components/schemas/EventContactTypeEnum'
           title: Contact type
         athlete:
           type: integer
@@ -9078,22 +9100,18 @@ components:
       - link
       - name
       - permissions
-    TypeEnum:
+    TypeCe2Enum:
       enum:
-      - contact
-      - manager
-      - chiefjudge
-      - chiefrange
-      - technical
-      - range
+      - value
+      - text
+      - time
+      - vt
       type: string
       description: |-
-        * `contact` - Generic contact
-        * `manager` - Competition manager
-        * `chiefjudge` - Chief judge
-        * `chiefrange` - Chief range officer
-        * `technical` - Technical manager
-        * `range` - Range officer
+        * `value` - Value
+        * `text` - Text
+        * `time` - Time
+        * `vt` - Value and time
     VisibilityEnum:
       enum:
       - P
