@@ -29,6 +29,12 @@ describe('application routes', () => {
     expect(router.resolve('/missing').meta.titleKey).toBe('error_404')
   })
 
+  it('resolves the judge information page with a localized title', () => {
+    const judges = router.resolve({ name: 'info-judges', query: { sport: '1' } })
+    expect(judges.href).toBe('/new/info/judges?sport=1')
+    expect(judges.meta.titleKey).toBe('info_page.judges')
+  })
+
   it('resolves competition detail links under a public base path', () => {
     expect(router.resolve({ name: 'competition-search' }).href).toBe('/new/competitions')
     const create = router.resolve({ name: 'competition-create', params: { id: 42 } })
