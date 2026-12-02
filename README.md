@@ -22,6 +22,8 @@ serving as a reference, this project should provide an ideal environment for AI-
 Install dependencies with `npm ci` and start the app with `npm run dev`. Development defaults
 connect to Django at `http://localhost:8000`; configure the API, login, logout, admin, and public paths
 in `.env.development` or `.env.production` (see `.env.example`).
+Set `VITE_APP_PELIAS_API_URL` to the Pelias API base URL to enable the Pelias results importer;
+development defaults to the legacy Pelias service.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 

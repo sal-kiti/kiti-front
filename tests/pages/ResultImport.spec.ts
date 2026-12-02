@@ -138,6 +138,54 @@ describe('ResultImport', () => {
     expect(wrapper.text()).toContain('result_import.show_results')
   })
 
+  it('previews supplied Pelias rows using the same result validation', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountWithDefaults(ResultImport, {
+      props: {
+        competitionId: 1,
+        sourceDryRun: true,
+        sourceRows: [{ category: 'Senior', sport_id: '123', organization: 'ORG', result: '90' }],
+      },
+    })
+
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'QFile' }).exists()).toBe(false)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({ athlete: 4, competition: 1, category: 2, dry_run: true }),
+    )
+    expect(wrapper.text()).toContain('result_import.previewed')
+  })
+
+  it('does not save a result when the importer is unmounted during athlete lookup', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    let resolve!: (value: (typeof athlete)[]) => void
+    mocks.searchResultImportAthletes.mockReturnValue(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    const wrapper = mountWithDefaults(ResultImport, {
+      props: {
+        competitionId: 1,
+        sourceDryRun: false,
+        sourceRows: [{ category: 'Senior', sport_id: '123', organization: 'ORG', result: '90' }],
+      },
+    })
+    await flushPromises()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    wrapper.unmount()
+    resolve([athlete])
+    await flushPromises()
+    expect(mocks.createImportedResult).not.toHaveBeenCalled()
+    expect(mocks.updateResult).not.toHaveBeenCalled()
+  })
+
   it('updates a matching existing result instead of creating a duplicate', async () => {
     setMockUser(authenticatedUser)
     setMockEditMode(true)

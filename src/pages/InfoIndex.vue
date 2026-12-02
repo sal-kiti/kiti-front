@@ -47,6 +47,13 @@ const sections = [
     to: '/info/athlete-import',
     staff: true,
   },
+  {
+    title: 'pelias.title',
+    description: 'pelias.description',
+    link: 'pelias.title',
+    to: '/pelias/import',
+    authenticated: true,
+  },
 ]
 const visibleSections = computed(() =>
   sections.filter(

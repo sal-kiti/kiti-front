@@ -35,6 +35,7 @@
         </q-banner>
         <form class="import-form" @submit.prevent="importFile">
           <q-file
+            v-if="!sourceRows"
             v-model="file"
             outlined
             :label="$t('result_import.file')"
@@ -42,7 +43,12 @@
             accept=".csv,.xls,.xlsx,.ods"
             :disable="importing"
           />
-          <div class="file-types" role="radiogroup" :aria-label="$t('result_import.file_type')">
+          <div
+            v-if="!sourceRows"
+            class="file-types"
+            role="radiogroup"
+            :aria-label="$t('result_import.file_type')"
+          >
             <q-radio v-model="fileType" val="excel" :label="$t('result_import.excel_csv')" />
             <q-radio v-model="fileType" val="sius" label="SIUS CSV" />
           </div>
@@ -55,13 +61,19 @@
               </option>
             </select>
           </label>
-          <q-checkbox v-model="dryRun" :label="$t('result_import.dry_run')" :disable="importing" />
+          <q-checkbox
+            v-model="dryRun"
+            :label="$t('result_import.dry_run')"
+            :disable="importing || sourceDryRun !== undefined"
+          />
           <q-checkbox v-model="publish" :label="$t('result_import.publish')" :disable="importing" />
           <q-btn
             type="submit"
             color="primary"
             :label="$t('result_import.submit')"
-            :disable="importing || !file || (fileType === 'sius' && !defaultCategory)"
+            :disable="
+              importing || (!sourceRows && (!file || (fileType === 'sius' && !defaultCategory)))
+            "
           />
         </form>
 
@@ -172,6 +184,11 @@ interface ImportLine {
 }
 
 const route = useRoute()
+const props = defineProps<{
+  competitionId?: number
+  sourceRows?: ResultImportRow[]
+  sourceDryRun?: boolean
+}>()
 const { t, locale } = useI18n()
 const app = useAppStore()
 const competition = ref<Competition | null>(null)
@@ -182,7 +199,7 @@ const existingResults = ref<ExistingResult[]>([])
 const file = ref<File | null>(null)
 const fileType = ref<'excel' | 'sius'>('excel')
 const defaultCategory = ref<number | ''>('')
-const dryRun = ref(false)
+const dryRun = ref(props.sourceDryRun ?? false)
 const publish = ref(false)
 const importedRows = ref<ImportLine[]>([])
 const loading = ref(false)
@@ -202,6 +219,11 @@ const canImport = computed(
 )
 
 function routeCompetitionId(): number | null {
+  if (props.competitionId !== undefined) {
+    return Number.isSafeInteger(props.competitionId) && props.competitionId > 0
+      ? props.competitionId
+      : null
+  }
   const rawId = route.params.id
   if (typeof rawId !== 'string' || !/^[1-9]\d*$/.test(rawId)) return null
   const id = Number(rawId)
@@ -239,7 +261,9 @@ async function load() {
   }
 }
 
-watch([() => route.params.id, locale], () => void load(), { immediate: true })
+watch([() => props.competitionId, () => route.params.id, locale], () => void load(), {
+  immediate: true,
+})
 onUnmounted(() => {
   generation++
 })
@@ -303,6 +327,7 @@ async function resolveAthlete(
   firstName: string,
   lastName: string,
   organizationText: string,
+  request: number,
 ): Promise<Athlete | null> {
   const matchingOrganizations = findOrganization(organizationText)
   const organization = matchingOrganizations.length === 1 ? matchingOrganizations[0] : undefined
@@ -317,6 +342,7 @@ async function resolveAthlete(
       : null
   if (!query) return null
   const matches = await searchResultImportAthletes(query)
+  if (request !== generation || !canImport.value) return null
   if (matches.length === 1 || (organization?.external && matches.length > 1)) return matches[0]!
   if (matches.length > 1) return null
   if (dryRun.value && organization?.external && firstName && lastName) {
@@ -370,7 +396,7 @@ function parsePartialResults(line: ImportLine, payload: ResultImportInput, team:
   payload.partial = partials
 }
 
-async function buildResult(line: ImportLine): Promise<ResultImportInput | null> {
+async function buildResult(line: ImportLine, request: number): Promise<ResultImportInput | null> {
   const currentCompetition = competition.value
   if (!currentCompetition) throw new Error('Competition data is unavailable')
 
@@ -429,6 +455,7 @@ async function buildResult(line: ImportLine): Promise<ResultImportInput | null> 
       line.data.first_name ?? '',
       line.data.last_name ?? '',
       line.data.organization ?? '',
+      request,
     )
     if (!athlete) {
       line.errors.push(t('result_import.athlete_not_found'))
@@ -447,7 +474,14 @@ async function buildResult(line: ImportLine): Promise<ResultImportInput | null> 
         .filter(Boolean)
       if (sportIds.length < 2) line.errors.push(t('result_import.team_min_size'))
       for (const sportId of sportIds) {
-        const athlete = await resolveAthlete(line, sportId, '', '', line.data.organization ?? '')
+        const athlete = await resolveAthlete(
+          line,
+          sportId,
+          '',
+          '',
+          line.data.organization ?? '',
+          request,
+        )
         if (athlete) members.push(athlete)
         else line.errors.push(t('result_import.team_member', { sportId }))
       }
@@ -463,6 +497,7 @@ async function buildResult(line: ImportLine): Promise<ResultImportInput | null> 
           firstName,
           lastName,
           line.data[`organization_${suffix}`] || line.data.organization || '',
+          request,
         )
         if (athlete) members.push(athlete)
         else line.errors.push(t('result_import.team_member_missing'))
@@ -569,9 +604,10 @@ function apiErrorMessages(error: unknown): string[] {
   return [t('result_import.api_error')]
 }
 
-async function processLine(line: ImportLine) {
+async function processLine(line: ImportLine, request: number) {
   try {
-    const payload = await buildResult(line)
+    const payload = await buildResult(line, request)
+    if (request !== generation || !canImport.value) return
     if (!payload) {
       line.status = 'result_import.failed'
       return
@@ -608,41 +644,50 @@ async function processLine(line: ImportLine) {
 }
 
 async function importFile() {
-  if (!file.value || importing.value || !canImport.value) return
+  if ((!file.value && !props.sourceRows) || importing.value || !canImport.value) return
+  const request = generation
   fileError.value = null
   finished.value = false
   processed.value = 0
+  importing.value = true
   try {
-    const filename = file.value.name.toLowerCase()
-    const validFile =
-      fileType.value === 'sius'
-        ? filename.endsWith('.csv')
-        : ['.csv', '.xls', '.xlsx', '.ods'].some((extension) => filename.endsWith(extension))
-    if (!validFile) {
-      fileError.value =
-        fileType.value === 'sius' ? 'result_import.invalid_sius_file' : 'result_import.invalid_file'
-      return
+    let rows = props.sourceRows
+    if (!rows && file.value) {
+      const filename = file.value.name.toLowerCase()
+      const validFile =
+        fileType.value === 'sius'
+          ? filename.endsWith('.csv')
+          : ['.csv', '.xls', '.xlsx', '.ods'].some((extension) => filename.endsWith(extension))
+      if (!validFile) {
+        fileError.value =
+          fileType.value === 'sius'
+            ? 'result_import.invalid_sius_file'
+            : 'result_import.invalid_file'
+        return
+      }
+      rows =
+        fileType.value === 'sius'
+          ? await readSiusFile(file.value)
+          : await readSpreadsheetFile(
+              file.value,
+              resultTypes.value.map((type) => type.abbreviation),
+            )
     }
-    const rows =
-      fileType.value === 'sius'
-        ? await readSiusFile(file.value)
-        : await readSpreadsheetFile(
-            file.value,
-            resultTypes.value.map((type) => type.abbreviation),
-          )
-    if (!rows.length) {
+    if (request !== generation || !canImport.value) return
+    if (!rows?.length) {
       fileError.value = 'result_import.no_rows'
       return
     }
     importedRows.value = rows.map((data) => ({
-      data: data,
+      data: { ...data },
       status: 'result_import.pending',
       errors: [],
       warnings: [],
     }))
-    importing.value = true
     for (const row of importedRows.value) {
-      await processLine(row)
+      if (request !== generation || !canImport.value) return
+      await processLine(row, request)
+      if (request !== generation || !canImport.value) return
       processed.value++
     }
     finished.value = true
