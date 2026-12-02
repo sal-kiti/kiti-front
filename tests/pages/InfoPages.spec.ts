@@ -96,6 +96,15 @@ describe('InfoIndex', () => {
     expect(hrefs).toContain('/info/athlete-import')
   })
 
+  it('links to Pelias import for signed-in users', async () => {
+    app.isAuthenticated = true
+    app.isStaff = false
+    const { wrapper } = await mountPage(InfoIndex, '/info')
+    app.isAuthenticated = false
+    const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
+    expect(hrefs).toContain('/pelias/import')
+  })
+
   it('links to the public information pages', async () => {
     const { wrapper } = await mountPage(InfoIndex, '/info')
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
