@@ -3430,6 +3430,7 @@ export interface components {
              * Format: decimal
              */
             min_result?: string | null;
+            type?: components["schemas"]["TypeCe2Enum"];
             readonly permissions: {
                 create?: boolean;
                 update?: boolean;
@@ -3442,6 +3443,7 @@ export interface components {
             readonly id: number;
             name: string;
             abbreviation: string;
+            type?: components["schemas"]["TypeCe2Enum"];
         };
         /** @description Serializer for competition types */
         CompetitionType: {
@@ -3542,7 +3544,7 @@ export interface components {
             event: number;
             readonly event_info: components["schemas"]["EventLimited"];
             /** Contact type */
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["EventContactTypeEnum"];
             athlete?: number | null;
             readonly athlete_info: components["schemas"]["AthleteLimited"];
             first_name: string;
@@ -3552,6 +3554,16 @@ export interface components {
             /** Phone number */
             phone?: string;
         };
+        /**
+         * @description * `contact` - Generic contact
+         *     * `manager` - Competition manager
+         *     * `chiefjudge` - Chief judge
+         *     * `chiefrange` - Chief range officer
+         *     * `technical` - Technical manager
+         *     * `range` - Range officer
+         * @enum {string}
+         */
+        EventContactTypeEnum: "contact" | "manager" | "chiefjudge" | "chiefrange" | "technical" | "range";
         /** @description Limited info serializer for events */
         EventLimited: {
             readonly id: number;
@@ -4072,6 +4084,7 @@ export interface components {
              * Format: decimal
              */
             min_result?: string | null;
+            type?: components["schemas"]["TypeCe2Enum"];
             readonly permissions?: {
                 create?: boolean;
                 update?: boolean;
@@ -4132,7 +4145,7 @@ export interface components {
             event?: number;
             readonly event_info?: components["schemas"]["EventLimited"];
             /** Contact type */
-            type?: components["schemas"]["TypeEnum"];
+            type?: components["schemas"]["EventContactTypeEnum"];
             athlete?: number | null;
             readonly athlete_info?: components["schemas"]["AthleteLimited"];
             first_name?: string;
@@ -4625,15 +4638,13 @@ export interface components {
             };
         };
         /**
-         * @description * `contact` - Generic contact
-         *     * `manager` - Competition manager
-         *     * `chiefjudge` - Chief judge
-         *     * `chiefrange` - Chief range officer
-         *     * `technical` - Technical manager
-         *     * `range` - Range officer
+         * @description * `value` - Value
+         *     * `text` - Text
+         *     * `time` - Time
+         *     * `vt` - Value and time
          * @enum {string}
          */
-        TypeEnum: "contact" | "manager" | "chiefjudge" | "chiefrange" | "technical" | "range";
+        TypeCe2Enum: "value" | "text" | "time" | "vt";
         /**
          * @description * `P` - Public
          *     * `A` - Authenticated users

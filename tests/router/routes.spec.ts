@@ -42,6 +42,12 @@ describe('application routes', () => {
     expect(edit.meta).toMatchObject({ titleKey: 'competition.edit', requiresAuth: true })
   })
 
+  it('resolves result editing under a public base path', () => {
+    const edit = router.resolve({ name: 'result-edit', params: { id: 8 } })
+    expect(edit.href).toBe('/new/results/8/edit')
+    expect(edit.meta).toMatchObject({ titleKey: 'result_edit.title', requiresAuth: true })
+  })
+
   it('loads the event list page when navigating to it', async () => {
     await router.push('/events')
     expect(router.currentRoute.value.path).toBe('/events')

@@ -117,6 +117,19 @@
                   </td>
                   <td v-if="canModifyResults" class="result-actions">
                     <q-btn
+                      v-if="canEditResults && (!result.approved || canApprove)"
+                      flat
+                      dense
+                      :label="$t('result_edit.edit')"
+                      :aria-label="
+                        $t('result_edit.edit_for', {
+                          name: resultTitle(result, $t('results.team')),
+                        })
+                      "
+                      :to="{ name: 'result-edit', params: { id: result.id } }"
+                      @click.stop
+                    />
+                    <q-btn
                       v-if="canApprove && (result.approved || result.public)"
                       flat
                       dense
@@ -230,6 +243,14 @@ const canApprove = computed(
       (!props.competitionLocked && isSportManager.value)),
 )
 const canPublish = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    app.editMode &&
+    props.canUpdate &&
+    (isStaff.value || !props.competitionLocked),
+)
+const canEditResults = computed(
   () =>
     app.userStatus === 'ready' &&
     app.user.is_authenticated &&

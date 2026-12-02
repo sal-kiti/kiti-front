@@ -135,7 +135,7 @@ import type { components } from '@/services/kiti/schema'
 const props = defineProps<{ eventId: number }>()
 const emit = defineEmits<{ created: [] }>()
 const { t, locale } = useI18n()
-type ContactType = components['schemas']['TypeEnum']
+type ContactType = components['schemas']['EventContactTypeEnum']
 const types: ContactType[] = [
   'contact',
   'manager',

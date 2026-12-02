@@ -40,14 +40,23 @@ export function getCompetitionRawResults(competition: number) {
   return getAllReferenceItems<components['schemas']['Result']>('results/', { competition })
 }
 
+export async function getResult(id: number) {
+  const { data } = await api.get<components['schemas']['Result']>(`results/${id}/`)
+  return data
+}
+
 export async function createImportedResult(result: ResultImportInput) {
   const { data } = await api.post<components['schemas']['Result']>('results/', result)
   return data
 }
 
-export async function updateImportedResult(id: number, result: ResultImportInput) {
+export async function updateResult(id: number, result: ResultImportInput) {
   const { data } = await api.put<components['schemas']['Result']>(`results/${id}/`, result)
   return data
+}
+
+export async function deleteResult(id: number) {
+  await api.delete(`results/${id}/`)
 }
 
 export async function patchResultStatus(id: number, patch: ResultStatusPatch) {

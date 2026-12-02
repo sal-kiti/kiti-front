@@ -32,8 +32,10 @@ import {
   createImportedResult,
   getCompetitionRawResults,
   getCompetitionResults,
+  getResult,
   patchResultStatus,
-  updateImportedResult,
+  deleteResult,
+  updateResult,
 } from '@/services/kiti/results'
 import { getRecordLevels, getRecords } from '@/services/kiti/records'
 import {
@@ -271,7 +273,7 @@ describe('Kiti services', () => {
     expect(post).toHaveBeenCalledWith('results/', payload)
 
     put.mockResolvedValueOnce({ data: result })
-    await expect(updateImportedResult(8, payload)).resolves.toEqual(result)
+    await expect(updateResult(8, payload)).resolves.toEqual(result)
     expect(put).toHaveBeenCalledWith('results/8/', payload)
 
     get.mockResolvedValueOnce({ data: { count: 1, results: [result] } })
@@ -279,6 +281,19 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenLastCalledWith('results/', {
       params: { competition: 1, limit: 500, offset: 0 },
     })
+  })
+
+  it('fetches and deletes an individual result', async () => {
+    const result = { id: 8, competition: 1, category: 2 }
+    get.mockResolvedValueOnce({ data: result })
+    await expect(getResult(8)).resolves.toEqual(result)
+    expect(get).toHaveBeenCalledWith('results/8/')
+    remove.mockResolvedValueOnce({})
+    await expect(deleteResult(8)).resolves.toBeUndefined()
+    expect(remove).toHaveBeenCalledWith('results/8/')
+    const error = new Error('Forbidden')
+    remove.mockRejectedValueOnce(error)
+    await expect(deleteResult(8)).rejects.toBe(error)
   })
 
   it('patches competition status and propagates errors', async () => {

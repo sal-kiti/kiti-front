@@ -149,7 +149,7 @@ import {
   createImportedResult,
   getCompetitionRawResults,
   type ResultImportInput,
-  updateImportedResult,
+  updateResult,
 } from '@/services/kiti/results'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
@@ -590,7 +590,7 @@ async function processLine(line: ImportLine) {
     }
     const saved =
       duplicates.length === 1
-        ? await updateImportedResult(duplicates[0]!.id, payload)
+        ? await updateResult(duplicates[0]!.id, payload)
         : await createImportedResult(payload)
     if (!dryRun.value) {
       if (duplicates.length === 1) {
