@@ -35,6 +35,12 @@ describe('application routes', () => {
     expect(judges.meta.titleKey).toBe('info_page.judges')
   })
 
+  it('resolves the Pohjolan malja statistics page', () => {
+    const malja = router.resolve({ name: 'statistics-malja' })
+    expect(malja.href).toBe('/new/statistics/malja')
+    expect(malja.meta.titleKey).toBe('stats.pohjolan_malja')
+  })
+
   it('resolves competition detail links under a public base path', () => {
     expect(router.resolve({ name: 'competition-search' }).href).toBe('/new/competitions')
     const create = router.resolve({ name: 'competition-create', params: { id: 42 } })

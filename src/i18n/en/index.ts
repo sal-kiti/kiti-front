@@ -115,6 +115,12 @@ export default {
     page: 'Page {page} of {total}',
   },
   stats: {
+    pohjolan_malja: 'Pohjolan malja',
+    malja_loading: 'Loading Pohjolan malja points',
+    malja_empty: 'No points found for this year.',
+    malja_error: 'Could not load Pohjolan malja points.',
+    points: 'Points',
+    year: 'Year',
     saved_links: 'Saved statistics',
     links_loading: 'Loading saved statistics',
     links_empty: 'No saved statistics are available.',

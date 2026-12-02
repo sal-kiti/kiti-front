@@ -128,3 +128,14 @@ export function getOrganizations() {
     historical: false,
   })
 }
+
+export interface PohjolanMaljaRow {
+  organization: { id: number; name: string; abbreviation: string }
+  value: number
+}
+
+/** Staff-only organization points from SM competitions held in the given calendar year. */
+export async function getPohjolanMalja(year: number) {
+  const { data } = await api.get<{ results: PohjolanMaljaRow[] }>(`sal/pohjolanmalja/${year}/`)
+  return data.results
+}
