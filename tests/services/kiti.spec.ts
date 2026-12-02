@@ -28,9 +28,21 @@ import {
   patchCompetitionDetails,
 } from '@/services/kiti/competitions'
 import { fakeCompetition } from '../fixtures/competitions'
-import { getCompetitionResults, patchResultStatus } from '@/services/kiti/results'
+import {
+  createImportedResult,
+  getCompetitionRawResults,
+  getCompetitionResults,
+  patchResultStatus,
+  updateImportedResult,
+} from '@/services/kiti/results'
 import { getRecordLevels, getRecords } from '@/services/kiti/records'
-import { getAthlete, getAthleteResults, getAthletes } from '@/services/kiti/athletes'
+import {
+  createExternalAthlete,
+  getAthlete,
+  getAthleteResults,
+  getAthletes,
+  searchResultImportAthletes,
+} from '@/services/kiti/athletes'
 import { getManagedOrganizations } from '@/services/kiti/info'
 import {
   getCategories,
@@ -247,6 +259,28 @@ describe('Kiti services', () => {
     await expect(patchResultStatus(1, { public: true })).rejects.toBe(error)
   })
 
+  it('creates and updates imported results and fetches raw competition results', async () => {
+    const result = { id: 8, competition: 1, category: 2 }
+    const payload: Parameters<typeof createImportedResult>[0] = {
+      competition: 1,
+      category: 2,
+      dry_run: true,
+    }
+    post.mockResolvedValueOnce({ data: result })
+    await expect(createImportedResult(payload)).resolves.toEqual(result)
+    expect(post).toHaveBeenCalledWith('results/', payload)
+
+    put.mockResolvedValueOnce({ data: result })
+    await expect(updateImportedResult(8, payload)).resolves.toEqual(result)
+    expect(put).toHaveBeenCalledWith('results/8/', payload)
+
+    get.mockResolvedValueOnce({ data: { count: 1, results: [result] } })
+    await expect(getCompetitionRawResults(1)).resolves.toEqual([result])
+    expect(get).toHaveBeenLastCalledWith('results/', {
+      params: { competition: 1, limit: 500, offset: 0 },
+    })
+  })
+
   it('patches competition status and propagates errors', async () => {
     patch.mockResolvedValueOnce({ data: fakeCompetition })
     await expect(patchCompetitionStatus(1, { locked: true })).resolves.toEqual(fakeCompetition)
@@ -380,6 +414,19 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenLastCalledWith('athletes/5/')
     await getAthleteResults(5)
     expect(get).toHaveBeenLastCalledWith('resultlist/', { params: { athlete: 5 } })
+  })
+
+  it('searches and creates athletes for result imports', async () => {
+    const athlete = { id: 5, first_name: 'Ada' }
+    get.mockResolvedValueOnce({ data: { count: 1, results: [athlete] } })
+    await expect(searchResultImportAthletes({ sport_id: '123' })).resolves.toEqual([athlete])
+    expect(get).toHaveBeenCalledWith('athletes/', {
+      params: { sport_id: '123', limit: 100 },
+    })
+    post.mockResolvedValueOnce({ data: athlete })
+    const newAthlete = { first_name: 'Ada', last_name: 'Example', organization: 2 }
+    await expect(createExternalAthlete(newAthlete)).resolves.toEqual(athlete)
+    expect(post).toHaveBeenCalledWith('athletes/', newAthlete)
   })
 
   it('requests record levels and filtered records', async () => {

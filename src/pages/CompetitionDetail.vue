@@ -34,6 +34,18 @@
         :label="$t('competition.edit')"
         class="q-mb-md"
       />
+      <q-btn
+        v-if="
+          app.userStatus === 'ready' &&
+          app.user?.is_authenticated &&
+          app.editMode &&
+          competition.permissions?.update
+        "
+        :to="{ name: 'result-import', params: { id: competition.id } }"
+        outline
+        :label="$t('result_import.title')"
+        class="q-mb-md q-ml-sm"
+      />
       <div class="bg-secondary q-mb-md">
         <h2 class="heading-background">{{ $t('competition.info') }}</h2>
       </div>
