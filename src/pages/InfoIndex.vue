@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <h1>{{ $t('info') }}</h1>
-    <section v-for="item in sections" :key="item.to">
+    <section v-for="item in visibleSections" :key="item.to">
       <h2 class="heading-background bg-secondary">{{ $t(item.title) }}</h2>
       <p>{{ $t(item.description) }}</p>
       <q-btn color="primary" no-caps :label="$t(item.link)" :to="item.to" />
@@ -10,6 +10,10 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useAppStore } from '@/stores/app'
+
+const app = useAppStore()
 const sections = [
   {
     title: 'info_page.sport',
@@ -29,5 +33,15 @@ const sections = [
     link: 'info_page.to_judges',
     to: '/info/judges',
   },
+  {
+    title: 'tools.athlete_check',
+    description: 'tools.athlete_check_description',
+    link: 'tools.to_athlete_check',
+    to: '/info/athlete-check',
+    authenticated: true,
+  },
 ]
+const visibleSections = computed(() =>
+  sections.filter((item) => !item.authenticated || app.isAuthenticated),
+)
 </script>
