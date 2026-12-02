@@ -28,9 +28,16 @@
         @click="selectSport(item.id)"
       />
     </div>
+    <q-btn
+      v-if="app.userStatus === 'ready' && (app.user.is_staff || app.user.is_superuser)"
+      class="q-mb-md"
+      outline
+      :label="$t('record_page.show_unapproved')"
+      @click="showUnapproved"
+    />
 
-    <p v-if="sport === null" role="status">{{ $t('record_page.select_sport') }}</p>
-    <form v-else class="search-form" @submit.prevent="submit">
+    <p v-if="sport === null && !searchQuery" role="status">{{ $t('record_page.select_sport') }}</p>
+    <form v-if="sport !== null" class="search-form" @submit.prevent="submit">
       <div>
         <label for="record-level">{{ $t('record_page.choose_level') }}</label>
         <select id="record-level" v-model="form.level" :disabled="levels.loading.value">
@@ -72,6 +79,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useAppStore } from '@/stores/app'
 import MultiSelectField from '@/components/MultiSelectField.vue'
 import RecordResults from '@/components/RecordResults.vue'
 import { useReferenceList } from '@/composables/useReferenceList'
@@ -90,6 +98,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const { locale } = useI18n()
+const app = useAppStore()
 const sport = ref<number | null>(null)
 const form = reactive(emptyForm())
 const searchQuery = ref<RecordQuery | null>(null)
@@ -110,9 +119,17 @@ function loadSportData() {
 
 /** Searches wait for the default level, so that shared links without a level match the form. */
 function updateSearch() {
+  if (route.query.unapproved === '1' && sport.value === null) {
+    searchQuery.value = { approved: false }
+    return
+  }
   const ready = form.level !== '' || levels.error.value
   searchQuery.value =
     sport.value !== null && route.query.load && ready ? formToSearch(sport.value, form) : null
+}
+
+function showUnapproved() {
+  void router.push({ query: { unapproved: '1' } })
 }
 
 function applyDefaultLevel() {

@@ -37,7 +37,12 @@ import {
   deleteResult,
   updateResult,
 } from '@/services/kiti/results'
-import { getRecordLevels, getRecords } from '@/services/kiti/records'
+import {
+  getRecordLevels,
+  getRecords,
+  updateRecordStatus,
+  deleteRecord,
+} from '@/services/kiti/records'
 import {
   createExternalAthlete,
   getAthlete,
@@ -490,5 +495,23 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenLastCalledWith('recordlist/', {
       params: { sport: 1, historical: true, limit: 500, offset: 0 },
     })
+    await getRecords({ approved: false })
+    expect(get).toHaveBeenLastCalledWith('recordlist/', {
+      params: { approved: false, limit: 500, offset: 0 },
+    })
+  })
+
+  it('updates and deletes records and propagates permission failures', async () => {
+    patch.mockResolvedValueOnce({ data: { id: 2, approved: true } })
+    await expect(updateRecordStatus(2, { approved: true })).resolves.toEqual({
+      id: 2,
+      approved: true,
+    })
+    expect(patch).toHaveBeenCalledWith('records/2/', { approved: true })
+    remove.mockResolvedValueOnce({})
+    await deleteRecord(2)
+    expect(remove).toHaveBeenCalledWith('records/2/')
+    patch.mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(updateRecordStatus(2, { historical: true })).rejects.toThrow('Forbidden')
   })
 })
