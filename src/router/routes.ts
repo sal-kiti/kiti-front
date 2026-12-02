@@ -82,6 +82,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'statistics' },
       },
       {
+        path: 'statistics/malja',
+        name: 'statistics-malja',
+        component: () => import('@/pages/StatisticsPohjolanMalja.vue'),
+        meta: { titleKey: 'stats.pohjolan_malja', requiresAuth: true },
+      },
+      {
         path: 'records',
         name: 'record-search',
         component: () => import('@/pages/RecordSearch.vue'),

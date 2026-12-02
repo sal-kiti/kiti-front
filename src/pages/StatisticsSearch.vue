@@ -4,6 +4,13 @@
     <router-link class="internal-link" :to="{ name: 'statistics-links' }">
       {{ $t('stats.saved_links') }}
     </router-link>
+    <router-link
+      v-if="app.userStatus === 'ready' && app.user.is_staff"
+      class="internal-link q-ml-md"
+      :to="{ name: 'statistics-malja' }"
+    >
+      {{ $t('stats.pohjolan_malja') }}
+    </router-link>
 
     <p v-if="sports.loading.value" role="status">{{ $t('competition.loading_sports') }}</p>
     <q-banner v-else-if="sports.error.value" class="text-negative q-mb-md" role="alert">

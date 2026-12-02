@@ -115,6 +115,12 @@ export default {
     page: 'Sivu {page} / {total}',
   },
   stats: {
+    pohjolan_malja: 'Pohjolan malja',
+    malja_loading: 'Ladataan Pohjolan maljan pisteitä',
+    malja_empty: 'Tälle vuodelle ei löytynyt pisteitä.',
+    malja_error: 'Pohjolan maljan pisteiden lataus epäonnistui.',
+    points: 'Pisteet',
+    year: 'Vuosi',
     saved_links: 'Tallennetut tilastot',
     links_loading: 'Ladataan tallennettuja tilastoja',
     links_empty: 'Tallennettuja tilastoja ei ole.',

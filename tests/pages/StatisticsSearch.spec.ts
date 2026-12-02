@@ -38,6 +38,7 @@ async function mountPage(path: string) {
     routes: [
       { path: '/statistics', component: StatisticsSearch },
       { path: '/statistics/links/:id?', name: 'statistics-links', component: {} },
+      { path: '/statistics/malja', name: 'statistics-malja', component: {} },
     ],
   })
   await router.push(path)
@@ -68,6 +69,14 @@ describe('StatisticsSearch', () => {
     app.editMode = true
     const { wrapper } = await mountPage('/statistics?sport=1&load=1')
     expect(wrapper.find('.save-link').exists()).toBe(true)
+  })
+
+  it('links to Pohjolan malja only for staff', async () => {
+    const guest = await mountPage('/statistics')
+    expect(guest.wrapper.find('a[href="/statistics/malja"]').exists()).toBe(false)
+    app.user.is_staff = true
+    const staff = await mountPage('/statistics')
+    expect(staff.wrapper.find('a[href="/statistics/malja"]').exists()).toBe(true)
   })
 
   it('asks for a sport before showing the form', async () => {
