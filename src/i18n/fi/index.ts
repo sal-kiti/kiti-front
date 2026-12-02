@@ -114,6 +114,36 @@ export default {
     next: 'Seuraavat kilpailut',
     page: 'Sivu {page} / {total}',
   },
+  pelias: {
+    title: 'Tuo tuloksia Peliasista',
+    description: 'Tuo practical-ammunnan tuloksia Peliasista.',
+    permission_denied:
+      'Kirjaudu sisään ja ota muokkaustila käyttöön. Tarvitset myös tapahtuman muokkausoikeuden.',
+    loading: 'Ladataan Peliasin tietoja',
+    load_error: 'Peliasin tietojen tai kilpailutasojen lataus epäonnistui.',
+    year: 'Vuosi',
+    load: 'Hae kilpailut',
+    competitions: 'Pelias-kilpailu',
+    select: 'Valitse',
+    no_competitions: 'Kilpailuja ei löytynyt.',
+    no_divisions: 'Divisioonia ei löytynyt.',
+    division: 'Divisioona',
+    level: 'Kitin kilpailutaso',
+    creation_notice:
+      'Ilman esikatselua valmistelu voi luoda Kitiin tapahtuman ja kilpailun heti. Esikatselu edellyttää, että molemmat ovat jo olemassa.',
+    preview_requires_existing:
+      'Esikatselu edellyttää olemassa olevaa tapahtumaa ja kilpailua; muutoksia ei tehty.',
+    prepare: 'Valmistele tulosten tuonti',
+    no_scores: 'Divisioonasta ei löytynyt tuloksia.',
+    type_ambiguous: 'Kilpailutyypille ei löytynyt yksiselitteistä vastinetta.',
+    event_ambiguous: 'Useampi tapahtuma vastaa hakua.',
+    organization_ambiguous: 'Järjestävää seuraa ei voitu tunnistaa yksiselitteisesti.',
+    competition_ambiguous: 'Useampi kilpailu vastaa kilpailutyyppiä.',
+    level_mismatch:
+      'Olemassa olevalla kilpailulla on eri taso. Valitse sen taso ja yritä uudelleen.',
+    prepare_error:
+      'Tuonnin valmistelu epäonnistui. Tapahtuma tai kilpailu on voitu jo luoda; uusi yritys tarkistaa olemassa olevat vastineet.',
+  },
   athlete_import: {
     title: 'Urheilijoiden tuonti',
     description: 'Tuo tai päivitä urheilijoita taulukosta',

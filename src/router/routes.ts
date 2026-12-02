@@ -52,6 +52,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'result_import.title', requiresAuth: true },
       },
       {
+        path: 'pelias/import',
+        name: 'result-import-pelias',
+        component: () => import('@/pages/PeliasImport.vue'),
+        meta: { titleKey: 'pelias.title', requiresAuth: true },
+      },
+      {
         path: 'results/:id/edit',
         name: 'result-edit',
         component: () => import('@/pages/ResultEdit.vue'),
