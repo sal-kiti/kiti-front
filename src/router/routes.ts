@@ -100,6 +100,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'info_page.sport' },
       },
       {
+        path: 'info/judges',
+        name: 'info-judges',
+        component: () => import('@/pages/InfoJudges.vue'),
+        meta: { titleKey: 'info_page.judges' },
+      },
+      {
         path: 'info/organizations',
         name: 'info-organization',
         component: () => import('@/pages/InfoOrganizations.vue'),

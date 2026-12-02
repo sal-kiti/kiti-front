@@ -23,5 +23,11 @@ const sections = [
     link: 'info_page.to_organization',
     to: '/info/organizations',
   },
+  {
+    title: 'info_page.judges',
+    description: 'info_page.judges_description',
+    link: 'info_page.to_judges',
+    to: '/info/judges',
+  },
 ]
 </script>

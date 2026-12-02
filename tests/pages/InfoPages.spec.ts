@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   getAllOrganizations: vi.fn(),
   getAreas: vi.fn(),
   getCompetitionType: vi.fn(),
+  getAthletes: vi.fn(),
 }))
 vi.mock('@/services/kiti/competitions', () => ({
   getSports: m.getSports,
@@ -26,14 +27,19 @@ vi.mock('@/services/kiti/info', () => ({
   getAreas: m.getAreas,
   getCompetitionType: m.getCompetitionType,
 }))
+vi.mock('@/services/kiti/athletes', () => ({ getAthletes: m.getAthletes }))
 import InfoIndex from '@/pages/InfoIndex.vue'
 import InfoSport from '@/pages/InfoSport.vue'
+import InfoJudges from '@/pages/InfoJudges.vue'
 import InfoOrganizations from '@/pages/InfoOrganizations.vue'
 import InfoCompetitionType from '@/pages/InfoCompetitionType.vue'
+import type { Athlete } from '@/services/kiti/athletes'
 
 const routes: RouteRecordRaw[] = [
   { path: '/info', component: InfoIndex },
   { path: '/info/sports', name: 'info-sport', component: InfoSport },
+  { path: '/info/judges', name: 'info-judges', component: InfoJudges },
+  { path: '/athletes/:id', name: 'athlete-details', component: {} },
   { path: '/info/organizations', component: InfoOrganizations },
   { path: '/info/types/:id', name: 'info-competition-type', component: InfoCompetitionType },
 ]
@@ -60,13 +66,20 @@ beforeEach(() => {
   m.getStatisticsCompetitionTypes.mockResolvedValue([
     { id: 5, name: '10m', abbreviation: 'R10', personal: true, team: false },
   ])
+  m.getAthletes.mockResolvedValue({
+    count: 0,
+    page: 1,
+    limit: 100,
+    num_page: 1,
+    results: [],
+  })
 })
 
 describe('InfoIndex', () => {
   it('links to the public information pages', async () => {
     const { wrapper } = await mountPage(InfoIndex, '/info')
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
-    expect(hrefs).toEqual(['/info/sports', '/info/organizations'])
+    expect(hrefs).toEqual(['/info/sports', '/info/organizations', '/info/judges'])
   })
 })
 
@@ -117,6 +130,85 @@ describe('InfoSport', () => {
     await flushPromises()
     expect(m.getSports).toHaveBeenCalled()
     expect(wrapper.exists()).toBe(true)
+  })
+})
+
+describe('InfoJudges', () => {
+  const athlete = {
+    id: 10,
+    first_name: 'Ada',
+    last_name: 'Example',
+    sport_id: '12345',
+    organization_info: { id: 3, name: 'Club' },
+    info: [
+      { id: 1, type: 'merit', value: 'National judge' },
+      { id: 2, type: 'merit', value: 'Range officer' },
+      { id: 3, type: 'licence', value: 'Licence' },
+    ],
+  } as Athlete
+
+  it('opens the athlete when a judge row is clicked', async () => {
+    m.getAthletes.mockResolvedValue({
+      count: 1,
+      page: 1,
+      limit: 100,
+      num_page: 1,
+      results: [athlete],
+    })
+    const { wrapper, router } = await mountPage(InfoJudges, '/info/judges?sport=2')
+    await flushPromises()
+    await wrapper.get('tbody tr').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/athletes/10')
+  })
+
+  it('lists sport judges with their qualifications and supports pagination', async () => {
+    m.getAthletes.mockResolvedValue({
+      count: 101,
+      page: 1,
+      limit: 100,
+      num_page: 2,
+      results: [athlete],
+    })
+    const { wrapper, router } = await mountPage(InfoJudges, '/info/judges?sport=2')
+    await flushPromises()
+    expect(m.getAthletes).toHaveBeenCalledWith({
+      search: '',
+      limit: 100,
+      info: 'merit',
+      sport: 2,
+      page: 1,
+    })
+    expect(wrapper.get('table').text()).toContain('12345')
+    expect(wrapper.get('table').text()).toContain('National judge, Range officer')
+    expect(wrapper.get('table').text()).not.toContain('Licence')
+    expect(wrapper.get('a[href="/athletes/10"]').text()).toBe('Ada Example')
+
+    await wrapper.findComponent({ name: 'QPagination' }).vm.$emit('update:modelValue', 2)
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('2')
+    expect(m.getAthletes).toHaveBeenLastCalledWith({
+      search: '',
+      limit: 100,
+      info: 'merit',
+      sport: 2,
+      page: 2,
+    })
+  })
+
+  it('shows empty states and retries a failed judge request', async () => {
+    m.getAthletes.mockRejectedValueOnce(new Error('offline'))
+    const { wrapper } = await mountPage(InfoJudges, '/info/judges?sport=1')
+    expect(wrapper.get('[role="alert"]').text()).toContain('info_page.judges_error')
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('info_page.no_judges')
+  })
+
+  it('asks the visitor to select a sport before loading judges', async () => {
+    const { wrapper } = await mountPage(InfoJudges, '/info/judges')
+    expect(wrapper.text()).toContain('info_page.select_judge_sport')
+    expect(m.getAthletes).not.toHaveBeenCalled()
   })
 })
 
