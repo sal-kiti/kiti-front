@@ -44,6 +44,8 @@ import {
   getAthleteResults,
   getAthletes,
   searchResultImportAthletes,
+  createAthlete,
+  updateAthlete,
 } from '@/services/kiti/athletes'
 import { getManagedOrganizations } from '@/services/kiti/info'
 import {
@@ -429,6 +431,22 @@ describe('Kiti services', () => {
     expect(get).toHaveBeenLastCalledWith('athletes/5/')
     await getAthleteResults(5)
     expect(get).toHaveBeenLastCalledWith('resultlist/', { params: { athlete: 5 } })
+  })
+
+  it('creates and replaces athletes with the full payload', async () => {
+    const payload = {
+      sport_id: '1',
+      first_name: 'Ada',
+      last_name: 'Example',
+      organization: 2,
+      gender: 'W' as const,
+    }
+    post.mockResolvedValueOnce({ data: { id: 1 } })
+    await expect(createAthlete(payload)).resolves.toEqual({ id: 1 })
+    expect(post).toHaveBeenLastCalledWith('athletes/', payload)
+    put.mockResolvedValueOnce({ data: { id: 5 } })
+    await expect(updateAthlete(5, payload)).resolves.toEqual({ id: 5 })
+    expect(put).toHaveBeenLastCalledWith('athletes/5/', payload)
   })
 
   it('searches and creates athletes for result imports', async () => {

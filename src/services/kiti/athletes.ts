@@ -1,5 +1,6 @@
 import { api } from '@/boot/axios'
 import type { components, paths } from './schema'
+import type { AthleteImportPayload } from '@/utils/athleteImport'
 
 type AthleteSearchQuery = NonNullable<paths['/api/athletes/']['get']['parameters']['query']>
 type CreateAthlete = Pick<
@@ -43,6 +44,18 @@ export async function searchResultImportAthletes(query: AthleteSearchQuery) {
 
 export async function createExternalAthlete(athlete: CreateAthlete) {
   const { data } = await api.post<Athlete>('athletes/', athlete)
+  return data
+}
+
+/** Creates an athlete with the full staff-editable field set. */
+export async function createAthlete(athlete: AthleteImportPayload) {
+  const { data } = await api.post<Athlete>('athletes/', athlete)
+  return data
+}
+
+/** Replaces an existing athlete; the API requires the full field set. */
+export async function updateAthlete(id: number, athlete: AthleteImportPayload) {
+  const { data } = await api.put<Athlete>(`athletes/${id}/`, athlete)
   return data
 }
 
