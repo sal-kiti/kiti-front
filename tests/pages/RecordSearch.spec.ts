@@ -10,6 +10,10 @@ const m = vi.hoisted(() => ({
   getStatisticsCompetitionTypes: vi.fn(),
   getRecordLevels: vi.fn(),
 }))
+const { app } = vi.hoisted(() => ({
+  app: { userStatus: 'ready', user: { is_staff: false, is_superuser: false } },
+}))
+vi.mock('@/stores/app', () => ({ useAppStore: () => app }))
 vi.mock('@/services/kiti/competitions', () => ({ getSports: m.getSports }))
 vi.mock('@/services/kiti/statistics', () => ({
   getCategories: m.getCategories,
@@ -36,6 +40,8 @@ enableAutoUnmount(afterEach)
 describe('RecordSearch', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    app.user.is_staff = false
+    app.user.is_superuser = false
     mockLocale.value = 'en'
     m.getSports.mockResolvedValue([
       { id: 1, name: 'Rifle' },
@@ -104,5 +110,17 @@ describe('RecordSearch', () => {
     await flushPromises()
     expect(m.getSports).toHaveBeenCalledTimes(2)
     expect(m.getCategories).toHaveBeenCalledTimes(2)
+  })
+
+  it('lets staff list all preliminary records without sport or level filters', async () => {
+    app.user.is_staff = true
+    const { wrapper, router } = await mountPage('/records?sport=1&load=1')
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'record_page.show_unapproved')!
+      .trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ unapproved: '1' })
+    expect(wrapper.find('.results').text()).toBe('{"approved":false}')
   })
 })

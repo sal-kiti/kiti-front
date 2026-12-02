@@ -1,6 +1,10 @@
 <template>
-  <section aria-labelledby="record-results-heading" :aria-busy="loading">
+  <section aria-labelledby="record-results-heading" :aria-busy="loading || busy">
     <h2 id="record-results-heading">{{ $t('record_page.results') }}</h2>
+    <q-banner v-if="actionError" class="text-negative q-mb-md" role="alert">
+      {{ $t('record_page.action_error') }}
+    </q-banner>
+    <p v-if="busy" role="status">{{ $t('record_page.saving') }}</p>
     <p v-if="loading" role="status">{{ $t('record_page.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
@@ -9,7 +13,14 @@
     <p v-else-if="groups.length === 0" role="status">{{ $t('record_page.empty') }}</p>
     <template v-else>
       <p role="status">{{ $t('record_page.count', { count: rows.length }) }}</p>
-      <div v-for="group in groups" :key="group.type" class="record-table">
+      <div
+        v-for="group in groups"
+        :key="group.type"
+        class="record-table"
+        role="region"
+        tabindex="0"
+        :aria-label="group.name"
+      >
         <h3>{{ group.name }}</h3>
         <table>
           <caption class="visually-hidden">
@@ -22,6 +33,7 @@
               <th scope="col">{{ $t('stats.category') }}</th>
               <th scope="col">{{ $t('stats.result') }}</th>
               <th scope="col">{{ $t('record_page.status') }}</th>
+              <th v-if="!query.level" scope="col">{{ $t('record_page.level') }}</th>
               <th scope="col">{{ $t('stats.athlete') }}</th>
               <th scope="col" class="gt-sm">{{ $t('stats.club') }}</th>
               <th scope="col" class="gt-md">{{ $t('competition.title', 1) }}</th>
@@ -37,7 +49,70 @@
             >
               <td>{{ recordCategory(row) }}</td>
               <td>{{ recordValue(row) }}</td>
-              <td>{{ status(row) }}</td>
+              <td>
+                {{ status(row) }}
+                <div v-if="canManage(row)" class="record-actions" @click.stop>
+                  <q-btn
+                    v-if="!row.historical"
+                    outline
+                    no-caps
+                    :label="
+                      $t(row.approved ? 'record_page.cancel_approval' : 'record_page.approve')
+                    "
+                    :aria-label="
+                      actionLabel(
+                        row,
+                        row.approved ? 'record_page.cancel_approval' : 'record_page.approve',
+                      )
+                    "
+                    :disable="busy"
+                    @click="changeStatus(row, { approved: !row.approved })"
+                  />
+                  <q-btn
+                    v-if="row.historical || row.approved"
+                    outline
+                    no-caps
+                    :label="
+                      $t(
+                        row.historical
+                          ? 'record_page.cancel_historical'
+                          : 'record_page.set_historical',
+                      )
+                    "
+                    :aria-label="
+                      actionLabel(
+                        row,
+                        row.historical
+                          ? 'record_page.cancel_historical'
+                          : 'record_page.set_historical',
+                      )
+                    "
+                    :disable="busy"
+                    @click="changeStatus(row, { historical: !row.historical })"
+                  />
+                  <q-btn
+                    v-if="!row.historical && !row.approved"
+                    outline
+                    no-caps
+                    color="negative"
+                    :label="$t('record_page.delete')"
+                    :aria-label="actionLabel(row, 'record_page.delete')"
+                    :disable="busy"
+                    @click="deletingRow = row"
+                  />
+                </div>
+                <q-btn
+                  v-if="canAdmin"
+                  class="q-mt-xs"
+                  outline
+                  no-caps
+                  :href="adminUrl(row.id)"
+                  :label="$t('athlete_page.admin')"
+                  :aria-label="actionLabel(row, 'athlete_page.admin')"
+                  @click.stop
+                />
+              </td>
+              <td v-if="!query.level">{{ row.level }}</td>
               <td>
                 <router-link
                   v-if="row.result.athlete"
@@ -78,6 +153,40 @@
         </table>
       </div>
     </template>
+    <q-dialog v-model="deleteDialog" :persistent="busy">
+      <q-card
+        role="alertdialog"
+        aria-labelledby="delete-record-title"
+        aria-describedby="delete-record-description"
+      >
+        <q-card-section>
+          <h2 id="delete-record-title" class="text-h6">{{ $t('record_page.delete_title') }}</h2>
+          <p id="delete-record-description">
+            {{
+              $t('record_page.delete_confirm', {
+                category: deletingRow?.category,
+                name: recordName(deletingRow),
+              })
+            }}
+          </p>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn
+            flat
+            :label="$t('record_page.cancel')"
+            :disable="busy"
+            @click="deleteDialog = false"
+          />
+          <q-btn
+            flat
+            color="negative"
+            :label="$t('record_page.delete')"
+            :loading="busy"
+            @click="removeRecord"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </section>
 </template>
 
@@ -85,17 +194,104 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { getRecords, type RecordQuery, type RecordRow } from '@/services/kiti/records'
+import {
+  deleteRecord,
+  getRecords,
+  updateRecordStatus,
+  type RecordQuery,
+  type RecordRow,
+} from '@/services/kiti/records'
+import { useAppStore } from '@/stores/app'
+import { normalizeBase } from '@/utils/url'
 import { groupByType, recordCategory, recordValue } from '@/utils/records'
 
 const props = defineProps<{ query: RecordQuery }>()
 const { locale, t } = useI18n()
 const router = useRouter()
+const app = useAppStore()
 const rows = ref<RecordRow[]>([])
 const loading = ref(false)
 const error = ref(false)
+const actionError = ref(false)
+const busy = ref(false)
+const deletingRow = ref<RecordRow | null>(null)
+const deleteDialog = computed({
+  get: () => deletingRow.value !== null,
+  set: (value: boolean) => {
+    if (!value) deletingRow.value = null
+  },
+})
+const canAdmin = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    (app.user.is_staff || app.user.is_superuser) &&
+    app.editMode,
+)
 const groups = computed(() => groupByType(rows.value))
 let generation = 0
+
+function canManage(row: RecordRow) {
+  return (
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    app.editMode &&
+    (app.user.is_staff || app.user.is_superuser || row.permissions?.update === true)
+  )
+}
+
+function recordName(row: RecordRow | null) {
+  return row ? [row.result.first_name, row.result.last_name].filter(Boolean).join(' ') : ''
+}
+
+function actionLabel(row: RecordRow, key: string) {
+  return `${t(key)}: ${row.level}, ${recordCategory(row)}, ${recordName(row)}, ${row.result.competition.type_info.name}`
+}
+
+function adminUrl(id: number) {
+  const base = normalizeBase(import.meta.env.VITE_APP_ADMIN_URL || '/admin').replace(/\/+$/, '')
+  return `${base}/results/record/${id}/change/`
+}
+
+async function changeStatus(row: RecordRow, status: { approved?: boolean; historical?: boolean }) {
+  if (!canManage(row) || busy.value || loading.value || !rows.value.includes(row)) return
+  busy.value = true
+  actionError.value = false
+  try {
+    await updateRecordStatus(row.id, status)
+    await load()
+  } catch {
+    actionError.value = true
+  } finally {
+    busy.value = false
+  }
+}
+
+async function removeRecord() {
+  const row = deletingRow.value
+  if (
+    !row ||
+    !canManage(row) ||
+    row.approved ||
+    row.historical ||
+    busy.value ||
+    loading.value ||
+    !rows.value.includes(row)
+  )
+    return
+  busy.value = true
+  actionError.value = false
+  try {
+    await deleteRecord(row.id)
+    deletingRow.value = null
+    await load()
+  } catch {
+    deletingRow.value = null
+    actionError.value = true
+  } finally {
+    busy.value = false
+  }
+}
 
 function status(row: RecordRow) {
   if (row.historical) return t('record_page.historical')
@@ -133,6 +329,12 @@ onUnmounted(() => {
 .record-table {
   overflow-x: auto;
   margin-bottom: 1.5rem;
+}
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
 }
 table {
   border-collapse: collapse;

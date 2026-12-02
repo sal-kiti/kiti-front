@@ -1,3 +1,5 @@
+import { staffUser } from '../../tests/fixtures/users'
+
 describe('Records search', () => {
   beforeEach(() => {
     cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
@@ -64,5 +66,55 @@ describe('Records search', () => {
     cy.wait('@records').its('request.url').should('include', 'level=9')
     cy.contains('table', 'Record cup')
     cy.contains('a', 'Record cup').should('have.attr', 'href').and('include', 'competitions/7')
+  })
+
+  it('lets staff confirm a preliminary record in edit mode', () => {
+    let approved = false
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
+    cy.intercept('GET', '**/api/recordlist/?*', (request) => {
+      request.reply({
+        count: approved ? 0 : 1,
+        results: approved
+          ? []
+          : [
+              {
+                id: 1,
+                type: 3,
+                level: 'SE',
+                category: 'W',
+                approved: false,
+                historical: false,
+                permissions: { update: true },
+                date_start: '2024-01-01',
+                partial_result: null,
+                result: {
+                  athlete: { id: 1 },
+                  first_name: 'Ada',
+                  last_name: 'Example',
+                  organization: 'ABC',
+                  result: '598',
+                  decimals: 0,
+                  team_members: [],
+                  competition: { id: 7, name: 'Record cup', type_info: { name: 'Rifle' } },
+                },
+              },
+            ],
+      })
+    }).as('preliminaryRecords')
+    cy.intercept('PATCH', '**/api/records/1/', (request) => {
+      expect(request.body).to.deep.equal({ approved: true })
+      approved = true
+      request.reply({ id: 1, approved: true })
+    }).as('approve')
+    cy.viewport(390, 844)
+    cy.appVisit('/records')
+    cy.wait('@staff')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.contains('button', 'Show all preliminary records').click()
+    cy.wait('@preliminaryRecords').its('request.url').should('include', 'approved=false')
+    cy.contains('button', 'Confirm').click()
+    cy.wait('@approve')
+    cy.wait('@preliminaryRecords')
+    cy.contains('No records found.').should('be.visible')
   })
 })
