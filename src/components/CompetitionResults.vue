@@ -1,5 +1,8 @@
 <template>
-  <section aria-labelledby="results-heading" :aria-busy="loading">
+  <section
+    aria-labelledby="results-heading"
+    :aria-busy="loading || bulkUpdating || updatingIds.length > 0"
+  >
     <div class="bg-secondary q-mb-md">
       <h2 id="results-heading" class="heading-background">{{ $t('results.title') }}</h2>
     </div>
@@ -8,89 +11,145 @@
       {{ $t(error === 'layout' ? 'results.layout_error' : 'results.error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadResults" /></template>
     </q-banner>
-    <p v-else-if="displayGroups.length === 0" role="status">{{ $t('results.empty') }}</p>
     <template v-else>
-      <p>{{ $t('results.layout_notice') }}</p>
-      <section v-for="group in displayGroups" :key="group.name">
-        <h3>{{ group.name || $t('results.no_category') }}</h3>
-        <div v-for="block in group.blocks" :key="block.id" class="results-table">
-          <table>
-            <thead>
-              <tr>
-                <th
-                  v-for="column in block.columns"
-                  :key="column.id"
-                  scope="col"
-                  :class="columnClass(column)"
-                >
-                  {{ columnLabel(column) }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="result in block.results"
-                :key="result.id"
-                class="result-row"
-                @click="selected = result"
-              >
-                <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
-                  <template v-if="column.name === 'athlete'">
-                    <span v-if="result.team">{{ $t('results.team') }}: </span
-                    ><router-link
-                      v-if="result.athlete && !result.team"
-                      :to="{ name: 'athlete-details', params: { id: result.athlete.id } }"
-                      class="internal-link"
-                      @click.stop
-                    >
-                      {{ result.first_name }} {{ result.last_name }}
-                    </router-link>
-                    <template v-else>{{ result.first_name }} {{ result.last_name }}</template>
-                    <ul v-if="result.team && result.team_members.length">
-                      <li v-for="member in result.team_members" :key="member.id">
-                        <router-link
-                          class="internal-link"
-                          :to="{ name: 'athlete-details', params: { id: member.id } }"
-                          @click.stop
-                        >
-                          {{ member.first_name }} {{ member.last_name }}
-                        </router-link>
-                      </li>
-                    </ul>
-                  </template>
-                  <template v-else-if="column.name === 'info'">
-                    {{ result.info }} {{ formatRecords(result) }}
-                    <span v-if="result.approved === false">({{ $t('results.unconfirmed') }})</span>
-                  </template>
-                  <q-btn
-                    v-else-if="column.name === 'detail'"
-                    flat
-                    dense
-                    no-caps
-                    color="primary"
-                    class="details-link"
-                    :label="$t('results.details')"
-                    :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
-                    @click="selected = result"
-                  />
-                  <template v-else-if="column.name === 'pos'">
-                    <div>{{ $t('results.kneeling') }}</div>
-                    <div>{{ $t('results.prone') }}</div>
-                    <div>{{ $t('results.standing') }}</div>
-                  </template>
-                  <template v-else>{{ cellValue(result, column.name) }}</template>
-                  <div
-                    v-for="extra in block.extra.filter((field) => field.col === column.col)"
-                    :key="extra.id"
-                  >
-                    {{ cellValue(result, extra.name) }}
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <q-banner v-if="actionError" class="text-negative q-mb-md" role="alert">
+        {{ $t('results.action_error') }}
+      </q-banner>
+      <p v-if="bulkUpdating || updatingIds.length > 0" role="status">
+        {{ $t('results.updating') }}
+      </p>
+      <p v-if="displayGroups.length === 0" role="status">{{ $t('results.empty') }}</p>
+      <template v-else>
+        <p>{{ $t('results.layout_notice') }}</p>
+        <div v-if="canModifyResults" class="row q-gutter-sm q-mb-md">
+          <q-btn
+            v-if="canApprove && approvalCandidates.length"
+            outline
+            :label="$t('results.approve_all')"
+            :disable="bulkUpdating || updatingIds.length > 0"
+            @click="updateAll(approvalCandidates, 'approved', true)"
+          />
+          <q-btn
+            v-if="canPublish && publishCandidates.length"
+            outline
+            :label="$t('results.publish_all')"
+            :disable="bulkUpdating || updatingIds.length > 0"
+            @click="updateAll(publishCandidates, 'public', true)"
+          />
         </div>
-      </section>
+        <section v-for="group in displayGroups" :key="group.name">
+          <h3>{{ group.name || $t('results.no_category') }}</h3>
+          <div v-for="block in group.blocks" :key="block.id" class="results-table">
+            <table>
+              <thead>
+                <tr>
+                  <th
+                    v-for="column in block.columns"
+                    :key="column.id"
+                    scope="col"
+                    :class="columnClass(column)"
+                  >
+                    {{ columnLabel(column) }}
+                  </th>
+                  <th v-if="canModifyResults" scope="col">{{ $t('results.actions') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="result in block.results"
+                  :key="result.id"
+                  class="result-row"
+                  @click="selected = result"
+                >
+                  <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
+                    <template v-if="column.name === 'athlete'">
+                      <span v-if="result.team">{{ $t('results.team') }}: </span
+                      ><router-link
+                        v-if="result.athlete && !result.team"
+                        :to="{ name: 'athlete-details', params: { id: result.athlete.id } }"
+                        class="internal-link"
+                        @click.stop
+                      >
+                        {{ result.first_name }} {{ result.last_name }}
+                      </router-link>
+                      <template v-else>{{ result.first_name }} {{ result.last_name }}</template>
+                      <ul v-if="result.team && result.team_members.length">
+                        <li v-for="member in result.team_members" :key="member.id">
+                          <router-link
+                            class="internal-link"
+                            :to="{ name: 'athlete-details', params: { id: member.id } }"
+                            @click.stop
+                          >
+                            {{ member.first_name }} {{ member.last_name }}
+                          </router-link>
+                        </li>
+                      </ul>
+                    </template>
+                    <template v-else-if="column.name === 'info'">
+                      {{ result.info }} {{ formatRecords(result) }}
+                      <span v-if="result.approved === false"
+                        >({{ $t('results.unconfirmed') }})</span
+                      >
+                    </template>
+                    <q-btn
+                      v-else-if="column.name === 'detail'"
+                      flat
+                      dense
+                      no-caps
+                      color="primary"
+                      class="details-link"
+                      :label="$t('results.details')"
+                      :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
+                      @click="selected = result"
+                    />
+                    <template v-else-if="column.name === 'pos'">
+                      <div>{{ $t('results.kneeling') }}</div>
+                      <div>{{ $t('results.prone') }}</div>
+                      <div>{{ $t('results.standing') }}</div>
+                    </template>
+                    <template v-else>{{ cellValue(result, column.name) }}</template>
+                    <div
+                      v-for="extra in block.extra.filter((field) => field.col === column.col)"
+                      :key="extra.id"
+                    >
+                      {{ cellValue(result, extra.name) }}
+                    </div>
+                  </td>
+                  <td v-if="canModifyResults" class="result-actions">
+                    <q-btn
+                      v-if="canApprove && (result.approved || result.public)"
+                      flat
+                      dense
+                      :label="$t(result.approved ? 'results.cancel_approval' : 'results.approve')"
+                      :aria-label="
+                        $t(
+                          result.approved ? 'results.cancel_approval_for' : 'results.approve_for',
+                          { name: resultTitle(result, $t('results.team')) },
+                        )
+                      "
+                      :disable="updatingIds.includes(result.id) || bulkUpdating"
+                      @click.stop="updateResult(result, 'approved', !result.approved)"
+                    />
+                    <q-btn
+                      v-if="canPublish && !result.approved"
+                      flat
+                      dense
+                      :label="$t(result.public ? 'results.unpublish' : 'results.publish')"
+                      :aria-label="
+                        $t(result.public ? 'results.unpublish_for' : 'results.publish_for', {
+                          name: resultTitle(result, $t('results.team')),
+                        })
+                      "
+                      :disable="updatingIds.includes(result.id) || bulkUpdating"
+                      @click.stop="updateResult(result, 'public', !result.public)"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </template>
     </template>
     <CompetitionResultDetail
       :result="selected"
@@ -103,22 +162,93 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getCompetitionResults, type CompetitionResult } from '@/services/kiti/results'
+import {
+  getCompetitionResults,
+  patchResultStatus,
+  type CompetitionResult,
+  type ResultStatusPatch,
+} from '@/services/kiti/results'
 import { getCompetitionLayout } from '@/services/kiti/competitions'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
 import { formatRecords, formatResult, partialValue, resultTitle } from '@/utils/results'
 import CompetitionResultDetail from '@/components/CompetitionResultDetail.vue'
 
-const props = defineProps<{ competitionId: number; layoutType: number; sportId?: number | null }>()
+const props = withDefaults(
+  defineProps<{
+    competitionId: number
+    layoutType: number
+    sportId?: number | null
+    organizationId?: number | null
+    competitionLocked?: boolean
+    areaCompetition?: boolean
+    canUpdate?: boolean
+  }>(),
+  {
+    sportId: null,
+    organizationId: null,
+    competitionLocked: false,
+    areaCompetition: false,
+    canUpdate: false,
+  },
+)
 const { locale, t } = useI18n()
 const app = useAppStore()
 const results = ref<CompetitionResult[]>([])
 const loading = ref(false)
 const error = ref<'results' | 'layout' | null>(null)
+const actionError = ref(false)
+const updatingIds = ref<number[]>([])
+const bulkUpdating = ref(false)
 type Layout = components['schemas']['CompetitionLayout']
 const layout = ref<Layout[]>([])
 let generation = 0
+
+const isStaff = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    (app.user.is_staff || app.user.is_superuser),
+)
+const isAreaManager = computed(
+  () =>
+    props.areaCompetition &&
+    props.organizationId !== null &&
+    props.organizationId !== undefined &&
+    (app.user.area_manager?.includes(props.organizationId) ?? false),
+)
+const isSportManager = computed(
+  () => props.sportId != null && (app.user.sport_manager?.includes(props.sportId) ?? false),
+)
+const canApprove = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    app.editMode &&
+    (isStaff.value ||
+      (!props.competitionLocked && isAreaManager.value) ||
+      (!props.competitionLocked && isSportManager.value)),
+)
+const canPublish = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    app.editMode &&
+    props.canUpdate &&
+    (isStaff.value || !props.competitionLocked),
+)
+const canModifyResults = computed(() => canApprove.value || canPublish.value)
+const approvalCandidates = computed(() =>
+  results.value.filter(
+    (result) =>
+      result.approved === false &&
+      result.public === true &&
+      result.athlete?.organization_info.external === false,
+  ),
+)
+const publishCandidates = computed(() =>
+  results.value.filter((result) => result.approved === false && result.public === false),
+)
 
 const defaultLayout: Layout[] = [
   { id: -1, type: 0, label: '', name: 'nolimit', block: 0, row: 1, col: 0, permissions: {} },
@@ -297,6 +427,7 @@ async function loadResults() {
   const request = ++generation
   loading.value = true
   error.value = null
+  actionError.value = false
   try {
     const [data, layoutData] = await Promise.allSettled([
       getCompetitionResults(props.competitionId),
@@ -317,6 +448,54 @@ async function loadResults() {
     }
   } finally {
     if (request === generation) loading.value = false
+  }
+}
+
+async function updateResult(
+  result: CompetitionResult,
+  field: keyof ResultStatusPatch,
+  value: boolean,
+  clearError = true,
+) {
+  if (
+    (!canApprove.value && field === 'approved') ||
+    (!canPublish.value && field === 'public') ||
+    updatingIds.value.includes(result.id)
+  )
+    return
+  const request = generation
+  updatingIds.value = [...updatingIds.value, result.id]
+  if (clearError) actionError.value = false
+  try {
+    const patch: ResultStatusPatch = field === 'approved' ? { approved: value } : { public: value }
+    const updated = await patchResultStatus(result.id, patch)
+    if (request !== generation) return
+    const current = results.value.find((item) => item.id === result.id)
+    if (current) {
+      if (field === 'approved') current.approved = updated.approved ?? value
+      else current.public = updated.public ?? value
+    }
+  } catch {
+    if (request === generation) actionError.value = true
+  } finally {
+    updatingIds.value = updatingIds.value.filter((id) => id !== result.id)
+  }
+}
+
+async function updateAll(
+  items: CompetitionResult[],
+  field: keyof ResultStatusPatch,
+  value: boolean,
+) {
+  if (bulkUpdating.value) return
+  bulkUpdating.value = true
+  actionError.value = false
+  try {
+    for (const result of items) {
+      await updateResult(result, field, value, false)
+    }
+  } finally {
+    bulkUpdating.value = false
   }
 }
 
@@ -354,6 +533,9 @@ onUnmounted(() => {
 }
 .results-table + .results-table {
   margin-top: 2rem;
+}
+.result-actions {
+  white-space: nowrap;
 }
 @media (max-width: 575px) {
   .from-sm {

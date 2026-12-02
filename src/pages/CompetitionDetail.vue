@@ -146,6 +146,10 @@
         :competition-id="competition.id"
         :layout-type="competition.layout ?? 1"
         :sport-id="competition.type_info.sport ?? null"
+        :organization-id="competition.organization"
+        :competition-locked="competition.locked ?? false"
+        :area-competition="competition.level_info.area_competition ?? false"
+        :can-update="competition.permissions?.update === true"
       />
     </template>
   </q-page>

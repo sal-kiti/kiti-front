@@ -12,9 +12,16 @@ export type CompetitionResult = Omit<
   elimination_category: string | null
 }
 
+export type ResultStatusPatch = Pick<components['schemas']['PatchedResult'], 'approved' | 'public'>
+
 export async function getCompetitionResults(competition: number) {
   const { data } = await api.get<CompetitionResult[]>('resultlist/', {
     params: { competition, external: 1, ordering: 'category,position', 'fields!': 'competition' },
   })
+  return data
+}
+
+export async function patchResultStatus(id: number, patch: ResultStatusPatch) {
+  const { data } = await api.patch<components['schemas']['Result']>(`results/${id}/`, patch)
   return data
 }
