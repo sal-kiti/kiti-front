@@ -12,12 +12,14 @@
       {{ $t('stats.pohjolan_malja') }}
     </router-link>
 
-    <p v-if="sports.loading.value" role="status">{{ $t('competition.loading_sports') }}</p>
+    <p v-if="sports.loading.value" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_sports') }}
+    </p>
     <q-banner v-else-if="sports.error.value" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.sports_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="sports.load" /></template>
     </q-banner>
-    <p v-else-if="sports.items.value.length === 0" role="status">
+    <p v-else-if="sports.items.value.length === 0" aria-live="polite" aria-atomic="true">
       {{ $t('competition.sports_empty') }}
     </p>
     <q-banner v-if="referenceError" class="text-negative q-mb-md" role="alert">
@@ -25,7 +27,8 @@
       <template #action><q-btn flat :label="$t('retry')" @click="loadSportData" /></template>
     </q-banner>
 
-    <div class="sport-selection" role="group" :aria-label="$t('competition.sport')">
+    <fieldset class="native-fieldset sport-selection">
+      <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
       <q-btn
         v-for="item in sports.items.value"
         :key="item.id"
@@ -37,9 +40,11 @@
         :label="item.name"
         @click="selectSport(item.id)"
       />
-    </div>
+    </fieldset>
 
-    <p v-if="sport === null" role="status">{{ $t('stats.select_sport') }}</p>
+    <p v-if="sport === null" aria-live="polite" aria-atomic="true">
+      {{ $t('stats.select_sport') }}
+    </p>
     <form v-else class="search-form" @submit.prevent="submit">
       <MultiSelectField
         id="stats-category"
@@ -62,8 +67,8 @@
         :options="types.items.value"
         :disabled="types.loading.value"
       />
-      <div class="date-selection" role="group" aria-labelledby="stats-date-heading">
-        <div id="stats-date-heading" class="filter-heading">{{ $t('date') }}</div>
+      <fieldset class="native-fieldset date-selection">
+        <legend id="stats-date-heading" class="filter-heading">{{ $t('date') }}</legend>
         <q-input
           v-model="form.start"
           type="date"
@@ -79,7 +84,7 @@
           outlined
         />
         <q-btn type="button" outline :label="$t('competition.current_year')" @click="setYear" />
-      </div>
+      </fieldset>
 
       <template v-if="showExtras">
         <MultiSelectField
@@ -89,8 +94,8 @@
           :options="organizations.items.value"
           :disabled="organizations.loading.value"
         />
-        <div class="extra-selection" role="group" aria-labelledby="stats-extra-heading">
-          <div id="stats-extra-heading" class="filter-heading">{{ $t('stats.extras') }}</div>
+        <fieldset class="native-fieldset extra-selection">
+          <legend id="stats-extra-heading" class="filter-heading">{{ $t('stats.extras') }}</legend>
           <q-select
             v-model="form.maxResults"
             :options="maxResultOptions.map(String)"
@@ -100,9 +105,9 @@
           <q-checkbox v-model="form.approved" :label="$t('stats.approved_only')" />
           <q-checkbox v-model="form.trial" :label="$t('stats.trial_only')" />
           <q-checkbox v-model="form.external" :label="$t('stats.external')" />
-        </div>
-        <div class="extra-selection" role="group" aria-labelledby="stats-result-heading">
-          <div id="stats-result-heading" class="filter-heading">{{ $t('stats.result') }}</div>
+        </fieldset>
+        <fieldset class="native-fieldset extra-selection">
+          <legend id="stats-result-heading" class="filter-heading">{{ $t('stats.result') }}</legend>
           <q-input v-model="form.resultGte" :label="$t('stats.result_greater')" outlined />
           <q-input v-model="form.resultLte" :label="$t('stats.result_less')" outlined />
           <q-select
@@ -114,7 +119,7 @@
             map-options
             outlined
           />
-        </div>
+        </fieldset>
       </template>
 
       <div class="search-actions">

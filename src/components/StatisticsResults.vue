@@ -4,14 +4,16 @@
       {{ $t('stats.results') }}<template v-if="title">: {{ title }}</template>
     </h2>
     <p v-if="description">{{ description }}</p>
-    <p v-if="loading" role="status">{{ $t('stats.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('stats.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
     </q-banner>
-    <p v-else-if="rows.length === 0" role="status">{{ $t('stats.empty') }}</p>
+    <p v-else-if="rows.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('stats.empty') }}
+    </p>
     <template v-else>
-      <p role="status">{{ $t('stats.count', { count }) }}</p>
+      <p aria-live="polite" aria-atomic="true">{{ $t('stats.count', { count }) }}</p>
       <div class="statistics-table">
         <table>
           <caption class="visually-hidden">
@@ -41,17 +43,24 @@
             <tr
               v-for="(row, index) in rows"
               :key="row.id"
-              class="clickable-row"
               :class="{ 'highlighted-row': isHighlighted(index) }"
-              @click="open(row)"
             >
-              <td>{{ rank(index) }}</td>
+              <td>
+                <router-link
+                  v-if="row.competition"
+                  class="internal-link"
+                  :to="{ name: 'competition-details', params: { id: row.competition.id } }"
+                  :aria-label="row.competition.name"
+                >
+                  {{ rank(index) }}
+                </router-link>
+                <template v-else>{{ rank(index) }}</template>
+              </td>
               <td>
                 <router-link
                   v-if="row.athlete"
                   class="internal-link"
                   :to="{ name: 'athlete-details', params: { id: row.athlete.id } }"
-                  @click.stop
                 >
                   {{ row.athlete.first_name }} {{ row.athlete.last_name }}
                 </router-link>
@@ -62,7 +71,6 @@
                       <router-link
                         class="internal-link"
                         :to="{ name: 'athlete-details', params: { id: member.id } }"
-                        @click.stop
                       >
                         {{ member.first_name }} {{ member.last_name }}
                       </router-link>
@@ -114,7 +122,7 @@
           :disable="loading || page === 1"
           @click="changePage(-1)"
         />
-        <span class="self-center" role="status">
+        <span class="self-center" aria-live="polite" aria-atomic="true">
           {{ $t('stats.page', { page, total: Math.ceil(count / pageSize) }) }}
         </span>
         <q-btn
@@ -131,7 +139,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import EventDateRange from '@/components/EventDateRange.vue'
 import {
   getStatistics,
@@ -148,7 +155,6 @@ const props = defineProps<{
   highlight?: number | null
 }>()
 const { locale } = useI18n()
-const router = useRouter()
 const rows = ref<StatisticsResult[]>([])
 const count = ref(0)
 const page = ref(1)
@@ -165,14 +171,6 @@ let generation = 0
 
 function isHighlighted(index: number) {
   return props.highlight != null && (page.value - 1) * pageSize.value + index + 1 <= props.highlight
-}
-
-function open(row: StatisticsResult) {
-  if (row.competition) {
-    void router.push({ name: 'competition-details', params: { id: row.competition.id } })
-  } else if (row.athlete) {
-    void router.push({ name: 'athlete-details', params: { id: row.athlete.id } })
-  }
 }
 
 /** Tied results share the rank shown on their first row. */
@@ -236,12 +234,6 @@ td {
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid currentColor;
-}
-.clickable-row {
-  cursor: pointer;
-}
-.clickable-row:hover {
-  background: rgb(128 128 128 / 12%);
 }
 .highlighted-row {
   background-color: rgb(25 118 210 / 12%);

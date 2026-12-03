@@ -7,28 +7,39 @@
     <q-banner v-if="navigationError" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
     </q-banner>
-    <p v-if="levelsLoading" role="status">{{ $t('competition.loading_levels') }}</p>
+    <p v-if="levelsLoading" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_levels') }}
+    </p>
     <q-banner v-else-if="levelsError" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.levels_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadLevels" /></template>
     </q-banner>
-    <p v-else-if="levels.length === 0" role="status">{{ $t('competition.levels_empty') }}</p>
-    <p v-if="sportsLoading" role="status">{{ $t('competition.loading_sports') }}</p>
+    <p v-else-if="levels.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.levels_empty') }}
+    </p>
+    <p v-if="sportsLoading" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_sports') }}
+    </p>
     <q-banner v-else-if="sportsError" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.sports_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadSports" /></template>
     </q-banner>
-    <p v-else-if="sports.length === 0" role="status">{{ $t('competition.sports_empty') }}</p>
-    <p v-if="typesLoading" role="status">{{ $t('competition.loading_types') }}</p>
+    <p v-else-if="sports.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.sports_empty') }}
+    </p>
+    <p v-if="typesLoading" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_types') }}
+    </p>
     <q-banner v-else-if="typesError" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.types_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadTypes" /></template>
     </q-banner>
-    <p v-else-if="showTypes && types.length === 0" role="status">
+    <p v-else-if="showTypes && types.length === 0" aria-live="polite" aria-atomic="true">
       {{ $t('competition.types_empty') }}
     </p>
     <form class="search-form" @submit.prevent="submitSearch">
-      <div class="sport-selection" role="group" :aria-label="$t('competition.sport')">
+      <fieldset class="native-fieldset sport-selection">
+        <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
         <q-btn
           type="button"
           :outline="selectedSport !== ''"
@@ -51,7 +62,7 @@
           :disable="sportsLoading || sportsError"
           @click="changeSport(String(sport.id))"
         />
-      </div>
+      </fieldset>
       <div>
         <label for="competition-levels">{{ $t('competition.level') }}</label>
         <select
@@ -86,8 +97,8 @@
         </select>
         <div id="competition-types-help">{{ $t('competition.levels_help') }}</div>
       </div>
-      <div class="date-selection" role="group" aria-labelledby="competition-date-heading">
-        <div id="competition-date-heading" class="filter-heading">{{ $t('date') }}</div>
+      <fieldset class="native-fieldset date-selection">
+        <legend id="competition-date-heading" class="filter-heading">{{ $t('date') }}</legend>
         <q-input
           v-model="start"
           type="date"
@@ -108,14 +119,14 @@
           :label="$t('competition.current_year')"
           @click="setCurrentYear"
         />
-      </div>
-      <div class="keyword-selection" role="group" aria-labelledby="competition-other-heading">
-        <div id="competition-other-heading" class="filter-heading">
+      </fieldset>
+      <fieldset class="native-fieldset keyword-selection">
+        <legend id="competition-other-heading" class="filter-heading">
           {{ $t('competition.other_filters') }}
-        </div>
+        </legend>
         <q-input v-model="search" :label="$t('competition.keywords')" outlined />
         <q-checkbox v-model="future" :label="$t('competition.include_future')" />
-      </div>
+      </fieldset>
       <div class="search-actions">
         <q-btn
           type="submit"
@@ -133,13 +144,17 @@
         <q-btn type="button" outline :label="$t('competition.reset')" @click="resetFilters" />
       </div>
     </form>
-    <p v-if="!searched" role="status">{{ $t('competition.search_prompt') }}</p>
-    <p v-else-if="loading" role="status">{{ $t('competition.loading') }}</p>
+    <p v-if="!searched" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.search_prompt') }}
+    </p>
+    <p v-else-if="loading" aria-live="polite" aria-atomic="true">{{ $t('competition.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadPage" /></template>
     </q-banner>
-    <p v-else-if="competitions.length === 0" role="status">{{ $t('competition.empty') }}</p>
+    <p v-else-if="competitions.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.empty') }}
+    </p>
     <q-table
       v-else
       flat
@@ -185,7 +200,7 @@
         :disable="loading || page === 1"
         @click="changePage(-1)"
       />
-      <span class="self-center" role="status">{{
+      <span class="self-center" aria-live="polite" aria-atomic="true">{{
         $t('competition.page', { page, total: Math.ceil(count / pageSize) })
       }}</span>
       <q-btn
@@ -199,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
@@ -317,8 +332,6 @@ async function loadLevels() {
   }
 }
 
-void loadLevels()
-
 async function loadSports() {
   const request = ++latestSportsRequest
   sportsLoading.value = true
@@ -349,7 +362,10 @@ async function loadTypes() {
   }
 }
 
-void loadSports()
+onMounted(() => {
+  void loadLevels()
+  void loadSports()
+})
 
 function changeSport(sport: string) {
   if (selectedSport.value === sport) return

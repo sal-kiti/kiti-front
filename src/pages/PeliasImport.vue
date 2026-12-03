@@ -6,7 +6,7 @@
     </q-banner>
     <template v-else>
       <q-banner v-if="error" role="alert" class="text-negative q-mb-md">{{ $t(error) }}</q-banner>
-      <p v-if="loading" role="status">{{ $t('pelias.loading') }}</p>
+      <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('pelias.loading') }}</p>
       <form class="pelias-form" @submit.prevent="loadYear">
         <q-input
           v-model.number="year"
@@ -25,7 +25,11 @@
       </form>
 
       <template v-if="!ready">
-        <p v-if="searched && !competitions.length && !loading" role="status">
+        <p
+          v-if="searched && !competitions.length && !loading"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {{ $t('pelias.no_competitions') }}
         </p>
         <section v-if="competitions.length" :aria-label="$t('pelias.competitions')">
@@ -43,7 +47,9 @@
           </select>
         </section>
         <section v-if="selectedCompetition && divisionsLoaded">
-          <p v-if="!divisions.length" role="status">{{ $t('pelias.no_divisions') }}</p>
+          <p v-if="!divisions.length" aria-live="polite" aria-atomic="true">
+            {{ $t('pelias.no_divisions') }}
+          </p>
           <template v-else>
             <label for="pelias-division">{{ $t('pelias.division') }}</label>
             <select id="pelias-division" v-model="divisionId" :disabled="loading">
@@ -198,16 +204,119 @@ async function selectCompetition() {
   }
 }
 
+function findMatchingType(
+  types: Awaited<ReturnType<typeof getCompetitionTypes>>,
+  division: PeliasDivision,
+  selectedDiscipline: PeliasDiscipline,
+) {
+  const exactMatches = types.filter(
+    (type) => type.name === `${selectedDiscipline.name} ${division.name}`,
+  )
+  const matchingTypes = exactMatches.length
+    ? exactMatches
+    : types.filter((type) => type.name === division.name)
+  if (matchingTypes.length !== 1) {
+    error.value = 'pelias.type_ambiguous'
+    return null
+  }
+  return matchingTypes[0]!
+}
+
+async function findOrCreateEvent(
+  item: PeliasCompetition,
+  matches: Event[],
+  request: number,
+): Promise<Event | null> {
+  if (matches.length > 1) {
+    error.value = 'pelias.event_ambiguous'
+    return null
+  }
+  const existing = matches[0]
+  if (existing) return existing
+  if (dryRun.value) {
+    error.value = 'pelias.preview_requires_existing'
+    return null
+  }
+  const organizations = await getAllReferenceItems<Organization>('organizations/', {
+    abbreviation: item.club_shortname,
+  })
+  if (request !== generation) return null
+  if (organizations.length !== 1) {
+    error.value = 'pelias.organization_ambiguous'
+    return null
+  }
+  if (!canImport.value) {
+    error.value = 'pelias.permission_denied'
+    return null
+  }
+  return (
+    await eventsAPI.createEvent({
+      date_start: item.enddate,
+      date_end: item.enddate,
+      name: item.name,
+      location: item.location,
+      organization: organizations[0]!.id,
+      description: '',
+      toc_agreement: true,
+    })
+  ).data
+}
+
+async function findOrCreateCompetition(
+  event: Event,
+  type: Awaited<ReturnType<typeof getCompetitionTypes>>[number],
+  selectedLevel: CompetitionLevel,
+  request: number,
+): Promise<{ id: number } | null> {
+  const existing = await getAllReferenceItems<Competition>('competitions/', {
+    event: event.id,
+    type: type.id,
+  })
+  if (request !== generation) return null
+  if (existing.length > 1) {
+    error.value = 'pelias.competition_ambiguous'
+    return null
+  }
+  const matched = existing[0]
+  if (matched && matched.level !== selectedLevel.id) {
+    error.value = 'pelias.level_mismatch'
+    return null
+  }
+  if (!matched && dryRun.value) {
+    error.value = 'pelias.preview_requires_existing'
+    return null
+  }
+  if (!canImport.value) {
+    error.value = 'pelias.permission_denied'
+    return null
+  }
+  if (matched) return { id: matched.id }
+  const competition = await createCompetition({
+    date_start: event.date_start,
+    date_end: event.date_end,
+    event: event.id,
+    level: selectedLevel.id,
+    location: event.location,
+    name: event.name,
+    description: '',
+    organization: event.organization,
+    type: type.id,
+    ...(type.layout === undefined ? {} : { layout: type.layout }),
+  })
+  return { id: competition.id }
+}
+
 async function prepare() {
   const item = selectedCompetition.value
   const division = divisions.value.find((value) => value.id === divisionId.value)
   const selectedLevel = levels.value.find((value) => value.id === levelId.value)
+  const selectedDiscipline = discipline.value
   if (
     !canImport.value ||
     loading.value ||
     !item ||
     !division ||
-    !discipline.value ||
+    !selectedDiscipline ||
     !selectedLevel
   )
     return
@@ -229,90 +338,16 @@ async function prepare() {
       error.value = 'pelias.no_scores'
       return
     }
-    let matchingTypes = types.filter(
-      (type) => type.name === `${discipline.value?.name} ${division.name}`,
-    )
-    if (!matchingTypes.length) matchingTypes = types.filter((type) => type.name === division.name)
-    if (matchingTypes.length !== 1) {
-      error.value = 'pelias.type_ambiguous'
-      return
-    }
-    const type = matchingTypes[0]!
-    if (matches.length > 1) {
-      error.value = 'pelias.event_ambiguous'
-      return
-    }
-    let event = matches[0]
-    if (!event) {
-      if (dryRun.value) {
-        error.value = 'pelias.preview_requires_existing'
-        return
-      }
-      const organizations = await getAllReferenceItems<Organization>('organizations/', {
-        abbreviation: item.club_shortname,
-      })
-      if (request !== generation) return
-      if (organizations.length !== 1) {
-        error.value = 'pelias.organization_ambiguous'
-        return
-      }
-      if (!canImport.value) {
-        error.value = 'pelias.permission_denied'
-        return
-      }
-      event = (
-        await eventsAPI.createEvent({
-          date_start: item.enddate,
-          date_end: item.enddate,
-          name: item.name,
-          location: item.location,
-          organization: organizations[0]!.id,
-          description: '',
-          toc_agreement: true,
-        })
-      ).data
-    }
-    if (request !== generation) return
+    const type = findMatchingType(types, division, selectedDiscipline)
+    if (!type) return
+    const event = await findOrCreateEvent(item, matches, request)
+    if (!event || request !== generation) return
     if (!event.permissions.update) {
       error.value = 'pelias.permission_denied'
       return
     }
-    const existing = await getAllReferenceItems<Competition>('competitions/', {
-      event: event.id,
-      type: type.id,
-    })
-    if (request !== generation) return
-    if (existing.length > 1) {
-      error.value = 'pelias.competition_ambiguous'
-      return
-    }
-    if (existing[0] && existing[0].level !== selectedLevel.id) {
-      error.value = 'pelias.level_mismatch'
-      return
-    }
-    if (!existing.length && dryRun.value) {
-      error.value = 'pelias.preview_requires_existing'
-      return
-    }
-    if (!canImport.value) {
-      error.value = 'pelias.permission_denied'
-      return
-    }
-    const competition =
-      existing[0] ??
-      (await createCompetition({
-        date_start: event.date_start,
-        date_end: event.date_end,
-        event: event.id,
-        level: selectedLevel.id,
-        location: event.location,
-        name: event.name,
-        description: '',
-        organization: event.organization,
-        type: type.id,
-        ...(type.layout === undefined ? {} : { layout: type.layout }),
-      }))
-    if (request !== generation) return
+    const competition = await findOrCreateCompetition(event, type, selectedLevel, request)
+    if (!competition || request !== generation) return
     ready.value = { id: competition.id, rows: peliasScoresToRows(scores) }
   } catch {
     if (request === generation) error.value = 'pelias.prepare_error'

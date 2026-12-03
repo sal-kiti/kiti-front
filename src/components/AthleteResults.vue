@@ -1,11 +1,15 @@
 <template>
   <section :aria-busy="loading">
-    <p v-if="loading" role="status">{{ $t('athlete_page.loading_results') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">
+      {{ $t('athlete_page.loading_results') }}
+    </p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('athlete_page.results_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
     </q-banner>
-    <p v-else-if="results.length === 0" role="status">{{ $t('athlete_page.no_results') }}</p>
+    <p v-else-if="results.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('athlete_page.no_results') }}
+    </p>
     <template v-else>
       <div class="row q-col-gutter-md">
         <section class="col-12 col-xl-6" aria-labelledby="athlete-best-heading">
@@ -14,28 +18,33 @@
             <table>
               <thead>
                 <tr>
-                  <SortableTableHeader
+                  <th
                     v-for="column in bestColumns"
                     :key="column.key"
-                    :label="$t(column.label)"
-                    :active="bestKey === column.key"
-                    :descending="bestDescending"
-                    @sort="sortBest(column.key)"
-                  />
+                    scope="col"
+                    :aria-sort="
+                      bestKey === column.key
+                        ? bestDescending
+                          ? 'descending'
+                          : 'ascending'
+                        : undefined
+                    "
+                  >
+                    <button type="button" class="sort-button" @click="sortBest(column.key)">
+                      {{ $t(column.label) }}
+                      <span aria-hidden="true">{{
+                        bestKey === column.key ? (bestDescending ? '▼' : '▲') : '↕'
+                      }}</span>
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="item in bests"
-                  :key="item.id"
-                  class="clickable-row"
-                  @click="open(item.competition.id)"
-                >
+                <tr v-for="item in bests" :key="item.id">
                   <td>
                     <router-link
                       class="athlete-link"
                       :to="{ name: 'competition-details', params: { id: item.competition.id } }"
-                      @click.stop
                     >
                       {{ item.competition.type_info.name }}
                     </router-link>
@@ -58,29 +67,34 @@
             <table>
               <thead>
                 <tr>
-                  <SortableTableHeader
+                  <th
                     v-for="column in recordColumns"
                     :key="column.key"
-                    :label="$t(column.label, 1)"
-                    :active="recordKey === column.key"
-                    :descending="recordDescending"
-                    @sort="sortRecord(column.key)"
-                  />
+                    scope="col"
+                    :aria-sort="
+                      recordKey === column.key
+                        ? recordDescending
+                          ? 'descending'
+                          : 'ascending'
+                        : undefined
+                    "
+                  >
+                    <button type="button" class="sort-button" @click="sortRecord(column.key)">
+                      {{ $t(column.label, 1) }}
+                      <span aria-hidden="true">{{
+                        recordKey === column.key ? (recordDescending ? '▼' : '▲') : '↕'
+                      }}</span>
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="record in records"
-                  :key="record.key"
-                  class="clickable-row"
-                  @click="open(record.competitionId)"
-                >
+                <tr v-for="record in records" :key="record.key">
                   <td>{{ record.level }}</td>
                   <td>
                     <router-link
                       class="athlete-link"
                       :to="{ name: 'competition-details', params: { id: record.competitionId } }"
-                      @click.stop
                     >
                       {{ record.type }}
                     </router-link>
@@ -100,31 +114,36 @@
           <table>
             <thead>
               <tr>
-                <SortableTableHeader
+                <th
                   v-for="column in resultColumns"
                   :key="column.key"
                   :class="column.class"
-                  :label="$t(column.label, 1)"
-                  :active="resultKey === column.key"
-                  :descending="resultDescending"
-                  @sort="sortResult(column.key)"
-                />
+                  scope="col"
+                  :aria-sort="
+                    resultKey === column.key
+                      ? resultDescending
+                        ? 'descending'
+                        : 'ascending'
+                      : undefined
+                  "
+                >
+                  <button type="button" class="sort-button" @click="sortResult(column.key)">
+                    {{ $t(column.label, 1) }}
+                    <span aria-hidden="true">{{
+                      resultKey === column.key ? (resultDescending ? '▼' : '▲') : '↕'
+                    }}</span>
+                  </button>
+                </th>
                 <th scope="col" class="gt-sm">{{ $t('results.info') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="item in sorted"
-                :key="item.id"
-                class="clickable-row"
-                @click="open(item.competition.id)"
-              >
+              <tr v-for="item in sorted" :key="item.id">
                 <td>{{ item.competition.date_start }}</td>
                 <td>
                   <router-link
                     class="athlete-link"
                     :to="{ name: 'competition-details', params: { id: item.competition.id } }"
-                    @click.stop
                   >
                     {{ item.competition.name }}
                   </router-link>
@@ -150,16 +169,13 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { getAthleteResults, type AthleteResult } from '@/services/kiti/athletes'
 import { activeRecords, formatAthleteResult, personalBests } from '@/utils/athletes'
 import { formatRecords, numericSortValue } from '@/utils/results'
 import { useTableSort } from '@/composables/useTableSort'
-import SortableTableHeader from '@/components/SortableTableHeader.vue'
 
 const props = defineProps<{ athleteId: number }>()
 const { locale } = useI18n()
-const router = useRouter()
 const results = ref<AthleteResult[]>([])
 const loading = ref(false)
 const error = ref(false)
@@ -238,10 +254,6 @@ const {
   locale,
 )
 
-function open(id: number) {
-  void router.push({ name: 'competition-details', params: { id } })
-}
-
 async function load() {
   const request = ++generation
   loading.value = true
@@ -281,11 +293,5 @@ td {
 }
 .athlete-link {
   color: inherit;
-}
-.clickable-row {
-  cursor: pointer;
-}
-.clickable-row:hover {
-  background: rgb(128 128 128 / 15%);
 }
 </style>

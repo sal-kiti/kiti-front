@@ -4,7 +4,9 @@
       <q-breadcrumbs-el :label="$t('athlete', 2)" to="/athletes" />
       <q-breadcrumbs-el :label="athlete ? `${athlete.first_name} ${athlete.last_name}` : '-'" />
     </q-breadcrumbs>
-    <p v-if="loading" role="status">{{ $t('athlete_page.loading_detail') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">
+      {{ $t('athlete_page.loading_detail') }}
+    </p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t(error) }}
       <template v-if="error === 'error_loading'" #action>
@@ -81,7 +83,7 @@ const merits = computed(() => athlete.value?.info.filter((info) => info.type ===
 async function load() {
   const request = ++generation
   const routeId = route.params.id
-  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : NaN
+  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : Number.NaN
   athlete.value = null
   error.value = null
   if (!Number.isSafeInteger(id) || id < 1) {

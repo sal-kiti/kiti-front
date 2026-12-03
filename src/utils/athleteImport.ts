@@ -21,7 +21,7 @@ export interface AthleteImportValidation {
   warnings: string[]
 }
 
-const genders: Gender[] = ['M', 'W', 'U', 'O']
+const genders = new Set<Gender>(['M', 'W', 'U', 'O'])
 const maxSportIdLength = 15
 
 /** Resolves an organization by abbreviation first, then by name; null when missing, ambiguous or unknown. */
@@ -45,7 +45,7 @@ export function validateAthleteRow(
 
   const gender = row.gender as Gender | undefined
   if (!gender) errors.push('athlete_import.missing_gender')
-  else if (!genders.includes(gender)) errors.push('athlete_import.incorrect_gender')
+  else if (!genders.has(gender)) errors.push('athlete_import.incorrect_gender')
 
   const birth = row.date_of_birth
   if (!birth) warnings.push('athlete_import.missing_date_of_birth')

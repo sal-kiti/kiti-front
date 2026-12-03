@@ -5,7 +5,8 @@
       $t('statistics')
     }}</router-link>
 
-    <div class="year-selection" role="group" :aria-label="$t('stats.year')">
+    <fieldset class="native-fieldset year-selection">
+      <legend class="visually-hidden">{{ $t('stats.year') }}</legend>
       <q-btn
         v-for="item in years"
         :key="item"
@@ -17,21 +18,17 @@
         :label="String(item)"
         @click="selectYear(item)"
       />
-    </div>
+    </fieldset>
 
     <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('stats.malja_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
     </q-banner>
-    <p v-else-if="loading" role="status">{{ $t('stats.malja_loading') }}</p>
-    <p v-else-if="rows.length === 0" role="status">{{ $t('stats.malja_empty') }}</p>
-    <div
-      v-else
-      class="table-scroll"
-      role="region"
-      tabindex="0"
-      :aria-label="$t('stats.pohjolan_malja')"
-    >
+    <p v-else-if="loading" aria-live="polite" aria-atomic="true">{{ $t('stats.malja_loading') }}</p>
+    <p v-else-if="rows.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('stats.malja_empty') }}
+    </p>
+    <section v-else class="table-scroll" :aria-label="$t('stats.pohjolan_malja')">
       <table>
         <caption class="visually-hidden">
           {{
@@ -56,7 +53,7 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </section>
   </q-page>
 </template>
 
@@ -69,9 +66,8 @@ const firstYear = 2020
 const route = useRoute()
 const router = useRouter()
 const currentYear = new Date().getFullYear()
-const years = Array.from(
-  { length: Math.max(currentYear - firstYear + 1, 1) },
-  (_, i) => firstYear + i,
+const years = new Set(
+  Array.from({ length: Math.max(currentYear - firstYear + 1, 1) }, (_, i) => firstYear + i),
 )
 const rows = ref<PohjolanMaljaRow[]>([])
 const loading = ref(false)
@@ -79,8 +75,8 @@ const error = ref(false)
 let generation = 0
 
 const year = computed(() => {
-  const value = typeof route.query.year === 'string' ? Number(route.query.year) : NaN
-  return years.includes(value) ? value : currentYear
+  const value = typeof route.query.year === 'string' ? Number(route.query.year) : Number.NaN
+  return years.has(value) ? value : currentYear
 })
 
 function selectYear(value: number) {

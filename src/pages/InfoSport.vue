@@ -2,16 +2,19 @@
   <q-page padding>
     <h1>{{ $t('info_page.sport') }}</h1>
 
-    <p v-if="sports.loading.value" role="status">{{ $t('competition.loading_sports') }}</p>
+    <p v-if="sports.loading.value" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_sports') }}
+    </p>
     <q-banner v-else-if="sports.error.value" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.sports_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="sports.load" /></template>
     </q-banner>
-    <p v-else-if="sports.items.value.length === 0" role="status">
+    <p v-else-if="sports.items.value.length === 0" aria-live="polite" aria-atomic="true">
       {{ $t('competition.sports_empty') }}
     </p>
 
-    <div class="sport-selection" role="group" :aria-label="$t('competition.sport')">
+    <fieldset class="native-fieldset sport-selection">
+      <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
       <q-btn
         v-for="item in sports.items.value"
         :key="item.id"
@@ -23,9 +26,11 @@
         :label="item.name"
         @click="selectSport(item.id)"
       />
-    </div>
+    </fieldset>
 
-    <p v-if="sport === null" role="status">{{ $t('info_page.select_sport') }}</p>
+    <p v-if="sport === null" aria-live="polite" aria-atomic="true">
+      {{ $t('info_page.select_sport') }}
+    </p>
     <template v-else>
       <q-banner
         v-if="categories.error.value || types.error.value"
@@ -35,13 +40,17 @@
         {{ $t('error_loading') }}
         <template #action><q-btn flat :label="$t('retry')" @click="loadSportData" /></template>
       </q-banner>
-      <p v-else-if="categories.loading.value || types.loading.value" role="status">
+      <p
+        v-else-if="categories.loading.value || types.loading.value"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {{ $t('info_page.loading') }}
       </p>
       <template v-else>
         <section aria-labelledby="info-categories">
           <h2 id="info-categories">{{ $t('info_page.category', 2) }}</h2>
-          <p v-if="categories.items.value.length === 0" role="status">
+          <p v-if="categories.items.value.length === 0" aria-live="polite" aria-atomic="true">
             {{ $t('info_page.no_categories') }}
           </p>
           <table v-else>
@@ -71,7 +80,9 @@
 
         <section aria-labelledby="info-types">
           <h2 id="info-types">{{ $t('info_page.competition_type', 2) }}</h2>
-          <p v-if="types.items.value.length === 0" role="status">{{ $t('info_page.no_types') }}</p>
+          <p v-if="types.items.value.length === 0" aria-live="polite" aria-atomic="true">
+            {{ $t('info_page.no_types') }}
+          </p>
           <table v-else>
             <caption class="visually-hidden">
               {{
@@ -87,18 +98,12 @@
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="item in types.items.value"
-                :key="item.id"
-                class="clickable-row"
-                @click="openType(item.id)"
-              >
+              <tr v-for="item in types.items.value" :key="item.id">
                 <td>{{ item.abbreviation }}</td>
                 <td>
                   <router-link
                     class="internal-link"
                     :to="{ name: 'info-competition-type', params: { id: item.id } }"
-                    @click.stop
                   >
                     {{ item.name }}
                   </router-link>
@@ -147,10 +152,6 @@ function selectSport(id: number) {
   if (id !== sport.value) void router.push({ query: { sport: String(id) } })
 }
 
-function openType(id: number) {
-  void router.push({ name: 'info-competition-type', params: { id } })
-}
-
 function loadSportData() {
   void categories.load()
   void types.load()
@@ -190,11 +191,5 @@ td {
   text-align: left;
   padding: 0.4rem 0.6rem;
   border-bottom: 1px solid currentColor;
-}
-.clickable-row {
-  cursor: pointer;
-}
-.clickable-row:hover {
-  background: rgb(128 128 128 / 12%);
 }
 </style>

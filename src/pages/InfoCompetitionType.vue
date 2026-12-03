@@ -1,6 +1,6 @@
 <template>
   <q-page padding>
-    <p v-if="loading" role="status">{{ $t('info_page.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('info_page.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
@@ -104,20 +104,22 @@ const blocks = computed(() => {
     .filter((field) => field.block === 0)
     .map((block, index) => {
       const own = fields.filter((field) => field.block === index + 1)
-      const lower = block.label.toLowerCase()
       return {
         id: block.id,
-        title: lower.includes('fin')
-          ? t('results.final')
-          : lower.includes('pre')
-            ? t('results.preliminary')
-            : block.label,
+        title: titleForBlock(block.label),
         columns: own.filter((field) => field.row === 1).sort((a, b) => a.col - b.col),
         extra: own.filter((field) => field.row > 1).sort((a, b) => a.row - b.row),
       }
     })
     .filter((block) => block.columns.length > 0)
 })
+
+function titleForBlock(label: string) {
+  const lower = label.toLowerCase()
+  if (lower.includes('fin')) return t('results.final')
+  if (lower.includes('pre')) return t('results.preliminary')
+  return label
+}
 
 type LayoutBlock = (typeof blocks.value)[number]
 

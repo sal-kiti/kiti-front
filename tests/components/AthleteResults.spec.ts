@@ -67,11 +67,11 @@ describe('AthleteResults', () => {
     expect(getAthleteResults).toHaveBeenCalledWith(1)
   })
 
-  it('opens the competition when anywhere on a row is clicked', async () => {
+  it('opens the competition through its link', async () => {
     getAthleteResults.mockResolvedValue([result(1, '90')])
     const wrapper = mountResults()
     await flushPromises()
-    await wrapper.findAll('table')[1]!.find('tbody tr td:last-child').trigger('click')
+    await wrapper.find('a[href="/competitions/10"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/competitions/10')
   })

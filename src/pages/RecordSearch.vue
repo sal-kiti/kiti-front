@@ -2,12 +2,14 @@
   <q-page padding>
     <h1>{{ $t('record', 2) }}</h1>
 
-    <p v-if="sports.loading.value" role="status">{{ $t('competition.loading_sports') }}</p>
+    <p v-if="sports.loading.value" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_sports') }}
+    </p>
     <q-banner v-else-if="sports.error.value" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.sports_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="sports.load" /></template>
     </q-banner>
-    <p v-else-if="sports.items.value.length === 0" role="status">
+    <p v-else-if="sports.items.value.length === 0" aria-live="polite" aria-atomic="true">
       {{ $t('competition.sports_empty') }}
     </p>
     <q-banner v-if="referenceError" class="text-negative q-mb-md" role="alert">
@@ -15,7 +17,8 @@
       <template #action><q-btn flat :label="$t('retry')" @click="loadSportData" /></template>
     </q-banner>
 
-    <div class="sport-selection" role="group" :aria-label="$t('competition.sport')">
+    <fieldset class="native-fieldset sport-selection">
+      <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
       <q-btn
         v-for="item in sports.items.value"
         :key="item.id"
@@ -27,7 +30,7 @@
         :label="item.name"
         @click="selectSport(item.id)"
       />
-    </div>
+    </fieldset>
     <q-btn
       v-if="app.userStatus === 'ready' && (app.user.is_staff || app.user.is_superuser)"
       class="q-mb-md"
@@ -36,7 +39,9 @@
       @click="showUnapproved"
     />
 
-    <p v-if="sport === null && !searchQuery" role="status">{{ $t('record_page.select_sport') }}</p>
+    <p v-if="sport === null && !searchQuery" aria-live="polite" aria-atomic="true">
+      {{ $t('record_page.select_sport') }}
+    </p>
     <form v-if="sport !== null" class="search-form" @submit.prevent="submit">
       <div>
         <label for="record-level">{{ $t('record_page.choose_level') }}</label>
@@ -76,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
@@ -169,8 +174,14 @@ watch(
   { immediate: true },
 )
 
-void sports.load()
-void levels.load().then(applyDefaultLevel)
+async function loadInitialReferences() {
+  await Promise.all([sports.load(), levels.load()])
+  applyDefaultLevel()
+}
+
+onMounted(() => {
+  void loadInitialReferences()
+})
 watch(locale, () => {
   void sports.load()
   void levels.load()

@@ -66,7 +66,10 @@ describe('StatisticsResults', () => {
     const cells = wrapper.findAll('tbody tr').map((tr) => tr.find('td').text())
     expect(cells).toEqual(['1', '', '3'])
     expect(wrapper.text()).toContain('100,5')
-    expect(wrapper.find('a[href="/competitions/1"]').text()).toBe('Test competition')
+    expect(wrapper.find('a[href="/competitions/1"]').text()).toBe('1')
+    expect(wrapper.find('a[href="/competitions/1"]').attributes('aria-label')).toBe(
+      'Test competition',
+    )
     expect(wrapper.find('a[href="/athletes/1"]').text()).toBe('Ada Example')
     expect(getStatistics).toHaveBeenCalledWith({ sport: 1, limit: 2, page: 1 })
   })
@@ -143,19 +146,19 @@ describe('StatisticsResults', () => {
     expect(wrapper.find('a[href^="/competitions"]').exists()).toBe(false)
   })
 
-  it('opens the competition, or the athlete for grouped rows, when a row is clicked', async () => {
+  it('opens competitions and athletes through their links', async () => {
     const push = vi.spyOn(router, 'push').mockResolvedValue(undefined)
     getStatistics.mockResolvedValue(pageOf([row(1, '100')]))
     const wrapper = mountResults()
     await flushPromises()
-    await wrapper.find('tbody tr').trigger('click')
+    await wrapper.find('a[href="/competitions/1"]').trigger('click')
     expect(push).toHaveBeenCalledWith({ name: 'competition-details', params: { id: 1 } })
     getStatistics.mockResolvedValue(
       pageOf([{ id: 1, athlete, result: '300' } as unknown as StatisticsResult]),
     )
     const grouped = mountResults({ sport: 1, limit: 2, group_results: 3 })
     await flushPromises()
-    await grouped.find('tbody tr').trigger('click')
+    await grouped.find('a[href="/athletes/1"]').trigger('click')
     expect(push).toHaveBeenLastCalledWith({
       name: 'athlete-details',
       params: { id: athlete.id },

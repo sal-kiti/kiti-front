@@ -109,7 +109,7 @@ describe('CompetitionResults', () => {
       }),
     )
     const wrapper = mountWithDefaults(CompetitionResults, { props: { competitionId: 1 } })
-    expect(wrapper.get('[role="status"]').text()).toBe('results.loading')
+    expect(wrapper.get('[aria-live="polite"]').text()).toBe('results.loading')
     resolve([])
     await flushPromises()
     expect(wrapper.text()).toContain('results.empty')
@@ -405,7 +405,7 @@ describe('CompetitionResults', () => {
     await flushPromises()
     const button = wrapper.find('tbody button')
     expect(button.attributes('aria-label')).toBe('results.details: Ada Example')
-    await wrapper.find('tbody tr').trigger('click')
+    await button.trigger('click')
     const body = document.body.textContent ?? ''
     expect(body).toContain('Ada')
     expect(body).toContain('Note')
@@ -513,7 +513,7 @@ describe('CompetitionResults', () => {
     await flushPromises()
     expect(wrapper.find('table').exists()).toBe(false)
     expect(wrapper.find('h3').exists()).toBe(false)
-    expect(wrapper.get('[role="status"]').text()).toBe('results.empty')
+    expect(wrapper.get('[aria-live="polite"]').text()).toBe('results.empty')
   })
 
   it('omits empty partial columns and unavailable final blocks, preserving role visibility hints', async () => {

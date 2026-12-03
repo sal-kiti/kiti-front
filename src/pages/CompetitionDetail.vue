@@ -9,7 +9,9 @@
       />
       <q-breadcrumbs-el :label="competition?.name || '-'" />
     </q-breadcrumbs>
-    <p v-if="loading" role="status">{{ $t('competition.loading_detail') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_detail') }}
+    </p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t(error) }}
       <template v-if="retryable" #action>
@@ -208,7 +210,7 @@ let localeReloadPending = false
 async function loadCompetition() {
   const request = ++latestRequest
   const routeId = route.params.id
-  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : NaN
+  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : Number.NaN
   competition.value = null
   error.value = null
   retryable.value = false

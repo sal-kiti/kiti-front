@@ -200,7 +200,7 @@ describe('StatisticsLinks', () => {
     })
     expect(wrapper.findAll('.groups li > a').map((link) => link.text())).toEqual(['Three', 'One'])
     expect(wrapper.find('form').exists()).toBe(false)
-    expect(wrapper.find('[role="status"]').text()).toContain('stats.settings_saved')
+    expect(wrapper.find('[aria-live="polite"]').text()).toContain('stats.settings_saved')
   })
 
   it('gates editing on staff, edit mode, and per-link update permission', async () => {

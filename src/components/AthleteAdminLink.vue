@@ -18,7 +18,8 @@ import { normalizeBase } from '@/utils/url'
 const props = defineProps<{ athleteId: number; name: string }>()
 const app = useAppStore()
 const adminUrl = computed(() => {
-  const base = normalizeBase(import.meta.env.VITE_APP_ADMIN_URL || '/admin').replace(/\/+$/, '')
+  let base = normalizeBase(import.meta.env.VITE_APP_ADMIN_URL || '/admin')
+  while (base.endsWith('/')) base = base.slice(0, -1)
   return `${base}/results/athlete/${props.athleteId}/change/`
 })
 </script>

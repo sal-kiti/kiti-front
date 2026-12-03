@@ -4,14 +4,20 @@
     <router-link class="internal-link" :to="{ name: 'statistics' }">{{
       $t('statistics')
     }}</router-link>
-    <p v-if="updatedName" role="status">{{ $t('stats.settings_saved', { name: updatedName }) }}</p>
-    <p v-if="links.loading.value" role="status">{{ $t('stats.links_loading') }}</p>
+    <p v-if="updatedName" aria-live="polite" aria-atomic="true">
+      {{ $t('stats.settings_saved', { name: updatedName }) }}
+    </p>
+    <p v-if="links.loading.value" aria-live="polite" aria-atomic="true">
+      {{ $t('stats.links_loading') }}
+    </p>
     <q-banner v-else-if="links.error.value" class="text-negative q-my-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="links.load" /></template>
     </q-banner>
     <template v-else>
-      <p v-if="links.items.value.length === 0" role="status">{{ $t('stats.links_empty') }}</p>
+      <p v-if="links.items.value.length === 0" aria-live="polite" aria-atomic="true">
+        {{ $t('stats.links_empty') }}
+      </p>
       <div class="groups">
         <section v-for="[group, items] in groups" :key="group">
           <h2>{{ group }}</h2>
@@ -123,7 +129,9 @@
                     @click="editingId = null"
                   />
                 </div>
-                <span v-if="saving" role="status">{{ $t('stats.saving') }}</span>
+                <span v-if="saving" aria-live="polite" aria-atomic="true">{{
+                  $t('stats.saving')
+                }}</span>
               </form>
             </li>
           </ul>

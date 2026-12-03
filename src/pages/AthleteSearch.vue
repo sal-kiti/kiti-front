@@ -33,14 +33,16 @@
 
     <section v-if="active" aria-labelledby="athlete-search-results" :aria-busy="loading">
       <h2 id="athlete-search-results">{{ $t('results.title') }}</h2>
-      <p v-if="loading" role="status">{{ $t('athlete_page.loading') }}</p>
+      <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('athlete_page.loading') }}</p>
       <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
         {{ $t('error_loading') }}
         <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
       </q-banner>
-      <p v-else-if="athletes.length === 0" role="status">{{ $t('athlete_page.empty') }}</p>
+      <p v-else-if="athletes.length === 0" aria-live="polite" aria-atomic="true">
+        {{ $t('athlete_page.empty') }}
+      </p>
       <template v-else>
-        <p role="status">{{ $t('stats.count', { count }) }}</p>
+        <p aria-live="polite" aria-atomic="true">{{ $t('stats.count', { count }) }}</p>
         <div class="athlete-table">
           <table>
             <caption class="visually-hidden">
@@ -56,12 +58,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="athlete in athletes"
-                :key="athlete.id"
-                class="athlete-row"
-                @click="open(athlete.id)"
-              >
+              <tr v-for="athlete in athletes" :key="athlete.id">
                 <td>
                   {{ athlete.sport_id }}
                   <AthleteAdminLink
@@ -74,7 +71,6 @@
                   <router-link
                     class="internal-link"
                     :to="{ name: 'athlete-details', params: { id: athlete.id } }"
-                    @click.stop
                   >
                     {{ athlete.first_name }} {{ athlete.last_name }}
                   </router-link>
@@ -91,7 +87,7 @@
             :disable="loading || page === 1"
             @click="changePage(-1)"
           />
-          <span class="self-center" role="status">
+          <span class="self-center" aria-live="polite" aria-atomic="true">
             {{ $t('stats.page', { page, total: Math.ceil(count / pageSize) }) }}
           </span>
           <q-btn
@@ -114,7 +110,7 @@ import { getAthletes, type Athlete, type AthleteQuery } from '@/services/kiti/at
 import { useAppStore } from '@/stores/app'
 import AthleteAdminLink from '@/components/AthleteAdminLink.vue'
 
-const limitOptions = ['10', '25', '50', '100']
+const limitOptions = new Set(['10', '25', '50', '100'])
 const route = useRoute()
 const router = useRouter()
 const { locale } = useI18n()
@@ -173,10 +169,6 @@ function reset() {
   void router.push({ query: {} })
 }
 
-function open(id: number) {
-  void router.push({ name: 'athlete-details', params: { id } })
-}
-
 function changePage(step: number) {
   void router.push({ query: { ...route.query, page: String(page.value + step) } })
 }
@@ -186,7 +178,7 @@ watch(
   () => {
     const source = route.query
     form.search = first(source.search)
-    form.limit = limitOptions.includes(first(source.limit)) ? first(source.limit) : '10'
+    form.limit = limitOptions.has(first(source.limit)) ? first(source.limit) : '10'
     const info = first(source.info)
     form.info = showInfoFilter.value && (info === 'merit' || info === 'licence') ? info : ''
     const pageNumber = Number(first(source.page))

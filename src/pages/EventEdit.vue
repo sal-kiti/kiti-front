@@ -1,7 +1,7 @@
 <template>
   <q-page padding :aria-busy="loading || saving">
     <h1>{{ $t(creating ? 'event.create' : 'event.edit') }}</h1>
-    <p v-if="loading" role="status">{{ $t('event.loading_detail') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('event.loading_detail') }}</p>
     <q-banner v-else-if="loadError" role="alert" class="text-negative q-mb-md">
       {{ $t(loadError) }}
       <template v-if="loadError === 'error_loading'" #action>
@@ -9,14 +9,14 @@
       </template>
     </q-banner>
     <template v-else-if="canManage">
-      <p v-if="saved" role="status">
+      <p v-if="saved" aria-live="polite" aria-atomic="true">
         {{ $t(creating ? 'event.created' : 'event.saved') }}
         <router-link v-if="event" :to="{ name: 'event-details', params: { id: event.id } }">
           {{ event.name }}
         </router-link>
       </p>
       <div v-else-if="creating && organizations.length === 0">
-        <p role="status">{{ $t('event.organizations_empty') }}</p>
+        <p aria-live="polite" aria-atomic="true">{{ $t('event.organizations_empty') }}</p>
         <q-btn outline :label="$t('retry')" @click="load" />
         <q-btn flat to="/events" :label="$t('back')" />
       </div>
@@ -83,7 +83,7 @@
             :label="$t('back')"
           />
         </div>
-        <p v-if="saving" role="status">{{ $t('event.saving') }}</p>
+        <p v-if="saving" aria-live="polite" aria-atomic="true">{{ $t('event.saving') }}</p>
       </form>
     </template>
     <p v-else role="alert">{{ $t(creating ? 'event.create_denied' : 'event.denied') }}</p>
@@ -139,12 +139,9 @@ const canManage = computed(
     app.userStatus === 'ready' && app.user.is_authenticated && (creating.value || canEdit.value),
 )
 
-async function load() {
-  const request = ++generation
-  const id =
-    typeof route.params.id === 'string' && /^\d+$/.test(route.params.id)
-      ? Number(route.params.id)
-      : NaN
+function resetLoadState() {
+  loading.value = false
+  saving.value = false
   event.value = null
   loadError.value = ''
   saveError.value = ''
@@ -152,95 +149,105 @@ async function load() {
   saving.value = false
   saved.value = false
   organizations.value = []
-  if (creating.value) {
-    Object.assign(form, {
-      organization: 0,
-      name: '',
-      description: '',
-      location: '',
-      date_start: '',
-      date_end: '',
-      categories: '',
-      web_page: '',
-      invitation: '',
-      safety_plan: false,
-      notes: '',
-    })
-    loading.value = true
-    try {
-      const managed = await getManagedOrganizations()
-      if (request === generation) organizations.value = managed
-    } catch (error) {
-      if (request !== generation) return
-      const status = axios.isAxiosError(error) ? error.response?.status : undefined
-      loadError.value = status === 401 || status === 403 ? 'event.create_denied' : 'error_loading'
-    } finally {
-      if (request === generation) loading.value = false
-    }
+  Object.assign(form, {
+    organization: 0,
+    name: '',
+    description: '',
+    location: '',
+    date_start: '',
+    date_end: '',
+    categories: '',
+    web_page: '',
+    invitation: '',
+    safety_plan: false,
+    notes: '',
+  })
+}
+
+function routeEventId() {
+  const raw = route.params.id
+  const id = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : Number.NaN
+  return Number.isSafeInteger(id) && id > 0 ? id : null
+}
+
+function setEventLoadError(error: unknown) {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined
+  if (status === 404) loadError.value = 'error_404'
+  else if (status === 401 || status === 403) {
+    loadError.value = creating.value ? 'event.create_denied' : 'event.denied'
+  } else {
+    loadError.value = 'error_loading'
+  }
+}
+
+async function loadOrganizations(request: number) {
+  const managed = await getManagedOrganizations()
+  if (request === generation) organizations.value = managed
+}
+
+async function loadExistingEvent(id: number, request: number) {
+  const response = await eventsAPI.getEvent(id)
+  if (request !== generation) return
+  const current = response.data
+  if (!current.permissions.update) {
+    event.value = current
     return
   }
-  if (!Number.isSafeInteger(id) || id < 1) {
+  const managed = await getManagedOrganizations()
+  if (request !== generation) return
+  organizations.value = managed.some((item) => item.id === current.organization)
+    ? managed
+    : [current.organization_info, ...managed]
+  Object.assign(form, {
+    organization: current.organization,
+    name: current.name,
+    description: current.description ?? '',
+    location: current.location,
+    date_start: current.date_start,
+    date_end: current.date_end,
+    categories: current.categories ?? '',
+    web_page: current.web_page ?? '',
+    invitation: current.invitation ?? '',
+    safety_plan: current.safety_plan ?? false,
+    notes: current.notes ?? '',
+  })
+  event.value = current
+}
+
+async function load() {
+  const request = ++generation
+  resetLoadState()
+  const id = creating.value ? null : routeEventId()
+  if (!creating.value && id === null) {
     loadError.value = 'error_404'
-    loading.value = false
     return
   }
   loading.value = true
   try {
-    const response = await eventsAPI.getEvent(id)
-    if (request !== generation) return
-    const current = response.data
-    if (!current.permissions.update) {
-      event.value = current
-      return
-    }
-    const managed = await getManagedOrganizations()
-    if (request !== generation) return
-    organizations.value = managed.some((item) => item.id === current.organization)
-      ? managed
-      : [current.organization_info, ...managed]
-    Object.assign(form, {
-      organization: current.organization,
-      name: current.name,
-      description: current.description ?? '',
-      location: current.location,
-      date_start: current.date_start,
-      date_end: current.date_end,
-      categories: current.categories ?? '',
-      web_page: current.web_page ?? '',
-      invitation: current.invitation ?? '',
-      safety_plan: current.safety_plan ?? false,
-      notes: current.notes ?? '',
-    })
-    event.value = current
+    if (id === null) await loadOrganizations(request)
+    else await loadExistingEvent(id, request)
   } catch (error) {
     if (request !== generation) return
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined
-    loadError.value =
-      status === 404
-        ? 'error_404'
-        : status === 401 || status === 403
-          ? 'event.denied'
-          : 'error_loading'
+    setEventLoadError(error)
   } finally {
     if (request === generation) loading.value = false
   }
 }
 
-async function save() {
-  if (!canManage.value || saving.value || saved.value || (!creating.value && !event.value)) return
-  saveError.value = ''
-  validationErrors.value = []
+function validateEventForm() {
   if (form.date_end < form.date_start) {
     saveError.value = 'event.date_order_error'
-    return
+    return false
   }
   if (!organizations.value.some((organization) => organization.id === form.organization)) {
     saveError.value = 'event.choose_organization'
-    return
+    return false
   }
-  const current = event.value
-  const request = generation
-  const details = {
+  return true
+}
+
+function eventDetails(current: Event | null) {
+  return {
     organization: form.organization,
     name: form.name,
     description: form.description,
@@ -255,63 +262,98 @@ async function save() {
       : {}),
     ...(creating.value || current?.notes !== undefined ? { notes: form.notes } : {}),
   }
+}
+
+function eventSaveError(error: unknown) {
+  if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)) {
+    return creating.value ? 'event.create_denied' : 'event.denied'
+  }
+  return 'event.save_error'
+}
+
+function setEventValidationErrors(error: unknown) {
+  if (!axios.isAxiosError(error) || error.response?.status !== 400) return
+  const data: unknown = error.response.data
+  if (Array.isArray(data)) {
+    validationErrors.value = data.filter(
+      (message): message is string => typeof message === 'string',
+    )
+    return
+  }
+  if (!data || typeof data !== 'object') return
+  const labels: Record<string, string> = {
+    organization: 'organizer',
+    name: 'name',
+    description: 'description',
+    location: 'location',
+    date_start: 'event.date_start',
+    date_end: 'event.date_end',
+    categories: 'categories',
+    web_page: 'web_page',
+    invitation: 'invitation',
+    safety_plan: 'safety_plan',
+    notes: 'notes',
+  }
+  validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
+    eventFieldMessages(field, messages, labels),
+  )
+}
+
+function eventFieldMessages(field: string, messages: unknown, labels: Record<string, string>) {
+  if (Array.isArray(messages)) {
+    return messages
+      .filter((message): message is string => typeof message === 'string')
+      .map((message) => formatValidationMessage(field, message, labels))
+  }
+  if (typeof messages === 'string') {
+    return [formatValidationMessage(field, messages, labels)]
+  }
+  return []
+}
+
+async function saveEvent(current: Event | null, details: ReturnType<typeof eventDetails>) {
+  if (current) {
+    return eventsAPI.patchEvent(current.id, { ...details, id: current.id } satisfies EventPatch)
+  }
+  return eventsAPI.createEvent({ ...details, toc_agreement: true })
+}
+
+async function openSavedEvent(request: number) {
+  if (request !== generation || !saved.value || !event.value) return
+  try {
+    await router.push({ name: 'event-details', params: { id: event.value.id } })
+  } catch (error) {
+    console.error('Failed to open saved event:', error)
+  }
+}
+
+async function save() {
+  if (!canManage.value || saving.value || saved.value || (!creating.value && !event.value)) return
+  saveError.value = ''
+  validationErrors.value = []
+  if (!validateEventForm()) return
+  const current = event.value
+  const request = generation
+  const details = eventDetails(current)
   saving.value = true
   try {
-    const response = current
-      ? await eventsAPI.patchEvent(current.id, { ...details, id: current.id } satisfies EventPatch)
-      : await eventsAPI.createEvent({ ...details, toc_agreement: true })
+    const response = await saveEvent(current, details)
     if (request !== generation) return
     event.value = response.data
     saved.value = true
   } catch (error) {
     if (request !== generation) return
-    saveError.value =
-      axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
-        ? creating.value
-          ? 'event.create_denied'
-          : 'event.denied'
-        : 'event.save_error'
-    if (axios.isAxiosError(error) && error.response?.status === 400) {
-      const data: unknown = error.response.data
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        const labels: Record<string, string> = {
-          organization: 'organizer',
-          name: 'name',
-          description: 'description',
-          location: 'location',
-          date_start: 'event.date_start',
-          date_end: 'event.date_end',
-          categories: 'categories',
-          web_page: 'web_page',
-          invitation: 'invitation',
-          safety_plan: 'safety_plan',
-          notes: 'notes',
-        }
-        validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
-          Array.isArray(messages)
-            ? messages
-                .filter((message): message is string => typeof message === 'string')
-                .map((message) => (labels[field] ? `${t(labels[field])}: ${message}` : message))
-            : typeof messages === 'string'
-              ? [labels[field] ? `${t(labels[field])}: ${messages}` : messages]
-              : [],
-        )
-      } else if (Array.isArray(data)) {
-        validationErrors.value = data.filter(
-          (message): message is string => typeof message === 'string',
-        )
-      }
-    }
+    saveError.value = eventSaveError(error)
+    setEventValidationErrors(error)
   } finally {
     if (request === generation) saving.value = false
   }
-  if (request === generation && saved.value && event.value) {
-    try {
-      await router.push({ name: 'event-details', params: { id: event.value.id } })
-    } catch (error) {
-      console.error('Failed to open saved event:', error)
-    }
-  }
+  await openSavedEvent(request)
+}
+
+function formatValidationMessage(field: string, message: string, labels: Record<string, string>) {
+  const label = labels[field]
+  return label ? `${t(label)}: ${message}` : message
 }
 
 watch([() => route.name, () => route.params.id], () => void load(), { immediate: true })

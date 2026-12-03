@@ -1,13 +1,15 @@
 <template>
   <div :aria-busy="loading">
-    <p v-if="loading" role="status">{{ $t('competition.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('competition.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action>
         <q-btn flat :label="$t('retry')" @click="loadCompetitions" />
       </template>
     </q-banner>
-    <p v-else-if="competitions.length === 0" role="status">{{ $t('competition.empty') }}</p>
+    <p v-else-if="competitions.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.empty') }}
+    </p>
     <q-table
       v-else
       flat
@@ -49,7 +51,7 @@
         :disable="loading || page === 1"
         @click="changePage(-1)"
       />
-      <span class="self-center" role="status">{{
+      <span class="self-center" aria-live="polite" aria-atomic="true">{{
         $t('competition.page', { page, total: Math.ceil(count / pageSize) })
       }}</span>
       <q-btn

@@ -14,17 +14,16 @@ export function partialValue(result: CompetitionResult, name: string) {
   if (partial.text) return partial.text
   if (partial.value == null) return ''
   const value = Number(partial.value)
-  return Number.isFinite(value)
-    ? (Number.isInteger(partial.decimals)
-        ? value.toFixed(partial.decimals)
-        : String(value)
-      ).replace('.', ',')
-    : ''
+  if (!Number.isFinite(value)) return ''
+  const formatted = Number.isInteger(partial.decimals)
+    ? value.toFixed(partial.decimals)
+    : String(value)
+  return formatted.replace('.', ',')
 }
 
 /** Formats a decimal string with the given decimals and a comma separator. */
 export function formatDecimal(value: string | number | null | undefined, decimals?: number) {
-  const number = value == null || value === '' ? NaN : Number(value)
+  const number = value == null || value === '' ? Number.NaN : Number(value)
   if (!Number.isFinite(number)) return ''
   return (Number.isInteger(decimals) ? number.toFixed(decimals) : String(number)).replace('.', ',')
 }

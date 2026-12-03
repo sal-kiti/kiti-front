@@ -4,14 +4,16 @@
       <h2 :id="headingId" class="heading-background">{{ $t('contact.title') }}</h2>
     </div>
     <p>{{ $t('contact.visibility') }}</p>
-    <p v-if="loading" role="status">{{ $t('contact.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('contact.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action>
         <q-btn flat :label="$t('retry')" @click="loadContacts" />
       </template>
     </q-banner>
-    <p v-else-if="contacts.length === 0" role="status">{{ $t('contact.empty') }}</p>
+    <p v-else-if="contacts.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('contact.empty') }}
+    </p>
     <ul v-else class="contact-list">
       <li v-for="contact in contacts" :key="contact.id" class="contact-item">
         <strong>
@@ -68,7 +70,7 @@
         :disable="loading || offset === 0"
         @click="changePage(-1)"
       />
-      <span class="self-center" role="status">
+      <span class="self-center" aria-live="polite" aria-atomic="true">
         {{
           $t('contact.page', { page: offset / pageSize + 1, total: Math.ceil(count / pageSize) })
         }}
@@ -80,7 +82,8 @@
         @click="changePage(1)"
       />
     </div>
-    <div v-if="pendingDelete && canManage" role="group" :aria-label="$t('contact.confirm_remove')">
+    <fieldset v-if="pendingDelete && canManage" class="native-fieldset">
+      <legend class="visually-hidden">{{ $t('contact.confirm_remove') }}</legend>
       <p>
         {{
           $t('contact.confirm_remove_named', {
@@ -95,9 +98,9 @@
         @click="deleteContact"
       />
       <q-btn flat :disable="deleting" :label="$t('contact.cancel')" @click="pendingDelete = null" />
-    </div>
+    </fieldset>
     <q-banner v-if="deleteError" role="alert" class="text-negative">{{ $t(deleteError) }}</q-banner>
-    <p v-if="deleting" role="status">{{ $t('contact.removing') }}</p>
+    <p v-if="deleting" aria-live="polite" aria-atomic="true">{{ $t('contact.removing') }}</p>
     <q-banner v-if="permissionError" role="alert" class="text-negative">
       {{ $t('contact.permission_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadPermission" /></template>

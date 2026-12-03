@@ -1,7 +1,9 @@
 <template>
   <q-page padding :aria-busy="loading || loadingTypes || refreshing || saving">
     <h1>{{ $t(editing ? 'competition.edit' : 'competition.create') }}</h1>
-    <p v-if="loading" role="status">{{ $t('competition.loading_detail') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_detail') }}
+    </p>
     <q-banner v-else-if="loadError" role="alert" class="text-negative">
       {{ $t(loadError) }}
       <template v-if="loadError === 'error_loading'" #action>
@@ -13,7 +15,7 @@
         {{ $t('error_loading') }}
         <template #action><q-btn flat :label="$t('retry')" @click="refreshReferences" /></template>
       </q-banner>
-      <p v-if="created" role="status">
+      <p v-if="created" aria-live="polite" aria-atomic="true">
         {{ $t(editing ? 'competition.saved' : 'competition.created') }}
         <router-link :to="{ name: 'competition-details', params: { id: created.id } }">
           {{ created.name }}
@@ -26,7 +28,7 @@
           !levels.length
         "
       >
-        <p role="status">{{ $t('competition.required_options') }}</p>
+        <p aria-live="polite" aria-atomic="true">{{ $t('competition.required_options') }}</p>
         <q-btn outline :label="$t('retry')" @click="load" />
         <q-btn flat :to="backRoute" :label="$t('back')" />
       </div>
@@ -89,12 +91,18 @@
             <option v-for="item in sports" :key="item.id" :value="item.id">{{ item.name }}</option>
           </select>
         </label>
-        <p v-if="loadingTypes" role="status">{{ $t('competition.loading_types') }}</p>
+        <p v-if="loadingTypes" aria-live="polite" aria-atomic="true">
+          {{ $t('competition.loading_types') }}
+        </p>
         <q-banner v-if="typeError" role="alert" class="text-negative">
           {{ $t('competition.types_error') }}
           <template #action><q-btn flat :label="$t('retry')" @click="loadTypes(true)" /></template>
         </q-banner>
-        <p v-else-if="sport && !loadingTypes && !types.length" role="status">
+        <p
+          v-else-if="sport && !loadingTypes && !types.length"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {{ $t('competition.types_empty') }}
         </p>
         <label>
@@ -121,7 +129,7 @@
             <li v-for="message in validationErrors" :key="message">{{ message }}</li>
           </ul>
         </q-banner>
-        <p v-if="saving" role="status">{{ $t('competition.saving') }}</p>
+        <p v-if="saving" aria-live="polite" aria-atomic="true">{{ $t('competition.saving') }}</p>
         <div class="row q-gutter-sm">
           <q-btn
             type="submit"
@@ -209,8 +217,15 @@ const canCreate = computed(
 )
 const canCreateEvent = ref(false)
 
-async function load() {
-  const request = ++generation
+type CompetitionData = NonNullable<Awaited<ReturnType<typeof getCompetition>>>
+type CompetitionLoadContext = {
+  currentCompetition: CompetitionData | null
+  current: components['schemas']['EventLimited'] | components['schemas']['Event']
+  sourceEvent: components['schemas']['Event'] | null
+}
+
+function resetLoadState() {
+  loading.value = false
   typesGeneration++
   referenceGeneration++
   refreshing.value = false
@@ -227,80 +242,118 @@ async function load() {
   types.value = []
   loadingTypes.value = false
   saving.value = false
+}
+
+function routeCompetitionId() {
   const raw = route.params.id
-  const id = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN
-  if (!Number.isSafeInteger(id) || id < 1) {
+  const id = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : Number.NaN
+  return Number.isSafeInteger(id) && id > 0 ? id : null
+}
+
+function loadErrorMessage(error: unknown) {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined
+  if (status === 404) return 'error_404'
+  if (status === 401 || status === 403) {
+    return editing.value ? 'competition.update_denied' : 'competition.create_denied'
+  }
+  return 'error_loading'
+}
+
+async function loadCompetitionContext(
+  id: number,
+  request: number,
+): Promise<CompetitionLoadContext | null> {
+  const currentCompetition = editing.value ? ((await getCompetition(id)) ?? null) : null
+  if (request !== generation) return null
+  if (currentCompetition && (!currentCompetition.permissions.update || !currentCompetition.event)) {
+    competition.value = currentCompetition
+    return null
+  }
+  const response = currentCompetition?.event_info
+    ? null
+    : await eventsAPI.getEvent(currentCompetition?.event ?? id)
+  if (request !== generation) return null
+  const current = currentCompetition?.event_info ?? response?.data
+  if (!current) throw new Error('Competition event information is missing')
+  event.value = current
+  competition.value = currentCompetition
+  const sourceEvent = currentCompetition ? null : (response?.data ?? null)
+  canCreateEvent.value = sourceEvent?.permissions.update === true
+  if (!currentCompetition && !canCreateEvent.value) return null
+  return { currentCompetition, current, sourceEvent }
+}
+
+function organizationSelection(
+  currentCompetition: CompetitionLoadContext['currentCompetition'],
+  sourceEvent: CompetitionLoadContext['sourceEvent'],
+  managed: Organization[],
+) {
+  if (currentCompetition) return currentCompetition.organization ?? 0
+  if (sourceEvent && managed.some((item) => item.id === sourceEvent.organization)) {
+    return sourceEvent.organization ?? 0
+  }
+  return 0
+}
+
+function setLoadedForm(context: CompetitionLoadContext) {
+  const { currentCompetition, current } = context
+  Object.assign(form, {
+    name: currentCompetition?.name ?? current.name,
+    description: currentCompetition
+      ? (currentCompetition.description ?? '')
+      : (current.description ?? ''),
+    location: currentCompetition?.location ?? context.sourceEvent?.location ?? '',
+    date_start: currentCompetition?.date_start ?? current.date_start,
+    date_end: currentCompetition?.date_end ?? current.date_end,
+    organization: organizationSelection(
+      currentCompetition,
+      context.sourceEvent,
+      organizations.value,
+    ),
+    type: currentCompetition?.type ?? 0,
+    level: currentCompetition?.level ?? 0,
+  })
+}
+
+async function loadReferenceData(context: CompetitionLoadContext, request: number) {
+  const [managed, availableSports, availableLevels] = await Promise.all([
+    getManagedOrganizations(),
+    getSports(),
+    getCompetitionLevels(),
+  ])
+  if (request !== generation) return
+  const { currentCompetition } = context
+  const existingOrg = currentCompetition?.organization_info
+  organizations.value =
+    existingOrg && !managed.some((item) => item.id === existingOrg.id)
+      ? [existingOrg, ...managed]
+      : managed
+  sports.value = availableSports
+  levels.value =
+    currentCompetition && !availableLevels.some((item) => item.id === currentCompetition.level)
+      ? [currentCompetition.level_info, ...availableLevels]
+      : availableLevels
+  sport.value = currentCompetition?.type_info.sport ?? 0
+  if (currentCompetition && !sport.value) types.value = [currentCompetition.type_info]
+  setLoadedForm(context)
+}
+
+async function load() {
+  const request = ++generation
+  resetLoadState()
+  const id = routeCompetitionId()
+  if (id === null) {
     loadError.value = 'error_404'
     loading.value = false
     return
   }
   loading.value = true
   try {
-    const currentCompetition = editing.value ? await getCompetition(id) : null
-    if (request !== generation) return
-    if (
-      currentCompetition &&
-      (!currentCompetition.permissions.update || !currentCompetition.event)
-    ) {
-      competition.value = currentCompetition
-      return
-    }
-    const response = currentCompetition?.event_info
-      ? null
-      : await eventsAPI.getEvent(currentCompetition?.event ?? id)
-    if (request !== generation) return
-    const current = currentCompetition?.event_info ?? response?.data
-    if (!current) throw new Error('Competition event information is missing')
-    event.value = current
-    competition.value = currentCompetition
-    const sourceEvent = currentCompetition ? null : response?.data
-    canCreateEvent.value = sourceEvent?.permissions.update === true
-    if (!currentCompetition && !canCreateEvent.value) return
-    const [managed, availableSports, availableLevels] = await Promise.all([
-      getManagedOrganizations(),
-      getSports(),
-      getCompetitionLevels(),
-    ])
-    if (request !== generation) return
-    const existingOrg = currentCompetition?.organization_info
-    organizations.value =
-      existingOrg && !managed.some((item) => item.id === existingOrg.id)
-        ? [existingOrg, ...managed]
-        : managed
-    sports.value = availableSports
-    levels.value =
-      currentCompetition && !availableLevels.some((item) => item.id === currentCompetition.level)
-        ? [currentCompetition.level_info, ...availableLevels]
-        : availableLevels
-    sport.value = currentCompetition?.type_info.sport ?? 0
-    if (currentCompetition && !sport.value) types.value = [currentCompetition.type_info]
-    Object.assign(form, {
-      name: currentCompetition?.name ?? current.name,
-      description: currentCompetition
-        ? (currentCompetition.description ?? '')
-        : (current.description ?? ''),
-      location: currentCompetition?.location ?? sourceEvent?.location ?? '',
-      date_start: currentCompetition?.date_start ?? current.date_start,
-      date_end: currentCompetition?.date_end ?? current.date_end,
-      organization: currentCompetition
-        ? (currentCompetition.organization ?? 0)
-        : managed.some((item) => item.id === sourceEvent?.organization)
-          ? (sourceEvent?.organization ?? 0)
-          : 0,
-      type: currentCompetition?.type ?? 0,
-      level: currentCompetition?.level ?? 0,
-    })
+    const context = await loadCompetitionContext(id, request)
+    if (context && request === generation) await loadReferenceData(context, request)
   } catch (error) {
     if (request !== generation) return
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined
-    loadError.value =
-      status === 404
-        ? 'error_404'
-        : status === 401 || status === 403
-          ? editing.value
-            ? 'competition.update_denied'
-            : 'competition.create_denied'
-          : 'error_loading'
+    loadError.value = loadErrorMessage(error)
   } finally {
     if (request === generation) {
       loading.value = false
@@ -355,8 +408,8 @@ async function loadTypes(preserveSelection = false) {
   }
   typeError.value = false
   if (!sport.value) {
-    if (competition.value && !competition.value.type_info.sport)
-      types.value = [competition.value.type_info]
+    const currentType = competition.value?.type_info
+    if (currentType && !currentType.sport) types.value = [currentType]
     loadingTypes.value = false
     return
   }
@@ -365,17 +418,124 @@ async function loadTypes(preserveSelection = false) {
     const data = await getCompetitionTypes(sport.value)
     if (request === typesGeneration) {
       const current = competition.value
-      types.value =
-        current &&
-        current.type_info.sport === sport.value &&
+      if (
+        current?.type_info.sport === sport.value &&
         !data.some((item) => item.id === current.type)
-          ? [current.type_info, ...data]
-          : data
+      ) {
+        types.value = [current.type_info, ...data]
+      } else {
+        types.value = data
+      }
     }
   } catch {
     if (request === typesGeneration) typeError.value = true
   } finally {
     if (request === typesGeneration) loadingTypes.value = false
+  }
+}
+
+function validOrganizationSelection() {
+  const selected = organizations.value.some((item) => item.id === form.organization)
+  const existingUnassigned =
+    competition.value && !competition.value.organization && !form.organization
+  return Boolean(selected || existingUnassigned)
+}
+
+function validSportSelection() {
+  const selected = sports.value.some((item) => item.id === sport.value)
+  const existingWithoutSport =
+    competition.value &&
+    !competition.value.type_info.sport &&
+    !sport.value &&
+    form.type === competition.value.type
+  return Boolean(selected || existingWithoutSport)
+}
+
+function validSaveSelections(type: components['schemas']['CompetitionType'] | undefined) {
+  return (
+    validOrganizationSelection() &&
+    validSportSelection() &&
+    type !== undefined &&
+    levels.value.some((item) => item.id === form.level)
+  )
+}
+
+function setSelectionError() {
+  saveError.value = 'competition.invalid_selection'
+}
+
+function validateCompetitionDates(current: components['schemas']['EventLimited']) {
+  if (
+    form.date_start < current.date_start ||
+    form.date_end > current.date_end ||
+    form.date_end < form.date_start
+  ) {
+    saveError.value = 'competition.event_dates_error'
+    return false
+  }
+  return true
+}
+
+function competitionSaveError(error: unknown) {
+  const denied = axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
+  if (denied) {
+    return editing.value ? 'competition.update_denied' : 'competition.create_denied'
+  }
+  return editing.value ? 'competition.update_failed' : 'competition.save_error'
+}
+
+function updateCompetitionValidationErrors(error: unknown) {
+  if (!axios.isAxiosError(error) || error.response?.status !== 400) return
+  const data: unknown = error.response.data
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    const labels: Record<string, string> = {
+      name: 'name',
+      description: 'description',
+      location: 'location',
+      date_start: 'event.date_start',
+      date_end: 'event.date_end',
+      organization: 'organizer',
+      type: 'competition.type',
+      level: 'competition.level',
+    }
+    validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
+      (Array.isArray(messages) ? messages : [messages])
+        .filter((message): message is string => typeof message === 'string')
+        .map((message) => (labels[field] ? `${t(labels[field])}: ${message}` : message)),
+    )
+    return
+  }
+  if (Array.isArray(data)) {
+    validationErrors.value = data.filter(
+      (message): message is string => typeof message === 'string',
+    )
+  }
+}
+
+async function saveCompetition(
+  current: components['schemas']['EventLimited'],
+  type: components['schemas']['CompetitionType'],
+) {
+  if (competition.value) {
+    const { organization, ...otherFields } = form
+    return patchCompetitionDetails(competition.value.id, {
+      ...otherFields,
+      ...(organization ? { organization } : {}),
+    })
+  }
+  return createCompetition({
+    ...form,
+    event: current.id,
+    ...(type.layout === undefined ? {} : { layout: type.layout }),
+  })
+}
+
+async function openSavedCompetition(request: number) {
+  if (request !== generation || !created.value) return
+  try {
+    await router.push({ name: 'competition-details', params: { id: created.value.id } })
+  } catch (error) {
+    console.error('Failed to open created competition:', error)
   }
 }
 
@@ -394,91 +554,24 @@ async function save() {
   saveError.value = ''
   validationErrors.value = []
   const type = types.value.find((item) => item.id === form.type)
-  if (
-    !(
-      organizations.value.some((item) => item.id === form.organization) ||
-      (competition.value && !competition.value.organization && !form.organization)
-    ) ||
-    !(
-      sports.value.some((item) => item.id === sport.value) ||
-      (competition.value &&
-        !competition.value.type_info.sport &&
-        !sport.value &&
-        form.type === competition.value.type)
-    ) ||
-    !type ||
-    !levels.value.some((item) => item.id === form.level)
-  ) {
-    saveError.value = 'competition.invalid_selection'
+  if (!type || !validSaveSelections(type)) {
+    setSelectionError()
     return
   }
-  if (
-    form.date_start < current.date_start ||
-    form.date_end > current.date_end ||
-    form.date_end < form.date_start
-  ) {
-    saveError.value = 'competition.event_dates_error'
-    return
-  }
+  if (!validateCompetitionDates(current)) return
   const request = generation
   saving.value = true
   try {
-    const { organization, ...otherFields } = form
-    const result = competition.value
-      ? await patchCompetitionDetails(competition.value.id, {
-          ...otherFields,
-          ...(organization ? { organization } : {}),
-        })
-      : await createCompetition({
-          ...form,
-          event: current.id,
-          ...(type.layout === undefined ? {} : { layout: type.layout }),
-        })
-    if (request !== generation) return
-    created.value = result
+    const result = await saveCompetition(current, type)
+    if (request === generation) created.value = result
   } catch (error) {
     if (request !== generation) return
-    saveError.value =
-      axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
-        ? editing.value
-          ? 'competition.update_denied'
-          : 'competition.create_denied'
-        : editing.value
-          ? 'competition.update_failed'
-          : 'competition.save_error'
-    if (axios.isAxiosError(error) && error.response?.status === 400) {
-      const data: unknown = error.response.data
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        const labels: Record<string, string> = {
-          name: 'name',
-          description: 'description',
-          location: 'location',
-          date_start: 'event.date_start',
-          date_end: 'event.date_end',
-          organization: 'organizer',
-          type: 'competition.type',
-          level: 'competition.level',
-        }
-        validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
-          (Array.isArray(messages) ? messages : [messages])
-            .filter((message): message is string => typeof message === 'string')
-            .map((message) => (labels[field] ? `${t(labels[field])}: ${message}` : message)),
-        )
-      } else if (Array.isArray(data))
-        validationErrors.value = data.filter(
-          (message): message is string => typeof message === 'string',
-        )
-    }
+    saveError.value = competitionSaveError(error)
+    updateCompetitionValidationErrors(error)
   } finally {
     if (request === generation) saving.value = false
   }
-  if (request === generation && created.value) {
-    try {
-      await router.push({ name: 'competition-details', params: { id: created.value.id } })
-    } catch (error) {
-      console.error('Failed to open created competition:', error)
-    }
-  }
+  await openSavedCompetition(request)
 }
 
 watch([() => route.name, () => route.params.id], () => void load(), { immediate: true })
