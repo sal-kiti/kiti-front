@@ -412,7 +412,7 @@ describe('Events', () => {
         expect($html.scrollWidth).to.be.at.most($html.clientWidth)
       })
     cy.contains('button', 'Remove').click()
-    cy.get('[role="group"][aria-label="Confirm removal"]').contains('button', 'Remove').click()
+    cy.contains('fieldset', 'Confirm removal').contains('button', 'Remove').click()
     cy.wait(['@deleteContact', '@managedContacts'])
     cy.contains('Ada Example').should('not.exist')
   })
