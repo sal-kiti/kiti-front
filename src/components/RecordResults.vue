@@ -32,18 +32,43 @@
           </caption>
           <thead>
             <tr>
-              <th scope="col">{{ $t('stats.category') }}</th>
-              <th scope="col">{{ $t('stats.result') }}</th>
-              <th scope="col">{{ $t('record_page.status') }}</th>
-              <th v-if="!query.level" scope="col">{{ $t('record_page.level') }}</th>
+              <th scope="col" :aria-sort="sortAria('category')">
+                <button type="button" class="sort-button" @click="sortBy('category')">
+                  {{ $t('stats.category') }}
+                  <q-icon :name="sortIcon('category')" aria-hidden="true" />
+                </button>
+              </th>
+              <th scope="col" :aria-sort="sortAria('result')">
+                <button type="button" class="sort-button" @click="sortBy('result')">
+                  {{ $t('stats.result') }}
+                  <q-icon :name="sortIcon('result')" aria-hidden="true" />
+                </button>
+              </th>
+              <th scope="col" :aria-sort="sortAria('approved')">
+                <button type="button" class="sort-button" @click="sortBy('approved')">
+                  {{ $t('record_page.status') }}
+                  <q-icon :name="sortIcon('approved')" aria-hidden="true" />
+                </button>
+              </th>
+              <th v-if="!query.level" scope="col" :aria-sort="sortAria('level')">
+                <button type="button" class="sort-button" @click="sortBy('level')">
+                  {{ $t('record_page.level') }}
+                  <q-icon :name="sortIcon('level')" aria-hidden="true" />
+                </button>
+              </th>
               <th scope="col">{{ $t('stats.athlete') }}</th>
               <th scope="col" class="gt-sm">{{ $t('stats.club') }}</th>
               <th scope="col" class="gt-md">{{ $t('competition.title', 1) }}</th>
-              <th scope="col" class="gt-md">{{ $t('date') }}</th>
+              <th scope="col" class="gt-md" :aria-sort="sortAria('date')">
+                <button type="button" class="sort-button" @click="sortBy('date')">
+                  {{ $t('date') }}
+                  <q-icon :name="sortIcon('date')" aria-hidden="true" />
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in group.rows" :key="row.id">
+            <tr v-for="row in sortedRows(group.rows)" :key="row.id">
               <td>
                 <router-link
                   class="internal-link"
@@ -234,7 +259,58 @@ const canAdmin = computed(
     app.editMode,
 )
 const groups = computed(() => groupByType(rows.value))
+type SortKey = 'category' | 'result' | 'approved' | 'level' | 'date'
+const sortKey = ref<SortKey>('category')
+const sortDirection = ref<'ascending' | 'descending'>('ascending')
 let generation = 0
+
+function sortBy(key: SortKey) {
+  if (sortKey.value === key) {
+    sortDirection.value = sortDirection.value === 'ascending' ? 'descending' : 'ascending'
+    return
+  }
+  sortKey.value = key
+  sortDirection.value = 'ascending'
+}
+
+function sortAria(key: SortKey) {
+  return sortKey.value === key ? sortDirection.value : 'none'
+}
+
+function sortIcon(key: SortKey) {
+  if (sortKey.value !== key) return 'unfold_more'
+  return sortDirection.value === 'ascending' ? 'arrow_upward' : 'arrow_downward'
+}
+
+function sortedRows(groupRows: RecordRow[]) {
+  const direction = sortDirection.value === 'ascending' ? 1 : -1
+  return groupRows.toSorted((left, right) => {
+    const key = sortKey.value
+    let comparison: number
+    if (key === 'approved') {
+      comparison = Number(left.approved) - Number(right.approved)
+    } else if (key === 'result') {
+      const leftValue = Number(left.partial_result?.value ?? left.result.result)
+      const rightValue = Number(right.partial_result?.value ?? right.result.result)
+      comparison =
+        Number.isFinite(leftValue) && Number.isFinite(rightValue)
+          ? leftValue - rightValue
+          : String(left.partial_result?.value ?? left.result.result).localeCompare(
+              String(right.partial_result?.value ?? right.result.result),
+            )
+    } else {
+      const leftValue =
+        key === 'category' ? left.category : key === 'level' ? left.level : left.date_start
+      const rightValue =
+        key === 'category' ? right.category : key === 'level' ? right.level : right.date_start
+      comparison = String(leftValue).localeCompare(String(rightValue), undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      })
+    }
+    return comparison * direction
+  })
+}
 
 function canManage(row: RecordRow) {
   return (
@@ -337,6 +413,20 @@ onUnmounted(() => {
   flex-wrap: wrap;
   gap: 0.25rem;
   margin-top: 0.25rem;
+}
+.sort-button {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.sort-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 table {
   border-collapse: collapse;

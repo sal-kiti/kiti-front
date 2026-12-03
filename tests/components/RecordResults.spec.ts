@@ -120,6 +120,75 @@ describe('RecordResults', () => {
     expect(wrapper.find('a[href="/athletes/5"]').text()).toBe('Lee Roe')
   })
 
+  it('sorts records by category and numeric result in both directions', async () => {
+    getRecords.mockResolvedValue([
+      row(1, { category: 'M' }, { result: '100' }),
+      row(2, { category: 'W' }, { result: '9' }),
+      row(3, { category: 'A' }, { result: '40' }),
+    ])
+    const wrapper = mountResults()
+    await flushPromises()
+
+    expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[0]!.text())).toEqual([
+      'A',
+      'M',
+      'W',
+    ])
+    const resultSort = wrapper
+      .findAll('th button')
+      .find((button) => button.text().includes('stats.result'))!
+    await resultSort.trigger('click')
+    expect(wrapper.find('th[aria-sort="ascending"] button').text()).toContain('stats.result')
+    expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[1]!.text())).toEqual([
+      '9',
+      '40',
+      '100',
+    ])
+
+    await resultSort.trigger('click')
+    expect(wrapper.find('th[aria-sort="descending"] button').text()).toContain('stats.result')
+    expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[1]!.text())).toEqual([
+      '100',
+      '40',
+      '9',
+    ])
+  })
+
+  it('sorts records by approval status, level, and date', async () => {
+    getRecords.mockResolvedValue([
+      row(1, { approved: true, level: 'C', date_start: '2024-01-02' }),
+      row(2, { approved: false, level: 'A', date_start: '2024-02-01' }),
+      row(3, { approved: true, level: 'B', date_start: '2024-01-01' }),
+    ])
+    const wrapper = mountResults()
+    await flushPromises()
+
+    const sortButton = (label: string) =>
+      wrapper.findAll('th button').find((button) => button.text().includes(label))!
+
+    await sortButton('record_page.status').trigger('click')
+    expect(wrapper.find('th[aria-sort="ascending"] button').text()).toContain('record_page.status')
+    expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[2]!.text())).toEqual([
+      'record_page.preliminary',
+      'record_page.approved',
+      'record_page.approved',
+    ])
+
+    await sortButton('record_page.level').trigger('click')
+    expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[3]!.text())).toEqual([
+      'A',
+      'B',
+      'C',
+    ])
+
+    await sortButton('date').trigger('click')
+    expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').at(-1)!.text())).toEqual([
+      '2024-01-01',
+      '2024-01-02',
+      '2024-02-01',
+    ])
+  })
+
   it('opens the competition through its link', async () => {
     const push = vi.spyOn(router, 'push').mockResolvedValue(undefined)
     getRecords.mockResolvedValue([row(1)])
