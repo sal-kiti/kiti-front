@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import routes from '@/router/routes'
+import { installLegacyRouteCompatibility, legacyHashPath } from '@/router/legacy'
 
 vi.unmock('vue-i18n')
 
 describe('application routes', () => {
   const router = createRouter({ history: createMemoryHistory('/new/'), routes })
+  installLegacyRouteCompatibility(router, () => '')
 
   it('provides a localized home page title', () => {
     expect(router.resolve('/').meta.titleKey).toBe('home.title')
@@ -82,5 +84,100 @@ describe('application routes', () => {
     await router.push('/events')
     expect(router.currentRoute.value.path).toBe('/events')
     expect(router.currentRoute.value.meta.titleKey).toBe('event.title')
+  })
+
+  it('redirects legacy routes to current routes and preserves query strings', async () => {
+    await router.push('/athlete/search/?search=ada&load=1')
+    expect(router.currentRoute.value.fullPath).toBe('/athletes?search=ada&load=1')
+
+    await router.push('/event/42/update?tab=contacts')
+    expect(router.currentRoute.value.fullPath).toBe('/events/42/edit?tab=contacts')
+    expect(router.currentRoute.value.meta.requiresAuth).toBe(true)
+
+    await router.push('/event/42/competition/update/9')
+    expect(router.currentRoute.value.fullPath).toBe('/competitions/9/edit')
+
+    await router.push('/statistics/links/13/')
+    expect(router.currentRoute.value.fullPath).toBe('/statistics/links/13')
+  })
+
+  it('redirects other legacy list and information routes', async () => {
+    const destinations = [
+      ['/athlete/42', '/athletes/42'],
+      ['/competition/search/', '/competitions'],
+      ['/competition/6', '/competitions/6'],
+      ['/competition/6/import', '/competitions/6/import'],
+      ['/event/create/', '/events/create'],
+      ['/event/42', '/events/42'],
+      ['/event/42/competition/create/', '/events/42/competitions/create'],
+      ['/result/17/update/', '/results/17/edit'],
+      ['/athlete/check/', '/info/athlete-check'],
+      ['/athlete/import/', '/info/athlete-import'],
+      ['/info/sport/', '/info/sports'],
+      ['/info/judge/', '/info/judges'],
+      ['/info/organization/', '/info/organizations'],
+      ['/info/competitiontype/6/', '/info/competition-types/6'],
+      ['/statistics/search/', '/statistics'],
+    ] as const
+
+    for (const [source, destination] of destinations) {
+      await router.push(source)
+      expect(router.currentRoute.value.path).toBe(destination)
+    }
+
+    expect(router.resolve('/events/').meta.titleKey).toBe('event.title')
+    expect(router.resolve('/records/').meta.titleKey).toBe('record')
+    expect(router.resolve('/info/').meta.titleKey).toBe('info')
+    expect(router.resolve('/statistics/malja/').meta.titleKey).toBe('stats.pohjolan_malja')
+    expect(router.resolve('/statistics/links/13/').params.id).toBe('13')
+  })
+
+  it('supports old hash-history URLs and leaves ordinary hashes alone', () => {
+    expect(legacyHashPath('#/athlete/search/?search=ada')).toBe('/athlete/search/?search=ada')
+    expect(legacyHashPath('#/')).toBeNull()
+    expect(legacyHashPath('#section')).toBeNull()
+  })
+
+  it('opens legacy hash-history deep links and canonicalizes their path', async () => {
+    const legacyRouter = createRouter({ history: createMemoryHistory('/new/'), routes })
+    installLegacyRouteCompatibility(legacyRouter, () => '#/event/42/update/?tab=contacts')
+
+    await legacyRouter.push('/')
+
+    expect(legacyRouter.currentRoute.value.fullPath).toBe('/events/42/edit?tab=contacts')
+    expect(legacyRouter.currentRoute.value.meta.requiresAuth).toBe(true)
+    expect(legacyRouter.resolve(legacyRouter.currentRoute.value.fullPath).href).toBe(
+      '/new/events/42/edit?tab=contacts',
+    )
+  })
+
+  it('registers legacy admin and history routes', () => {
+    expect(router.resolve('/results/record/5/').matched.at(-1)?.path).toBe(
+      '/results/:model_name/:object_id/',
+    )
+    expect(router.resolve('/results/record/5/history/').meta.legacyAdminHistory).toBe(true)
+  })
+
+  it('redirects legacy admin and history URLs to Django', async () => {
+    const replace = vi.fn()
+    const originalWindow = window
+    const previousAdminUrl = import.meta.env.VITE_APP_ADMIN_URL
+    vi.stubGlobal('window', { location: { replace } })
+    vi.stubEnv('VITE_APP_ADMIN_URL', 'https://backend.example.test/admin/')
+
+    try {
+      await router.push('/results/record/5/')
+      expect(replace).toHaveBeenLastCalledWith(
+        'https://backend.example.test/admin/results/record/5/',
+      )
+
+      await router.push('/results/competition/42/history/')
+      expect(replace).toHaveBeenLastCalledWith(
+        'https://backend.example.test/admin/results/competition/42/history/',
+      )
+    } finally {
+      vi.stubGlobal('window', originalWindow)
+      vi.stubEnv('VITE_APP_ADMIN_URL', previousAdminUrl || '')
+    }
   })
 })

@@ -10,6 +10,14 @@ export function normalizeBase(raw: string | undefined): string {
   return location.origin + raw
 }
 
+/** Builds the Django admin destination used by legacy result and history links. */
+export function legacyAdminUrl(modelName: string, objectId: string, history = false): string {
+  let base = normalizeBase(import.meta.env.VITE_APP_ADMIN_URL || '/admin')
+  while (base.endsWith('/')) base = base.slice(0, -1)
+  const historyPath = history ? '/history' : ''
+  return `${base}/results/${encodeURIComponent(modelName)}/${encodeURIComponent(objectId)}${historyPath}/`
+}
+
 /** Allows only absolute HTTP(S) links from API data. */
 export function isHttpUrl(value: string): boolean {
   if (!/^https?:\/\//i.test(value)) return false

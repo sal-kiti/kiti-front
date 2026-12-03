@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { legacyRoutes } from './legacy'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -153,6 +154,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/AthleteDetail.vue'),
         meta: { titleKey: 'athlete' },
       },
+      ...legacyRoutes,
       {
         path: '/login',
         component: () => import('@/pages/LoginRedirect.vue'),

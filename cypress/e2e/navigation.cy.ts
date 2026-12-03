@@ -105,4 +105,23 @@ describe('Responsive navigation', () => {
     cy.get('nav').contains('Menu').click()
     cy.get('.q-menu').contains('Logout').should('be.visible')
   })
+
+  it('migrates a legacy hash-history deep link and preserves its search query', () => {
+    cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
+    cy.intercept('GET', '**/api/athletes/?*', {
+      count: 0,
+      page: 1,
+      limit: 10,
+      num_page: 1,
+      results: [],
+    }).as('athletes')
+    cy.appVisit('/#/athlete/search/?search=ada&load=1')
+
+    cy.wait(['@user', '@athletes'])
+    const publicPath = (Cypress.expose('APP_PUBLIC_PATH') as string) || '/'
+    const base = publicPath.endsWith('/') ? publicPath.slice(0, -1) : publicPath
+    cy.location('pathname').should('eq', `${base}/athletes`)
+    cy.location('search').should('eq', '?search=ada&load=1')
+    cy.get('h1').should('contain.text', 'Athletes')
+  })
 })
