@@ -104,7 +104,7 @@ describe('MainLayout.vue', () => {
     expect(text).toContain('Statistics')
     expect(text).toContain('Records')
     expect(text).toContain('Athletes')
-    expect(text).toContain('Info')
+    expect(text).not.toContain('Info')
     expect(wrapper.find('nav[aria-label="Main navigation"]').exists()).toBe(true)
     const buttons = wrapper.findAllComponents({ name: 'QBtn' })
     expect(buttons.some((button) => button.props('to') === '/events')).toBe(true)
@@ -112,8 +112,16 @@ describe('MainLayout.vue', () => {
     expect(buttons.some((button) => button.props('to') === '/statistics')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/athletes')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/records')).toBe(true)
-    expect(buttons.some((button) => button.props('to') === '/info')).toBe(true)
+    expect(buttons.some((button) => button.props('to') === '/info')).toBe(false)
     expect(buttons.filter((button) => button.props('disable'))).toHaveLength(0)
+  })
+
+  it('shows the Info navigation item to authenticated users', () => {
+    mockAppStore.user = buildUser()
+    const wrapper = mountComponent()
+    const buttons = wrapper.findAllComponents({ name: 'QBtn' })
+
+    expect(buttons.some((button) => button.props('to') === '/info')).toBe(true)
   })
 
   it('shows login actions and hides desktop logout when the user is not authenticated', () => {

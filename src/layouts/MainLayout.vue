@@ -162,7 +162,9 @@ const menuItems = computed(() => [
   { label: t('statistics'), to: '/statistics' },
   { label: t('record', 2), to: '/records' },
   { label: t('athlete', 2), to: '/athletes' },
-  { label: t('info'), to: '/info' },
+  ...(app.userStatus === 'ready' && app.user.is_authenticated
+    ? [{ label: t('info'), to: '/info' }]
+    : []),
 ])
 </script>
 
