@@ -410,7 +410,7 @@ async function loadPage() {
       ...(queryLevels?.length ? { level: queryLevels.map(Number) } : {}),
       ...(querySports?.length ? { sport: querySports.map(Number) } : {}),
       ...(queryTypes?.length ? { type: queryTypes.map(Number) } : {}),
-      ...(query.future === '1' ? {} : { until: new Date().toISOString().slice(0, 10) }),
+      ...(query.future ? {} : { until: new Date().toISOString().slice(0, 10) }),
     })
     if (request !== latestRequest) return
     competitions.value = result.results
@@ -445,7 +445,7 @@ async function submitSearch() {
     selectedLevels.value.join(',') === (parseIds(route.query.level) ?? []).join(',') &&
     selectedSport.value === (parseIds(route.query.sport) ?? []).join(',') &&
     selectedTypes.value.join(',') === (parseIds(route.query.type) ?? []).join(',') &&
-    future.value === (route.query.future === '1')
+    future.value === Boolean(route.query.future)
   ) {
     page.value = 1
     void loadPage()
@@ -474,7 +474,7 @@ watch(
     search.value = typeof query.search === 'string' ? query.search : ''
     start.value = typeof query.start === 'string' ? query.start : ''
     end.value = typeof query.end === 'string' ? query.end : ''
-    future.value = query.future === '1'
+    future.value = Boolean(query.future)
     const parsedLevels = parseIds(query.level)
     const parsedSports = parseIds(query.sport)
     const parsedTypes = parseIds(query.type)

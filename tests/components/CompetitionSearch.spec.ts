@@ -153,6 +153,17 @@ describe('CompetitionSearch', () => {
     })
   })
 
+  it('restores legacy future filters with any truthy value', async () => {
+    route.query = { load: 'true', future: 'true' }
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({
+      limit: 25,
+      page: 1,
+    })
+    expect(wrapper.get('.keyword-selection .q-checkbox').attributes('aria-checked')).toBe('true')
+  })
+
   it('displays competition information with only a competition detail link', async () => {
     route.query = { load: '1' }
     const wrapper = mountPage()
