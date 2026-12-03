@@ -20,7 +20,11 @@
 </template>
 
 <script setup lang="ts">
-const sections = [
+import { computed } from 'vue'
+import { useAppStore } from '@/stores/app'
+
+const app = useAppStore()
+const publicSections = [
   {
     title: 'event.title',
     count: 2,
@@ -56,12 +60,17 @@ const sections = [
     to: '/athletes',
     linkLabel: 'home.to_athletes',
   },
-  {
-    title: 'info',
-    count: 1,
-    description: 'home.info_description',
-    to: '/info',
-    linkLabel: 'home.to_info',
-  },
 ]
+const infoSection = {
+  title: 'info',
+  count: 1,
+  description: 'home.info_description',
+  to: '/info',
+  linkLabel: 'home.to_info',
+}
+
+const sections = computed(() => [
+  ...publicSections,
+  ...(app.userStatus === 'ready' && app.user.is_authenticated ? [infoSection] : []),
+])
 </script>
