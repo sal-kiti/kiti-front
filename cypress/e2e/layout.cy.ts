@@ -1,3 +1,5 @@
+import { authenticatedUser } from '../../tests/fixtures/users'
+
 describe('Main Layout', () => {
   beforeEach(() => {
     cy.viewport(1200, 800)
@@ -15,10 +17,19 @@ describe('Main Layout', () => {
   })
 
   it('displays the menu items', () => {
-    const menuItems = ['Events', 'Competitions', 'Statistics', 'Records', 'Athletes', 'Info']
+    const menuItems = ['Events', 'Competitions', 'Statistics', 'Records', 'Athletes']
     menuItems.forEach((item) => {
       cy.contains(item).should('be.visible')
     })
+    cy.get('nav').contains('Info').should('not.exist')
+  })
+
+  it('shows Info in navigation for authenticated users', () => {
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('authenticatedUser')
+    cy.appVisit('/')
+    cy.wait('@authenticatedUser')
+
+    cy.get('nav').contains('Info').should('be.visible').and('have.attr', 'href').and('match', /\/info$/)
   })
 
   it('displays the language switcher', () => {

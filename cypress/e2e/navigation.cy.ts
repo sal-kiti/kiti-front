@@ -85,7 +85,7 @@ describe('Responsive navigation', () => {
       .should('have.attr', 'href')
       .and('match', /\/events$/)
     cy.get('.q-menu').contains('Competitions').should('not.be.disabled')
-    cy.get('.q-menu').contains('Info').should('not.be.disabled')
+    cy.get('.q-menu').contains('Info').should('not.exist')
     cy.get('.q-menu').contains('Login').should('be.visible')
     cy.get('.q-menu [aria-label="Suomi"]').click()
     cy.get('html').should('have.attr', 'lang', 'fi')
@@ -104,6 +104,7 @@ describe('Responsive navigation', () => {
     cy.get('[role="switch"][aria-label="Edit mode"]').should('have.attr', 'aria-checked', 'true')
     cy.get('nav').contains('Menu').click()
     cy.get('.q-menu').contains('Logout').should('be.visible')
+    cy.get('.q-menu').contains('Info').should('be.visible')
   })
 
   it('migrates a legacy hash-history deep link and preserves its search query', () => {
