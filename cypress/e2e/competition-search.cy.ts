@@ -129,6 +129,15 @@ describe('Competition search', () => {
     })
   })
 
+  it('loads legacy saved searches with a truthy load marker', () => {
+    cy.intercept('GET', '**/api/competitions/?*', { count: 0, results: [] }).as('search')
+    cy.appVisit('/competition/search/?load=true&future=1&sport=1')
+    cy.wait(['@user', '@search'], { requestTimeout: 20000 }).then((requests) => {
+      expect(requests[1]!.request.query).to.include({ sport: '1', page: '1' })
+    })
+    cy.location('pathname').should('match', /\/competitions$/)
+  })
+
   it('keeps the sport buttons first and dates together across screen sizes', () => {
     cy.intercept('GET', '**/api/competitionlevels/?*', {
       count: 12,

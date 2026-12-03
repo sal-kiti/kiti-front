@@ -438,7 +438,7 @@ async function submitSearch() {
   }
   if (
     !unsupported.value &&
-    route.query.load === '1' &&
+    Boolean(route.query.load) &&
     search.value === (route.query.search ?? '') &&
     start.value === (route.query.start ?? '') &&
     end.value === (route.query.end ?? '') &&
@@ -491,7 +491,7 @@ watch(
     typesLoading.value = false
     typesError.value = false
     if (showTypes.value) void loadTypes()
-    searched.value = query.load === '1' && !unsupported.value
+    searched.value = Boolean(query.load) && !unsupported.value
     page.value = 1
     count.value = 0
     competitions.value = []

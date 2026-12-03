@@ -45,7 +45,7 @@ describe('Info pages', () => {
     cy.contains('a', 'Go to sports information').click()
     cy.contains('button', 'Shooting').click()
     cy.contains('td', 'Women').should('be.visible')
-    cy.contains('tr', 'Rifle').click()
+    cy.contains('a', 'Rifle').click()
     cy.get('h1').should('contain.text', 'Rifle')
     cy.contains('th', 'Total').should('be.visible')
   })

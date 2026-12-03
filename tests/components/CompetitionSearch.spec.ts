@@ -132,6 +132,27 @@ describe('CompetitionSearch', () => {
     expect(wrapper.text()).toContain('Test competition')
   })
 
+  it('restores legacy searches with any truthy load marker', async () => {
+    route.query = { load: 'true', search: 'saved' }
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith({
+      limit: 25,
+      page: 1,
+      search: 'saved',
+      until: new Date().toISOString().slice(0, 10),
+    })
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(push).not.toHaveBeenCalled()
+    expect(getCompetitions).toHaveBeenLastCalledWith({
+      limit: 25,
+      page: 1,
+      search: 'saved',
+      until: new Date().toISOString().slice(0, 10),
+    })
+  })
+
   it('displays competition information with only a competition detail link', async () => {
     route.query = { load: '1' }
     const wrapper = mountPage()
