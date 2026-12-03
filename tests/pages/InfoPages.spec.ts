@@ -125,9 +125,12 @@ describe('InfoSport', () => {
     expect(wrapper.text()).toContain('R10')
   })
 
-  it('opens a competition type from its row', async () => {
+  it('opens a competition type through its link', async () => {
     const { wrapper, router } = await mountPage(InfoSport, '/info/sports?sport=1')
-    await wrapper.get('tr.clickable-row').trigger('click')
+    await wrapper
+      .findAll('a')
+      .find((link) => link.text() === '10m')!
+      .trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.params.id).toBe('5')
   })
@@ -176,7 +179,7 @@ describe('InfoJudges', () => {
     ],
   } as Athlete
 
-  it('opens the athlete when a judge row is clicked', async () => {
+  it('opens the athlete through the judge name link', async () => {
     m.getAthletes.mockResolvedValue({
       count: 1,
       page: 1,
@@ -186,7 +189,7 @@ describe('InfoJudges', () => {
     })
     const { wrapper, router } = await mountPage(InfoJudges, '/info/judges?sport=2')
     await flushPromises()
-    await wrapper.get('tbody tr').trigger('click')
+    await wrapper.get('a[href="/athletes/10"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/athletes/10')
   })

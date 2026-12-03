@@ -10,7 +10,7 @@
       <q-breadcrumbs-el :label="$t('result_edit.title')" />
     </q-breadcrumbs>
 
-    <p v-if="loading" role="status">{{ $t('result_edit.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('result_edit.loading') }}</p>
     <q-banner v-else-if="loadError" class="text-negative q-mb-md" role="alert">
       {{ $t('result_edit.load_error') }}
       <template #action>
@@ -27,7 +27,7 @@
         <q-banner v-if="saveError" class="text-negative q-mb-md" role="alert">
           {{ saveError }}
         </q-banner>
-        <p v-if="saving || deleting" role="status">
+        <p v-if="saving || deleting" aria-live="polite" aria-atomic="true">
           {{ $t(deleting ? 'result_edit.deleting' : 'result_edit.saving') }}
         </p>
         <q-form class="result-form" @submit.prevent="save">
@@ -380,6 +380,21 @@ function apiErrorMessages(error: unknown): string[] {
   return []
 }
 
+function validatePartial(partial: EditablePartial): string[] {
+  const messages: string[] = []
+  if (!partial.type) messages.push(t('result_edit.missing_partial_type'))
+  if (!Number.isSafeInteger(partial.order) || partial.order < 1) {
+    messages.push(t('result_edit.invalid_partial_order'))
+  }
+  if (partial.value && !Number.isFinite(Number(partial.value.replace(',', '.')))) {
+    messages.push(t('result_edit.invalid_value'))
+  }
+  if (!Number.isSafeInteger(partial.decimals ?? 0) || (partial.decimals ?? 0) < 0) {
+    messages.push(t('result_edit.invalid_decimals'))
+  }
+  return messages
+}
+
 function validate(): boolean {
   if (!form.value) return false
   const messages: string[] = []
@@ -400,18 +415,7 @@ function validate(): boolean {
   ) {
     messages.push(t('result_edit.invalid_position'))
   }
-  for (const partial of form.value.partial ?? []) {
-    if (!partial.type) messages.push(t('result_edit.missing_partial_type'))
-    if (!Number.isSafeInteger(partial.order) || partial.order < 1) {
-      messages.push(t('result_edit.invalid_partial_order'))
-    }
-    if (partial.value && !Number.isFinite(Number(partial.value.replace(',', '.')))) {
-      messages.push(t('result_edit.invalid_value'))
-    }
-    if (!Number.isSafeInteger(partial.decimals ?? 0) || (partial.decimals ?? 0) < 0) {
-      messages.push(t('result_edit.invalid_decimals'))
-    }
-  }
+  messages.push(...(form.value.partial ?? []).flatMap(validatePartial))
   saveError.value = messages.length ? messages.join(' ') : null
   return messages.length === 0
 }

@@ -6,7 +6,8 @@
     :label="$t('event.create')"
     class="q-mb-md"
   />
-  <div class="row items-center q-gutter-sm q-mb-md" role="group" :aria-label="$t('event.period')">
+  <fieldset class="native-fieldset row items-center q-gutter-sm q-mb-md">
+    <legend class="visually-hidden">{{ $t('event.period') }}</legend>
     <q-btn
       :outline="listFuture"
       :unelevated="!listFuture"
@@ -29,14 +30,14 @@
       :label="$t('event.applied')"
       @update:model-value="setIncludeApplied"
     />
-  </div>
+  </fieldset>
   <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
     {{ $t('error_loading') }}
     <template #action>
       <q-btn flat :label="$t('retry')" @click="getEvents()" />
     </template>
   </q-banner>
-  <div v-if="loading" role="status">{{ $t('event.loading') }}</div>
+  <div v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('event.loading') }}</div>
   <q-table
     ref="tableRef"
     v-model:pagination="pagination"
@@ -81,7 +82,9 @@
       </td>
     </template>
     <template #no-data>
-      <div v-if="!error && !loading" class="q-pa-md" role="status">{{ $t('event.empty') }}</div>
+      <div v-if="!error && !loading" class="q-pa-md" aria-live="polite" aria-atomic="true">
+        {{ $t('event.empty') }}
+      </div>
     </template>
     <template #top-right>
       <q-input

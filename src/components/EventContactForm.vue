@@ -13,7 +13,9 @@
           <option v-for="item in sports" :key="item.id" :value="item.id">{{ item.name }}</option>
         </select>
       </label>
-      <p v-if="sportsLoading" role="status">{{ $t('competition.loading_sports') }}</p>
+      <p v-if="sportsLoading" aria-live="polite" aria-atomic="true">
+        {{ $t('competition.loading_sports') }}
+      </p>
       <div v-if="sportsError" role="alert">
         {{ $t('competition.sports_error') }}
         <q-btn flat :label="$t('retry')" @click="loadSports" />
@@ -26,14 +28,18 @@
       />
     </form>
     <div v-if="searched" :aria-busy="searchLoading">
-      <p v-if="searchLoading" role="status">{{ $t('athlete_page.loading') }}</p>
+      <p v-if="searchLoading" aria-live="polite" aria-atomic="true">
+        {{ $t('athlete_page.loading') }}
+      </p>
       <div v-else-if="searchError" role="alert">
         {{ $t('error_loading') }}
         <q-btn flat :label="$t('retry')" @click="loadAthletes" />
       </div>
-      <p v-else-if="athletes.length === 0" role="status">{{ $t('athlete_page.empty') }}</p>
+      <p v-else-if="athletes.length === 0" aria-live="polite" aria-atomic="true">
+        {{ $t('athlete_page.empty') }}
+      </p>
       <template v-else>
-        <p role="status">{{ $t('stats.count', { count }) }}</p>
+        <p aria-live="polite" aria-atomic="true">{{ $t('stats.count', { count }) }}</p>
         <ul>
           <li v-for="athlete in athletes" :key="athlete.id">
             <q-btn
@@ -53,7 +59,7 @@
         </ul>
         <div v-if="count > pageSize" class="row q-gutter-sm">
           <q-btn flat :label="$t('stats.previous')" :disable="page === 1" @click="changePage(-1)" />
-          <span role="status">{{
+          <span aria-live="polite" aria-atomic="true">{{
             $t('stats.page', { page, total: Math.ceil(count / pageSize) })
           }}</span>
           <q-btn
@@ -107,8 +113,8 @@
           <li v-for="message in validationErrors" :key="message">{{ message }}</li>
         </ul>
       </div>
-      <p v-if="saved" role="status">{{ $t('contact.created') }}</p>
-      <p v-if="saving" role="status">{{ $t('contact.saving') }}</p>
+      <p v-if="saved" aria-live="polite" aria-atomic="true">{{ $t('contact.created') }}</p>
+      <p v-if="saving" aria-live="polite" aria-atomic="true">{{ $t('contact.saving') }}</p>
       <div class="row q-gutter-sm">
         <q-btn type="submit" color="primary" :disable="saving" :label="$t('contact.add')" />
         <q-btn
@@ -269,30 +275,40 @@ async function save() {
     emit('created')
   } catch (error) {
     if (request !== generation) return
-    saveError.value =
-      axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
-        ? 'contact.denied'
-        : 'contact.save_error'
-    if (axios.isAxiosError(error) && error.response?.status === 400) {
-      const data: unknown = error.response.data
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        const labels: Record<string, string> = {
-          type: 'contact.type',
-          first_name: 'results.first_name',
-          last_name: 'results.last_name',
-          email: 'contact.email',
-          phone: 'contact.phone',
-        }
-        validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
-          (Array.isArray(messages) ? messages : [messages])
-            .filter((message): message is string => typeof message === 'string')
-            .map((message) => (labels[field] ? `${t(labels[field])}: ${message}` : message)),
-        )
-      }
-    }
+    saveError.value = contactSaveError(error)
+    validationErrors.value = contactValidationErrors(error)
   } finally {
     if (request === generation) saving.value = false
   }
+}
+
+function contactSaveError(error: unknown) {
+  const denied = axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
+  return denied ? 'contact.denied' : 'contact.save_error'
+}
+
+function contactValidationErrors(error: unknown): string[] {
+  if (
+    !axios.isAxiosError(error) ||
+    error.response?.status !== 400 ||
+    !error.response.data ||
+    typeof error.response.data !== 'object' ||
+    Array.isArray(error.response.data)
+  ) {
+    return []
+  }
+  const labels: Record<string, string> = {
+    type: 'contact.type',
+    first_name: 'results.first_name',
+    last_name: 'results.last_name',
+    email: 'contact.email',
+    phone: 'contact.phone',
+  }
+  return Object.entries(error.response.data).flatMap(([field, messages]) =>
+    (Array.isArray(messages) ? messages : [messages])
+      .filter((message): message is string => typeof message === 'string')
+      .map((message) => (labels[field] ? `${t(labels[field])}: ${message}` : message)),
+  )
 }
 
 watch(

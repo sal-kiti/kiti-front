@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <h1>{{ $t('info_page.organization') }}</h1>
-    <p v-if="loading" role="status">{{ $t('info_page.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('info_page.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
@@ -9,7 +9,9 @@
     <template v-else>
       <section aria-labelledby="info-clubs">
         <h2 id="info-clubs">{{ $t('info_page.organizations_internal') }}</h2>
-        <p v-if="clubs.length === 0" role="status">{{ $t('info_page.no_organizations') }}</p>
+        <p v-if="clubs.length === 0" aria-live="polite" aria-atomic="true">
+          {{ $t('info_page.no_organizations') }}
+        </p>
         <table v-else>
           <caption class="visually-hidden">
             {{
@@ -34,7 +36,9 @@
       </section>
       <section aria-labelledby="info-external">
         <h2 id="info-external">{{ $t('info_page.organizations_external') }}</h2>
-        <p v-if="external.length === 0" role="status">{{ $t('info_page.no_organizations') }}</p>
+        <p v-if="external.length === 0" aria-live="polite" aria-atomic="true">
+          {{ $t('info_page.no_organizations') }}
+        </p>
         <table v-else>
           <caption class="visually-hidden">
             {{

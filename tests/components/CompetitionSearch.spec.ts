@@ -419,14 +419,12 @@ describe('CompetitionSearch', () => {
   it('labels date and other filter groups', async () => {
     const wrapper = mountPage()
     await flushPromises()
-    expect(wrapper.get('.date-selection').attributes('aria-labelledby')).toBe(
-      'competition-date-heading',
-    )
-    expect(wrapper.get('#competition-date-heading').text()).toBe('date')
-    expect(wrapper.get('.keyword-selection').attributes('aria-labelledby')).toBe(
+    expect(wrapper.get('.date-selection legend').attributes('id')).toBe('competition-date-heading')
+    expect(wrapper.get('.date-selection legend').text()).toBe('date')
+    expect(wrapper.get('.keyword-selection legend').attributes('id')).toBe(
       'competition-other-heading',
     )
-    expect(wrapper.get('#competition-other-heading').text()).toBe('competition.other_filters')
+    expect(wrapper.get('.keyword-selection legend').text()).toBe('competition.other_filters')
   })
 
   it('discards stale responses and displays the empty state', async () => {

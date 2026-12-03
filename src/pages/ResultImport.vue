@@ -16,7 +16,7 @@
       <q-breadcrumbs-el :label="$t('result_import.title')" />
     </q-breadcrumbs>
 
-    <p v-if="loading" role="status">{{ $t('result_import.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('result_import.loading') }}</p>
     <q-banner v-else-if="loadError" class="text-negative q-mb-md" role="alert">
       {{ $t('result_import.load_error') }}
       <template #action>
@@ -84,7 +84,7 @@
           :aria-busy="importing"
         >
           <h2 id="import-results-heading">{{ $t('result_import.results') }}</h2>
-          <p role="status">
+          <p aria-live="polite" aria-atomic="true">
             {{ $t('result_import.count', { count: importedRows.length }) }}
             <template v-if="importing">
               —
@@ -173,6 +173,7 @@ type Organization = components['schemas']['Organization']
 type CompetitionResultType = components['schemas']['CompetitionResultType']
 type ExistingResult = components['schemas']['Result']
 type Athlete = Awaited<ReturnType<typeof searchResultImportAthletes>>[number]
+type ResultPartial = NonNullable<ResultImportInput['partial']>[number]
 
 interface ImportLine {
   data: ResultImportRow
@@ -310,7 +311,7 @@ function checkRequirements(line: ImportLine, athlete: Athlete) {
 function athleteWarnings(line: ImportLine, athlete: Athlete) {
   line.athlete = athlete
   checkRequirements(line, athlete)
-  if (line.data.sport_id === undefined) line.data.sport_id = athlete.sport_id ?? ''
+  line.data.sport_id ??= athlete.sport_id ?? ''
   if (line.data.first_name && line.data.first_name !== athlete.first_name) {
     line.warnings.push(t('result_import.first_name_mismatch'))
   }
@@ -321,114 +322,202 @@ function athleteWarnings(line: ImportLine, athlete: Athlete) {
   line.data.last_name = athlete.last_name
 }
 
+type AthleteResolution = { athlete: Athlete | null; warning?: string }
+type TeamMemberRequest = {
+  sportId: string
+  firstName: string
+  lastName: string
+  organizationText: string
+  missingMessage: string
+}
+
+type AthleteSearchQuery = Parameters<typeof searchResultImportAthletes>[0]
+
+function athleteSearchQuery(
+  sportId: string,
+  firstName: string,
+  lastName: string,
+  organization: ReturnType<typeof findOrganization>[number] | undefined,
+): AthleteSearchQuery | null {
+  if (sportId) return { sport_id: sportId }
+  if (organization && firstName && lastName) {
+    return {
+      first_name: firstName,
+      last_name: lastName,
+      organization__id: organization.id,
+    }
+  }
+  return null
+}
+
+function selectAthleteMatch(
+  matches: Athlete[],
+  organization: ReturnType<typeof findOrganization>[number] | undefined,
+) {
+  return matches.length === 1 || (organization?.external && matches.length > 1) ? matches[0]! : null
+}
+
+function canCreateExternalAthlete(
+  organization: ReturnType<typeof findOrganization>[number] | undefined,
+  firstName: string,
+  lastName: string,
+) {
+  return Boolean(organization?.external && firstName && lastName)
+}
+
 async function resolveAthlete(
-  line: ImportLine,
   sportId: string,
   firstName: string,
   lastName: string,
   organizationText: string,
   request: number,
-): Promise<Athlete | null> {
+): Promise<AthleteResolution> {
   const matchingOrganizations = findOrganization(organizationText)
   const organization = matchingOrganizations.length === 1 ? matchingOrganizations[0] : undefined
-  const query = sportId
-    ? { sport_id: sportId }
-    : organization && firstName && lastName
-      ? {
-          first_name: firstName,
-          last_name: lastName,
-          organization__id: organization.id,
-        }
-      : null
-  if (!query) return null
+  const query = athleteSearchQuery(sportId, firstName, lastName, organization)
+  if (!query) return { athlete: null }
   const matches = await searchResultImportAthletes(query)
-  if (request !== generation || !canImport.value) return null
-  if (matches.length === 1 || (organization?.external && matches.length > 1)) return matches[0]!
-  if (matches.length > 1) return null
-  if (dryRun.value && organization?.external && firstName && lastName) {
-    line.warnings.push(t('result_import.external_athlete_preview_unavailable'))
+  if (request !== generation || !canImport.value) return { athlete: null }
+  const matchedAthlete = selectAthleteMatch(matches, organization)
+  if (matchedAthlete) return { athlete: matchedAthlete }
+  if (matches.length > 0) return { athlete: null }
+  const canCreateExternal = canCreateExternalAthlete(organization, firstName, lastName)
+  const warning =
+    dryRun.value && canCreateExternal
+      ? 'result_import.external_athlete_preview_unavailable'
+      : undefined
+  if (dryRun.value || !canCreateExternal || !organization) {
+    return warning ? { athlete: null, warning } : { athlete: null }
   }
-  if (!dryRun.value && organization?.external && firstName && lastName) {
-    return await createExternalAthlete({
-      first_name: firstName,
-      last_name: lastName,
-      organization: organization.id,
-    })
-  }
-  return null
+  const athlete = await createExternalAthlete({
+    first_name: firstName,
+    last_name: lastName,
+    organization: organization.id,
+  })
+  return warning ? { athlete, warning } : { athlete }
 }
 
-function parsePartialResults(line: ImportLine, payload: ResultImportInput, team: boolean) {
-  const partials: NonNullable<ResultImportInput['partial']> = []
-  for (const [key, rawValue] of Object.entries(line.data)) {
-    const [abbreviation, orderText, extra] = key.split('-')
-    if (!abbreviation || !orderText || extra !== undefined) continue
-    const type = resultTypes.value.find(
-      (item) => item.abbreviation.toLowerCase() === abbreviation.toLowerCase(),
-    )
-    if (!type) continue
-    const order = Number(orderText)
-    if (!Number.isSafeInteger(order) || order < 1) {
-      line.errors.push(t('result_import.invalid_partial_order'))
-      continue
-    }
-    const normalized = rawValue.replace(',', '.')
-    const numericValue = Number(normalized)
-    const partial: NonNullable<ResultImportInput['partial']>[number] = {
-      type: type.id,
-      order,
-      decimals: normalized.includes('.') ? normalized.split('.')[1]!.length : 0,
-      ...(normalized && Number.isFinite(numericValue)
-        ? { value: String(numericValue) }
-        : { text: rawValue }),
-    }
-    if ('value' in partial && partial.value && !team) {
-      const resultValue = Number(partial.value)
-      if (type.max_result && resultValue > Number(type.max_result)) {
-        line.errors.push(t('result_import.partial_too_high'))
-      }
-      if (type.min_result && resultValue < Number(type.min_result)) {
-        line.errors.push(t('result_import.partial_too_low'))
-      }
-    }
-    partials.push(partial)
-  }
-  payload.partial = partials
-}
-
-async function buildResult(line: ImportLine, request: number): Promise<ResultImportInput | null> {
-  const currentCompetition = competition.value
-  if (!currentCompetition) throw new Error('Competition data is unavailable')
-
-  const team =
+function isTeamLine(line: ImportLine) {
+  return (
     Boolean(line.data.team_members) ||
     ['a', 'b', 'c'].some((suffix) =>
       Boolean(line.data[`sport_id_${suffix}`] || line.data[`first_name_${suffix}`]),
     )
-  const categoryName = line.data.category
-  const category =
-    !categoryName && fileType.value === 'sius' && defaultCategory.value
-      ? categories.value.filter((item) => item.id === defaultCategory.value)
-      : categoryName
-        ? categories.value.filter((item) =>
-            line.data.wtype
-              ? item.abbreviation === `${categoryName} (${line.data.wtype})`
-              : item.abbreviation === categoryName,
-          )
-        : []
-  if (category.length !== 1) {
-    line.errors.push(
-      t(category.length ? 'result_import.category_ambiguous' : 'result_import.category_missing'),
-    )
-    return null
-  }
-  if (Boolean(category[0]!.team) !== team && (team || category[0]!.team)) {
-    line.errors.push(t('result_import.category_team_mismatch'))
+  )
+}
+
+async function resolveTeamMembers(line: ImportLine, request: number): Promise<Athlete[]> {
+  let memberRequests: TeamMemberRequest[]
+  if (line.data.team_members) {
+    const sportIds = line.data.team_members
+      .split(/[&;,]+/)
+      .map((id) => id.trim())
+      .filter(Boolean)
+    if (sportIds.length < 2) line.errors.push(t('result_import.team_min_size'))
+    memberRequests = sportIds.map((sportId) => ({
+      sportId,
+      firstName: '',
+      lastName: '',
+      organizationText: line.data.organization ?? '',
+      missingMessage: t('result_import.team_member', { sportId }),
+    }))
+  } else {
+    memberRequests = ['a', 'b', 'c'].flatMap((suffix) => {
+      const sportId = line.data[`sport_id_${suffix}`] ?? ''
+      const firstName = line.data[`first_name_${suffix}`] ?? ''
+      const lastName = line.data[`last_name_${suffix}`] ?? ''
+      if (!sportId && !firstName && !lastName) return []
+      return [
+        {
+          sportId,
+          firstName,
+          lastName,
+          organizationText: line.data[`organization_${suffix}`] || line.data.organization || '',
+          missingMessage: t('result_import.team_member_missing'),
+        },
+      ]
+    })
   }
 
-  const payload: ResultImportInput = {
-    competition: currentCompetition.id,
-    category: category[0]!.id,
+  const resolutions = await Promise.all(
+    memberRequests.map((member) =>
+      resolveAthlete(
+        member.sportId,
+        member.firstName,
+        member.lastName,
+        member.organizationText,
+        request,
+      ),
+    ),
+  )
+  const members: Athlete[] = []
+  resolutions.forEach(({ athlete, warning }, index) => {
+    if (warning) line.warnings.push(t(warning))
+    if (athlete) members.push(athlete)
+    else line.errors.push(memberRequests[index]!.missingMessage)
+  })
+  return members
+}
+
+function parsePartialResult(
+  line: ImportLine,
+  key: string,
+  rawValue: string,
+  team: boolean,
+): ResultPartial | null {
+  const [abbreviation, orderText, extra] = key.split('-')
+  if (!abbreviation || !orderText || extra !== undefined) return null
+  const type = resultTypes.value.find(
+    (item) => item.abbreviation.toLowerCase() === abbreviation.toLowerCase(),
+  )
+  if (!type) return null
+  const order = Number(orderText)
+  if (!Number.isSafeInteger(order) || order < 1) {
+    line.errors.push(t('result_import.invalid_partial_order'))
+    return null
+  }
+  const normalized = rawValue.replace(',', '.')
+  const numericValue = Number(normalized)
+  const partial: ResultPartial =
+    normalized && Number.isFinite(numericValue)
+      ? {
+          type: type.id,
+          order,
+          decimals: decimalPlaces(normalized),
+          value: String(numericValue),
+        }
+      : { type: type.id, order, decimals: decimalPlaces(normalized), text: rawValue }
+  validatePartialRange(line, type, partial, team)
+  return partial
+}
+
+function validatePartialRange(
+  line: ImportLine,
+  type: CompetitionResultType,
+  partial: ResultPartial,
+  team: boolean,
+) {
+  if (!('value' in partial) || !partial.value || team) return
+  const resultValue = Number(partial.value)
+  if (type.max_result && resultValue > Number(type.max_result)) {
+    line.errors.push(t('result_import.partial_too_high'))
+  }
+  if (type.min_result && resultValue < Number(type.min_result)) {
+    line.errors.push(t('result_import.partial_too_low'))
+  }
+}
+
+function parsePartialResults(line: ImportLine, payload: ResultImportInput, team: boolean) {
+  payload.partial = Object.entries(line.data).flatMap(([key, rawValue]) => {
+    const partial = parsePartialResult(line, key, rawValue, team)
+    return partial ? [partial] : []
+  })
+}
+
+function createResultPayload(competitionId: number, categoryId: number, team: boolean) {
+  return {
+    competition: competitionId,
+    category: categoryId,
     team,
     first_name: null,
     last_name: null,
@@ -445,94 +534,51 @@ async function buildResult(line: ImportLine, request: number): Promise<ResultImp
     public: publish.value,
     dry_run: dryRun.value,
     partial: [],
-  }
-  if (team) {
-    payload.last_name = line.data.team_name || ''
-  } else {
-    const athlete = await resolveAthlete(
-      line,
-      line.data.sport_id ?? '',
-      line.data.first_name ?? '',
-      line.data.last_name ?? '',
-      line.data.organization ?? '',
-      request,
-    )
-    if (!athlete) {
-      line.errors.push(t('result_import.athlete_not_found'))
-    } else {
-      payload.athlete = athlete.id
-      athleteWarnings(line, athlete)
-    }
-  }
+  } satisfies ResultImportInput
+}
 
-  if (team) {
-    const members: Athlete[] = []
-    if (line.data.team_members) {
-      const sportIds = line.data.team_members
-        .split(/[&;,]+/)
-        .map((id) => id.trim())
-        .filter(Boolean)
-      if (sportIds.length < 2) line.errors.push(t('result_import.team_min_size'))
-      for (const sportId of sportIds) {
-        const athlete = await resolveAthlete(
-          line,
-          sportId,
-          '',
-          '',
-          line.data.organization ?? '',
-          request,
-        )
-        if (athlete) members.push(athlete)
-        else line.errors.push(t('result_import.team_member', { sportId }))
-      }
-    } else {
-      for (const suffix of ['a', 'b', 'c']) {
-        const sportId = line.data[`sport_id_${suffix}`] ?? ''
-        const firstName = line.data[`first_name_${suffix}`] ?? ''
-        const lastName = line.data[`last_name_${suffix}`] ?? ''
-        if (!sportId && !firstName && !lastName) continue
-        const athlete = await resolveAthlete(
-          line,
-          sportId,
-          firstName,
-          lastName,
-          line.data[`organization_${suffix}`] || line.data.organization || '',
-          request,
-        )
-        if (athlete) members.push(athlete)
-        else line.errors.push(t('result_import.team_member_missing'))
-      }
-    }
-    payload.team_members = members.map((member) => member.id)
-    for (const member of members) checkRequirements(line, member)
-  }
+function decimalPlaces(value: string) {
+  const decimalIndex = value.indexOf('.')
+  return decimalIndex < 0 ? 0 : value.length - decimalIndex - 1
+}
 
-  const resultValue = line.data.result?.replace(',', '.') ?? ''
-  if (resultValue) {
-    const numericValue = Number(resultValue)
-    if (!Number.isFinite(numericValue)) {
-      line.errors.push(t('result_import.invalid_result'))
-    } else {
-      payload.result = String(numericValue)
-      payload.decimals = resultValue.includes('.') ? resultValue.split('.')[1]!.length : 0
-      const maximum = currentCompetition.type_info.max_result
-      const minimum = currentCompetition.type_info.min_result
-      if (!team && maximum && numericValue > Number(maximum)) {
-        line.errors.push(t('result_import.result_too_high'))
-      }
-      if (!team && minimum && numericValue < Number(minimum)) {
-        line.errors.push(t('result_import.result_too_low'))
-      }
-    }
-  } else if (!line.data.result_code) {
-    line.errors.push(t('result_import.result_missing'))
+function validateResultValue(
+  line: ImportLine,
+  payload: ResultImportInput,
+  team: boolean,
+  currentCompetition: Competition,
+) {
+  const rawValue = line.data.result?.replace(',', '.') ?? ''
+  if (!rawValue) {
+    if (!line.data.result_code) line.errors.push(t('result_import.result_missing'))
+    return
   }
-  if (line.data.result_code && line.data.result_code.length > 3) {
+  const value = Number(rawValue)
+  if (!Number.isFinite(value)) {
+    line.errors.push(t('result_import.invalid_result'))
+    return
+  }
+  payload.result = String(value)
+  payload.decimals = decimalPlaces(rawValue)
+  const { max_result: maximum, min_result: minimum } = currentCompetition.type_info
+  if (!team && maximum && value > Number(maximum)) {
+    line.errors.push(t('result_import.result_too_high'))
+  }
+  if (!team && minimum && value < Number(minimum)) {
+    line.errors.push(t('result_import.result_too_low'))
+  }
+}
+
+function validateResultCode(line: ImportLine, payload: ResultImportInput) {
+  const resultCode = line.data.result_code
+  if (resultCode && resultCode.length > 3) {
     line.errors.push(t('result_import.result_code_too_long'))
-  } else if (line.data.result_code) {
-    payload.result_code = line.data.result_code
+  } else if (resultCode) {
+    payload.result_code = resultCode
   }
+}
 
+function validatePositions(line: ImportLine, payload: ResultImportInput) {
   for (const [key, target] of [
     ['position', 'position'],
     ['position_pre', 'position_pre'],
@@ -541,50 +587,137 @@ async function buildResult(line: ImportLine, request: number): Promise<ResultImp
     if (!value) continue
     const number = Number(value)
     if (!Number.isSafeInteger(number)) {
-      line.errors.push(
-        t(
-          key === 'position'
-            ? 'result_import.invalid_position'
-            : 'result_import.invalid_position_pre',
-        ),
-      )
-    } else {
-      payload[target] = number
+      const errorKey =
+        key === 'position' ? 'result_import.invalid_position' : 'result_import.invalid_position_pre'
+      line.errors.push(t(errorKey))
+      continue
     }
+    payload[target] = number
   }
+}
 
-  if (line.data.elimination_category) {
-    const eliminationCategory = categories.value.filter(
-      (item) => item.abbreviation === line.data.elimination_category,
-    )
-    if (eliminationCategory.length === 1) payload.elimination_category = eliminationCategory[0]!.id
-    else line.errors.push(t('result_import.elimination_category_invalid'))
+function validateEliminationCategory(line: ImportLine, payload: ResultImportInput) {
+  if (!line.data.elimination_category) return
+  const matches = categories.value.filter(
+    (item) => item.abbreviation === line.data.elimination_category,
+  )
+  if (matches.length === 1) {
+    payload.elimination_category = matches[0]!.id
+  } else {
+    line.errors.push(t('result_import.elimination_category_invalid'))
   }
-  if (line.data.info) {
-    if (line.data.info.length > 100) line.errors.push(t('result_import.info_too_long'))
-    else payload.info = line.data.info
-  }
+}
+
+function validateOrganization(line: ImportLine, payload: ResultImportInput, team: boolean) {
   if (!line.data.organization) {
     line.errors.push(t('result_import.organization_missing'))
-  } else {
-    const organization = findOrganization(line.data.organization)
-    if (organization.length !== 1) {
-      line.errors.push(t('result_import.organization_invalid'))
-    } else {
-      payload.organization = organization[0]!.id
-      if (
-        !team &&
-        line.athlete &&
-        organization[0]!.id !== line.athlete.organization &&
-        !line.athlete.additional_organizations?.includes(organization[0]!.id)
-      ) {
-        line.warnings.push(t('result_import.organization_mismatch'))
-      }
-    }
+    return
   }
+  const matches = findOrganization(line.data.organization)
+  if (matches.length !== 1) {
+    line.errors.push(t('result_import.organization_invalid'))
+    return
+  }
+  const organization = matches[0]!
+  payload.organization = organization.id
+  if (
+    !team &&
+    line.athlete &&
+    organization.id !== line.athlete.organization &&
+    !line.athlete.additional_organizations?.includes(organization.id)
+  ) {
+    line.warnings.push(t('result_import.organization_mismatch'))
+  }
+}
+
+function importCategory(line: ImportLine, team: boolean) {
+  const category = findCategory(line.data.category, line.data.wtype)
+  if (category.length !== 1) {
+    const errorKey = category.length
+      ? 'result_import.category_ambiguous'
+      : 'result_import.category_missing'
+    line.errors.push(t(errorKey))
+    return null
+  }
+  const selectedCategory = category[0]!
+  if (Boolean(selectedCategory.team) !== team && (team || selectedCategory.team)) {
+    line.errors.push(t('result_import.category_team_mismatch'))
+  }
+  return selectedCategory
+}
+
+async function addTeamMembers(line: ImportLine, payload: ResultImportInput, request: number) {
+  payload.last_name = line.data.team_name || ''
+  const members = await resolveTeamMembers(line, request)
+  payload.team_members = members.map((member) => member.id)
+  for (const member of members) checkRequirements(line, member)
+}
+
+async function addIndividualAthlete(line: ImportLine, payload: ResultImportInput, request: number) {
+  const resolution = await resolveAthlete(
+    line.data.sport_id ?? '',
+    line.data.first_name ?? '',
+    line.data.last_name ?? '',
+    line.data.organization ?? '',
+    request,
+  )
+  if (resolution.warning) line.warnings.push(t(resolution.warning))
+  if (!resolution.athlete) {
+    line.errors.push(t('result_import.athlete_not_found'))
+    return
+  }
+  payload.athlete = resolution.athlete.id
+  athleteWarnings(line, resolution.athlete)
+}
+
+function validateResultDetails(
+  line: ImportLine,
+  payload: ResultImportInput,
+  team: boolean,
+  currentCompetition: Competition,
+) {
+  validateResultValue(line, payload, team, currentCompetition)
+  validateResultCode(line, payload)
+  validatePositions(line, payload)
+  validateEliminationCategory(line, payload)
+  validateInfo(line, payload)
+  validateOrganization(line, payload, team)
   parsePartialResults(line, payload, team)
-  if (line.errors.length) return null
-  return payload
+}
+
+function validateInfo(line: ImportLine, payload: ResultImportInput) {
+  const info = line.data.info
+  if (!info) return
+  if (info.length > 100) {
+    line.errors.push(t('result_import.info_too_long'))
+    return
+  }
+  payload.info = info
+}
+
+async function buildResult(line: ImportLine, request: number): Promise<ResultImportInput | null> {
+  const currentCompetition = competition.value
+  if (!currentCompetition) throw new Error('Competition data is unavailable')
+  const team = isTeamLine(line)
+  const selectedCategory = importCategory(line, team)
+  if (!selectedCategory) return null
+  const payload = createResultPayload(currentCompetition.id, selectedCategory.id, team)
+  if (team) {
+    await addTeamMembers(line, payload, request)
+  } else {
+    await addIndividualAthlete(line, payload, request)
+  }
+  validateResultDetails(line, payload, team, currentCompetition)
+  return line.errors.length ? null : payload
+}
+
+function findCategory(categoryName: string | undefined, weaponType: string | undefined) {
+  if (!categoryName && fileType.value === 'sius' && defaultCategory.value) {
+    return categories.value.filter((item) => item.id === defaultCategory.value)
+  }
+  if (!categoryName) return []
+  const abbreviation = weaponType ? `${categoryName} (${weaponType})` : categoryName
+  return categories.value.filter((item) => item.abbreviation === abbreviation)
 }
 
 function apiErrorMessages(error: unknown): string[] {
@@ -643,6 +776,40 @@ async function processLine(line: ImportLine, request: number) {
   }
 }
 
+function processImportRows(rows: ImportLine[], request: number) {
+  return rows.reduce(
+    (previous, row) =>
+      previous.then(async () => {
+        if (request !== generation || !canImport.value) return
+        await processLine(row, request)
+        if (request !== generation || !canImport.value) return
+        processed.value++
+      }),
+    Promise.resolve(),
+  )
+}
+
+async function readImportRows() {
+  if (props.sourceRows) return props.sourceRows
+  const selectedFile = file.value
+  if (!selectedFile) return
+  const filename = selectedFile.name.toLowerCase()
+  const validFile =
+    fileType.value === 'sius'
+      ? filename.endsWith('.csv')
+      : ['.csv', '.xls', '.xlsx', '.ods'].some((extension) => filename.endsWith(extension))
+  if (!validFile) {
+    fileError.value =
+      fileType.value === 'sius' ? 'result_import.invalid_sius_file' : 'result_import.invalid_file'
+    return
+  }
+  if (fileType.value === 'sius') return readSiusFile(selectedFile)
+  return readSpreadsheetFile(
+    selectedFile,
+    resultTypes.value.map((type) => type.abbreviation),
+  )
+}
+
 async function importFile() {
   if ((!file.value && !props.sourceRows) || importing.value || !canImport.value) return
   const request = generation
@@ -651,30 +818,10 @@ async function importFile() {
   processed.value = 0
   importing.value = true
   try {
-    let rows = props.sourceRows
-    if (!rows && file.value) {
-      const filename = file.value.name.toLowerCase()
-      const validFile =
-        fileType.value === 'sius'
-          ? filename.endsWith('.csv')
-          : ['.csv', '.xls', '.xlsx', '.ods'].some((extension) => filename.endsWith(extension))
-      if (!validFile) {
-        fileError.value =
-          fileType.value === 'sius'
-            ? 'result_import.invalid_sius_file'
-            : 'result_import.invalid_file'
-        return
-      }
-      rows =
-        fileType.value === 'sius'
-          ? await readSiusFile(file.value)
-          : await readSpreadsheetFile(
-              file.value,
-              resultTypes.value.map((type) => type.abbreviation),
-            )
-    }
+    const rows = await readImportRows()
     if (request !== generation || !canImport.value) return
-    if (!rows?.length) {
+    if (!rows) return
+    if (!rows.length) {
       fileError.value = 'result_import.no_rows'
       return
     }
@@ -684,12 +831,8 @@ async function importFile() {
       errors: [],
       warnings: [],
     }))
-    for (const row of importedRows.value) {
-      if (request !== generation || !canImport.value) return
-      await processLine(row, request)
-      if (request !== generation || !canImport.value) return
-      processed.value++
-    }
+    await processImportRows(importedRows.value, request)
+    if (request !== generation || !canImport.value) return
     finished.value = true
   } catch {
     fileError.value = 'result_import.file_read_error'

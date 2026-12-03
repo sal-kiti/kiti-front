@@ -201,14 +201,14 @@ describe('EventContacts', () => {
     await flushPromises()
     await wrapper.get('[aria-label="contact.remove_named"]').trigger('click')
     expect(deleteContact).not.toHaveBeenCalled()
-    await wrapper.find('[role="group"] button').trigger('click')
+    await wrapper.find('fieldset.native-fieldset button').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('contact.remove_error')
-    await wrapper.find('[role="group"] button').trigger('click')
+    await wrapper.find('fieldset.native-fieldset button').trigger('click')
     await flushPromises()
     expect(deleteContact).toHaveBeenCalledWith(1)
     expect(getContacts).toHaveBeenCalledTimes(2)
-    expect(wrapper.find('[role="group"]').exists()).toBe(false)
+    expect(wrapper.find('fieldset.native-fieldset').exists()).toBe(false)
   })
 
   it('reports and retries organization permission loading', async () => {

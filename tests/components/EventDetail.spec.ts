@@ -97,7 +97,7 @@ describe('EventDetail.vue', () => {
     mockGetEvent.mockImplementation(() => new Promise(() => {}))
     const wrapper = mountComponent()
     expect(wrapper.findComponent({ name: 'QInnerLoading' }).props('showing')).toBe(true)
-    expect(wrapper.get('[role="status"]').text()).toBe('event.loading_detail')
+    expect(wrapper.get('[aria-live="polite"]').text()).toBe('event.loading_detail')
   })
 
   it('hides spinner and renders event name on success', async () => {

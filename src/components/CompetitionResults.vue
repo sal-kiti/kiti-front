@@ -6,7 +6,7 @@
     <div class="bg-secondary q-mb-md">
       <h2 id="results-heading" class="heading-background">{{ $t('results.title') }}</h2>
     </div>
-    <p v-if="loading" role="status">{{ $t('results.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('results.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t(error === 'layout' ? 'results.layout_error' : 'results.error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadResults" /></template>
@@ -15,10 +15,12 @@
       <q-banner v-if="actionError" class="text-negative q-mb-md" role="alert">
         {{ $t('results.action_error') }}
       </q-banner>
-      <p v-if="bulkUpdating || updatingIds.length > 0" role="status">
+      <p v-if="bulkUpdating || updatingIds.length > 0" aria-live="polite" aria-atomic="true">
         {{ $t('results.updating') }}
       </p>
-      <p v-if="displayGroups.length === 0" role="status">{{ $t('results.empty') }}</p>
+      <p v-if="displayGroups.length === 0" aria-live="polite" aria-atomic="true">
+        {{ $t('results.empty') }}
+      </p>
       <template v-else>
         <p>{{ $t('results.layout_notice') }}</p>
         <div v-if="canModifyResults" class="row q-gutter-sm q-mb-md">
@@ -51,16 +53,14 @@
                   >
                     {{ columnLabel(column) }}
                   </th>
+                  <th v-if="!block.columns.some((column) => column.name === 'detail')" scope="col">
+                    {{ $t('results.details') }}
+                  </th>
                   <th v-if="canModifyResults" scope="col">{{ $t('results.actions') }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="result in block.results"
-                  :key="result.id"
-                  class="result-row"
-                  @click="selected = result"
-                >
+                <tr v-for="result in block.results" :key="result.id" class="result-row">
                   <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
                     <template v-if="column.name === 'athlete'">
                       <span v-if="result.team">{{ $t('results.team') }}: </span
@@ -114,6 +114,17 @@
                     >
                       {{ cellValue(result, extra.name) }}
                     </div>
+                  </td>
+                  <td v-if="!block.columns.some((column) => column.name === 'detail')">
+                    <q-btn
+                      flat
+                      dense
+                      no-caps
+                      color="primary"
+                      :label="$t('results.details')"
+                      :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
+                      @click="selected = result"
+                    />
                   </td>
                   <td v-if="canModifyResults" class="result-actions">
                     <q-btn
@@ -295,7 +306,7 @@ const groups = computed(() => {
   }
   return [...grouped].map(([name, items]) => ({
     name,
-    results: items.sort(
+    results: items.toSorted(
       (a, b) =>
         Number(!!a.team) - Number(!!b.team) || (a.position ?? Infinity) - (b.position ?? Infinity),
     ),
@@ -356,14 +367,7 @@ function blocksForGroup(items: CompetitionResult[]) {
       !items.some((item) => item.partial.some((p) => p.type.abbreviation.includes(block.name)))
     )
       return []
-    const positionKey =
-      props.sportId === 5 ||
-      props.sportId === 9 ||
-      (block.label === 'preliminary' && blocks.length > 1)
-        ? 'position_pre'
-        : block.label === 'preliminary' || block.label === 'final' || !block.label
-          ? 'position'
-          : block.label
+    const positionKey = positionKeyForBlock(block, blocks.length, props.sportId)
     const position = (item: CompetitionResult) => {
       if (positionKey === 'position' || positionKey === 'position_pre') {
         const value = item[positionKey]
@@ -375,7 +379,7 @@ function blocksForGroup(items: CompetitionResult[]) {
       const numeric = Number(value)
       return value && Number.isFinite(numeric) ? numeric : null
     }
-    const sorted = [...items].sort((a, b) => {
+    const sorted = items.toSorted((a, b) => {
       const left = position(a)
       const right = position(b)
       return (left ?? Infinity) - (right ?? Infinity)
@@ -404,7 +408,7 @@ function blocksForGroup(items: CompetitionResult[]) {
     )
     const extra = blockFields
       .filter((field) => field.row > 1 && field.name.includes('-'))
-      .sort((a, b) => a.row - b.row)
+      .toSorted((a, b) => a.row - b.row)
     if (
       rows.some((item) => item.elimination_category && item.elimination_category !== item.category)
     ) {
@@ -433,7 +437,7 @@ const detailSections = computed(() => {
       label: block.label,
       rows: fields
         .filter((field) => field.block === index + 1 && field.order)
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+        .toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     }))
     .filter((section) => section.rows.length > 0)
 })
@@ -470,6 +474,16 @@ async function loadResults() {
   } finally {
     if (request === generation) loading.value = false
   }
+}
+
+function positionKeyForBlock(block: Layout, blockCount: number, sportId: number | null) {
+  if (sportId === 5 || sportId === 9 || (block.label === 'preliminary' && blockCount > 1)) {
+    return 'position_pre'
+  }
+  if (block.label === 'preliminary' || block.label === 'final' || !block.label) {
+    return 'position'
+  }
+  return block.label
 }
 
 async function updateResult(
@@ -512,9 +526,7 @@ async function updateAll(
   bulkUpdating.value = true
   actionError.value = false
   try {
-    for (const result of items) {
-      await updateResult(result, field, value, false)
-    }
+    await Promise.all(items.map((result) => updateResult(result, field, value, false)))
   } finally {
     bulkUpdating.value = false
   }

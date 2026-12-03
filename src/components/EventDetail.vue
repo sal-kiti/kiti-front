@@ -8,7 +8,7 @@
     <q-inner-loading :showing="loading">
       <q-spinner />
     </q-inner-loading>
-    <p v-if="loading" role="status">{{ $t('event.loading_detail') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('event.loading_detail') }}</p>
 
     <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t(error) }}
@@ -124,7 +124,7 @@ function showUnknownLoadError() {
 async function loadEvent(preserveEvent = false) {
   const request = ++generation
   const routeId = route.params.id
-  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : NaN
+  const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : Number.NaN
   if (!preserveEvent) event.value = null
   error.value = null
   retryable.value = false
@@ -204,8 +204,7 @@ const canManageStatus = computed(() => {
 
 async function handleEventUpdate(updated: EventPatch) {
   if (
-    !event.value ||
-    updated.id !== event.value.id ||
+    updated.id !== event.value?.id ||
     !canManageStatus.value ||
     !app.editMode ||
     saving.value ||

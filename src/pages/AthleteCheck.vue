@@ -35,8 +35,8 @@
       {{ $t('tools.check_failed') }}
     </q-banner>
     <template v-if="rows.length > 0">
-      <p role="status">{{ $t('tools.count', { count: rows.length }) }}</p>
-      <div class="table-scroll" role="region" tabindex="0" :aria-label="$t('tools.athlete_check')">
+      <p aria-live="polite" aria-atomic="true">{{ $t('tools.count', { count: rows.length }) }}</p>
+      <section class="table-scroll" :aria-label="$t('tools.athlete_check')">
         <table>
           <caption class="visually-hidden">
             {{
@@ -68,7 +68,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <q-btn
         class="q-mt-md"
         outline

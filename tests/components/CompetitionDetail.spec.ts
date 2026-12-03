@@ -391,7 +391,7 @@ describe('CompetitionDetail', () => {
 
   it('shows loading and then competition information with a link to the event', async () => {
     const wrapper = mountPage()
-    expect(wrapper.get('[role="status"]').text()).toBe('competition.loading_detail')
+    expect(wrapper.get('[aria-live="polite"]').text()).toBe('competition.loading_detail')
     await flushPromises()
     expect(getCompetition).toHaveBeenCalledWith(1)
     expect(wrapper.text()).toContain('Test competition')

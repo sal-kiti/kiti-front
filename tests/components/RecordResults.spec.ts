@@ -97,7 +97,9 @@ describe('RecordResults', () => {
       'record_page.historical',
     ])
     expect(wrapper.find('a[href="/athletes/1"]').text()).toBe('Ada Example')
-    expect(wrapper.find('a[href="/competitions/7"]').text()).toBe('Cup')
+    expect(wrapper.findAll('a[href="/competitions/7"]').some((link) => link.text() === 'Cup')).toBe(
+      true,
+    )
   })
 
   it('shows teams and links their members', async () => {
@@ -118,12 +120,12 @@ describe('RecordResults', () => {
     expect(wrapper.find('a[href="/athletes/5"]').text()).toBe('Lee Roe')
   })
 
-  it('opens the competition when a row is clicked', async () => {
+  it('opens the competition through its link', async () => {
     const push = vi.spyOn(router, 'push').mockResolvedValue(undefined)
     getRecords.mockResolvedValue([row(1)])
     const wrapper = mountResults()
     await flushPromises()
-    await wrapper.find('tbody tr').trigger('click')
+    await wrapper.find('a[href="/competitions/7"]').trigger('click')
     expect(push).toHaveBeenCalledWith({ name: 'competition-details', params: { id: 7 } })
     push.mockRestore()
   })

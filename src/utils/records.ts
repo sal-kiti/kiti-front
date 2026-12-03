@@ -102,9 +102,9 @@ export function groupByType(rows: RecordRow[]): RecordGroup[] {
   return [...groups.values()]
     .map((group) => ({
       ...group,
-      rows: group.rows.sort((a, b) => a.category.localeCompare(b.category)),
+      rows: group.rows.toSorted((a, b) => a.category.localeCompare(b.category)),
     }))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .toSorted((a, b) => a.name.localeCompare(b.name))
 }
 
 /** Partial result records show the partial value instead of the total. */

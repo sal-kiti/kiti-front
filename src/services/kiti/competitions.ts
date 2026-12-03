@@ -57,19 +57,29 @@ export async function getAllReferenceItems<T>(
   endpoint: string,
   params: Record<string, string | number | boolean> = {},
 ): Promise<T[]> {
-  const items: T[] = []
   const limit = 500
-  let count: number
-  do {
-    const { data } = await api.get<{ count: number; results: T[] }>(endpoint, {
-      params: { ...params, limit, offset: items.length },
-    })
-    count = data.count
-    if (data.results.length === 0 && items.length < count) {
-      throw new Error(`Incomplete pagination for ${endpoint}`)
-    }
-    items.push(...data.results)
-  } while (items.length < count)
+  const { data: firstPage } = await api.get<{ count: number; results: T[] }>(endpoint, {
+    params: { ...params, limit, offset: 0 },
+  })
+  if (firstPage.results.length === 0 && firstPage.count > 0) {
+    throw new Error(`Incomplete pagination for ${endpoint}`)
+  }
+  const pageSize = firstPage.results.length
+  const pageCount = pageSize ? Math.ceil(firstPage.count / pageSize) : 0
+  const offsets = Array.from(
+    { length: Math.max(pageCount - 1, 0) },
+    (_, index) => (index + 1) * pageSize,
+  )
+  const pages = await Promise.all(
+    offsets.map(async (offset) => {
+      const { data } = await api.get<{ count: number; results: T[] }>(endpoint, {
+        params: { ...params, limit, offset },
+      })
+      return data.results
+    }),
+  )
+  const items = [...firstPage.results, ...pages.flat()]
+  if (items.length < firstPage.count) throw new Error(`Incomplete pagination for ${endpoint}`)
   return items
 }
 

@@ -1,16 +1,19 @@
 <template>
   <q-page padding>
     <h1>{{ $t('info_page.judges') }}</h1>
-    <p v-if="sports.loading.value" role="status">{{ $t('competition.loading_sports') }}</p>
+    <p v-if="sports.loading.value" aria-live="polite" aria-atomic="true">
+      {{ $t('competition.loading_sports') }}
+    </p>
     <q-banner v-else-if="sports.error.value" class="text-negative q-mb-md" role="alert">
       {{ $t('competition.sports_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="sports.load" /></template>
     </q-banner>
-    <p v-else-if="sports.items.value.length === 0" role="status">
+    <p v-else-if="sports.items.value.length === 0" aria-live="polite" aria-atomic="true">
       {{ $t('competition.sports_empty') }}
     </p>
 
-    <div class="sport-selection" role="group" :aria-label="$t('competition.sport')">
+    <fieldset class="native-fieldset sport-selection">
+      <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
       <q-btn
         v-for="item in sports.items.value"
         :key="item.id"
@@ -22,9 +25,11 @@
         :label="item.name"
         @click="selectSport(item.id)"
       />
-    </div>
+    </fieldset>
 
-    <p v-if="sport === null" role="status">{{ $t('info_page.select_judge_sport') }}</p>
+    <p v-if="sport === null" aria-live="polite" aria-atomic="true">
+      {{ $t('info_page.select_judge_sport') }}
+    </p>
     <template v-else>
       <q-banner v-if="error" class="text-negative q-mb-md" role="alert">
         {{ $t('info_page.judges_error') }}
@@ -32,17 +37,15 @@
           <q-btn flat :label="$t('retry')" @click="loadAthletes" />
         </template>
       </q-banner>
-      <p v-else-if="loading" role="status">{{ $t('info_page.loading_judges') }}</p>
+      <p v-else-if="loading" aria-live="polite" aria-atomic="true">
+        {{ $t('info_page.loading_judges') }}
+      </p>
       <template v-else>
         <p>{{ $t('info_page.judges_count', { count }) }}</p>
-        <p v-if="athletes.length === 0" role="status">{{ $t('info_page.no_judges') }}</p>
-        <div
-          v-else
-          class="table-scroll"
-          role="region"
-          tabindex="0"
-          :aria-label="$t('info_page.judges')"
-        >
+        <p v-if="athletes.length === 0" aria-live="polite" aria-atomic="true">
+          {{ $t('info_page.no_judges') }}
+        </p>
+        <section v-else class="table-scroll" :aria-label="$t('info_page.judges')">
           <table>
             <caption class="visually-hidden">
               {{
@@ -58,18 +61,12 @@
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="athlete in athletes"
-                :key="athlete.id"
-                class="clickable-row"
-                @click="openAthlete(athlete.id)"
-              >
+              <tr v-for="athlete in athletes" :key="athlete.id">
                 <td>{{ athlete.sport_id }}</td>
                 <td>
                   <router-link
                     class="internal-link"
                     :to="{ name: 'athlete-details', params: { id: athlete.id } }"
-                    @click.stop
                   >
                     {{ athlete.first_name }} {{ athlete.last_name }}
                   </router-link>
@@ -79,7 +76,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
         <q-pagination
           v-if="numPages > 1"
           :model-value="page"
@@ -114,11 +111,11 @@ const error = ref(false)
 let generation = 0
 
 const sport = computed(() => {
-  const value = typeof route.query.sport === 'string' ? Number(route.query.sport) : NaN
+  const value = typeof route.query.sport === 'string' ? Number(route.query.sport) : Number.NaN
   return Number.isSafeInteger(value) && value > 0 ? value : null
 })
 const page = computed(() => {
-  const value = typeof route.query.page === 'string' ? Number(route.query.page) : NaN
+  const value = typeof route.query.page === 'string' ? Number(route.query.page) : Number.NaN
   return Number.isSafeInteger(value) && value > 0 ? value : 1
 })
 
@@ -131,10 +128,6 @@ function merits(athlete: Athlete) {
 
 function selectSport(id: number) {
   if (id !== sport.value) void router.push({ query: { sport: String(id) } })
-}
-
-function openAthlete(id: number) {
-  void router.push({ name: 'athlete-details', params: { id } })
 }
 
 function selectPage(value: number) {
@@ -206,11 +199,5 @@ td {
   text-align: left;
   padding: 0.4rem 0.6rem;
   border-bottom: 1px solid currentColor;
-}
-.clickable-row {
-  cursor: pointer;
-}
-.clickable-row:hover {
-  background: rgb(128 128 128 / 12%);
 }
 </style>

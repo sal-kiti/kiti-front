@@ -7,7 +7,9 @@
       {{ $t('athlete_import.permission_denied') }}
     </q-banner>
     <template v-else>
-      <p v-if="loadingOrganizations" role="status">{{ $t('athlete_import.loading') }}</p>
+      <p v-if="loadingOrganizations" aria-live="polite" aria-atomic="true">
+        {{ $t('athlete_import.loading') }}
+      </p>
       <q-banner v-else-if="loadError" class="text-negative q-my-md" role="alert">
         {{ $t('athlete_import.load_error') }}
         <template #action><q-btn flat :label="$t('retry')" @click="loadOrganizations" /></template>
@@ -34,20 +36,15 @@
         </div>
       </form>
 
-      <section v-if="rows.length" aria-labelledby="athlete-import-results">
+      <section v-if="rows.length">
         <h2 id="athlete-import-results">{{ $t('athlete_import.results') }}</h2>
-        <p role="status">
+        <p aria-live="polite" aria-atomic="true">
           {{ $t('athlete_import.count', { count: rows.length }) }}
           <template v-if="importing">
             — {{ $t('athlete_import.progress', { current: processed, total: rows.length }) }}
           </template>
         </p>
-        <div
-          class="table-scroll"
-          role="region"
-          tabindex="0"
-          :aria-label="$t('athlete_import.results')"
-        >
+        <section class="table-scroll" aria-labelledby="athlete-import-results">
           <table>
             <caption class="visually-hidden">
               {{
@@ -89,7 +86,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
         <q-btn
           v-if="finished"
           class="q-mt-md"
@@ -203,6 +200,18 @@ async function processLine(line: ImportLine) {
   }
 }
 
+function processLines(lines: ImportLine[], request: number) {
+  return lines.reduce(
+    (previous, line) =>
+      previous.then(async () => {
+        if (request !== generation) return
+        await processLine(line)
+        if (request === generation) processed.value++
+      }),
+    Promise.resolve(),
+  )
+}
+
 async function importFile() {
   if (!file.value) return
   const request = ++generation
@@ -223,11 +232,8 @@ async function importFile() {
       errors: [],
       warnings: [],
     }))
-    for (const line of rows.value) {
-      if (request !== generation) return
-      await processLine(line)
-      processed.value++
-    }
+    await processLines(rows.value, request)
+    if (request !== generation) return
     finished.value = true
   } catch {
     fileError.value = 'athlete_import.file_read_error'

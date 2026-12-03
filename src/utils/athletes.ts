@@ -48,16 +48,21 @@ export function personalBests(results: AthleteResult[]): AthleteResult[] {
 
 /** Currently valid records; partial result records show the partial value. */
 export function activeRecords(results: AthleteResult[]): AthleteRecord[] {
-  const records: AthleteRecord[] = []
-  for (const item of results) {
-    for (const record of item.record) {
-      if (record.date_end !== null) continue
-      const partial = record.partial_result
-        ? item.partial.find((part) => part.id === record.partial_result)
-        : undefined
-      if (record.partial_result && !partial) continue
-      const suffix = partial ? ` - ${partial.type.name}` : ''
-      records.push({
+  return results
+    .flatMap(recordsForAthlete)
+    .toSorted((a, b) => a.typeAbbreviation.localeCompare(b.typeAbbreviation))
+}
+
+function recordsForAthlete(item: AthleteResult): AthleteRecord[] {
+  return item.record.flatMap((record) => {
+    if (record.date_end !== null) return []
+    const partial = record.partial_result
+      ? item.partial.find((part) => part.id === record.partial_result)
+      : undefined
+    if (record.partial_result && !partial) return []
+    const suffix = partial ? ` - ${partial.type.name}` : ''
+    return [
+      {
         key: `${item.id}-${record.id}`,
         competitionId: item.competition.id,
         level: record.level,
@@ -69,8 +74,7 @@ export function activeRecords(results: AthleteResult[]): AthleteRecord[] {
           : formatAthleteResult(item),
         numericResult: numericSortValue(partial ? partial.value : item.result),
         date: item.competition.date_start,
-      })
-    }
-  }
-  return records.sort((a, b) => a.typeAbbreviation.localeCompare(b.typeAbbreviation))
+      },
+    ]
+  })
 }

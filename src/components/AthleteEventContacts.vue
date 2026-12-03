@@ -2,24 +2,33 @@
   <section aria-labelledby="athlete-contacts-heading" :aria-busy="loading">
     <h2 id="athlete-contacts-heading">{{ $t('contact.title') }}</h2>
     <p>{{ $t('contact.visibility') }}</p>
-    <p v-if="loading" role="status">{{ $t('contact.loading') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('contact.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
     </q-banner>
-    <p v-else-if="contacts.length === 0" role="status">{{ $t('contact.empty') }}</p>
+    <p v-else-if="contacts.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('contact.empty') }}
+    </p>
     <div v-else class="contacts-table">
       <table>
         <thead>
           <tr>
-            <SortableTableHeader
+            <th
               v-for="column in columns"
               :key="column.key"
-              :label="$t(column.label, 1)"
-              :active="sortKey === column.key"
-              :descending="descending"
-              @sort="toggle(column.key)"
-            />
+              scope="col"
+              :aria-sort="
+                sortKey === column.key ? (descending ? 'descending' : 'ascending') : undefined
+              "
+            >
+              <button type="button" class="sort-button" @click="toggle(column.key)">
+                {{ $t(column.label, 1) }}
+                <span aria-hidden="true">{{
+                  sortKey === column.key ? (descending ? '▼' : '▲') : '↕'
+                }}</span>
+              </button>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -44,7 +53,6 @@ import { useI18n } from 'vue-i18n'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 import { useTableSort } from '@/composables/useTableSort'
-import SortableTableHeader from '@/components/SortableTableHeader.vue'
 
 const props = defineProps<{ athleteId: number }>()
 const { locale } = useI18n()

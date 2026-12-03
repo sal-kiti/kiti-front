@@ -7,7 +7,7 @@
         <li v-for="message in validationErrors" :key="message">{{ message }}</li>
       </ul>
     </q-banner>
-    <p v-if="savedId !== null" role="status">
+    <p v-if="savedId !== null" aria-live="polite" aria-atomic="true">
       {{ $t('stats.saved') }}
       <router-link :to="{ name: 'statistics-links', params: { id: savedId } }">
         {{ $t('stats.saved_links') }}
@@ -27,7 +27,7 @@
         outlined
       />
       <q-btn type="submit" color="primary" :disable="saving" :label="$t('stats.save')" />
-      <span v-if="saving" role="status">{{ $t('stats.saving') }}</span>
+      <span v-if="saving" aria-live="polite" aria-atomic="true">{{ $t('stats.saving') }}</span>
     </form>
   </section>
 </template>
@@ -53,6 +53,30 @@ const savedId = ref<number | null>(null)
 const error = ref('')
 const validationErrors = ref<string[]>([])
 
+function statisticsSaveError(err: unknown) {
+  const denied = axios.isAxiosError(err) && [401, 403].includes(err.response?.status ?? 0)
+  return denied ? 'stats.permission_denied' : 'stats.save_failed'
+}
+
+function setValidationErrors(err: unknown) {
+  if (!axios.isAxiosError(err) || err.response?.status !== 400) return
+  const data: unknown = err.response.data
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return
+  validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
+    fieldValidationMessages(field, messages),
+  )
+}
+
+async function openSavedLink() {
+  if (savedId.value === null) return
+  try {
+    await router.push({ name: 'statistics-links', params: { id: savedId.value } })
+  } catch (err) {
+    console.error('Failed to open saved statistics:', err)
+    error.value = 'stats.navigation_failed'
+  }
+}
+
 async function save() {
   if (saving.value) return
   saving.value = true
@@ -68,35 +92,21 @@ async function save() {
     })
     savedId.value = saved.id
   } catch (err) {
-    error.value =
-      axios.isAxiosError(err) && [401, 403].includes(err.response?.status ?? 0)
-        ? 'stats.permission_denied'
-        : 'stats.save_failed'
-    if (axios.isAxiosError(err) && err.response?.status === 400) {
-      const data: unknown = err.response.data
-      if (data && typeof data === 'object' && !Array.isArray(data)) {
-        validationErrors.value = Object.entries(data).flatMap(([field, messages]) =>
-          Array.isArray(messages)
-            ? messages
-                .filter((message): message is string => typeof message === 'string')
-                .map((message) => `${field}: ${message}`)
-            : typeof messages === 'string'
-              ? [`${field}: ${messages}`]
-              : [],
-        )
-      }
-    }
+    error.value = statisticsSaveError(err)
+    setValidationErrors(err)
   } finally {
     saving.value = false
   }
-  if (savedId.value !== null) {
-    try {
-      await router.push({ name: 'statistics-links', params: { id: savedId.value } })
-    } catch (err) {
-      console.error('Failed to open saved statistics:', err)
-      error.value = 'stats.navigation_failed'
-    }
+  await openSavedLink()
+}
+
+function fieldValidationMessages(field: string, messages: unknown): string[] {
+  if (Array.isArray(messages)) {
+    return messages
+      .filter((message): message is string => typeof message === 'string')
+      .map((message) => `${field}: ${message}`)
   }
+  return typeof messages === 'string' ? [`${field}: ${messages}`] : []
 }
 </script>
 

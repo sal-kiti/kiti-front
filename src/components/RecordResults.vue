@@ -4,24 +4,26 @@
     <q-banner v-if="actionError" class="text-negative q-mb-md" role="alert">
       {{ $t('record_page.action_error') }}
     </q-banner>
-    <p v-if="busy" role="status">{{ $t('record_page.saving') }}</p>
-    <p v-if="loading" role="status">{{ $t('record_page.loading') }}</p>
+    <p v-if="busy" aria-live="polite" aria-atomic="true">{{ $t('record_page.saving') }}</p>
+    <p v-if="loading" aria-live="polite" aria-atomic="true">{{ $t('record_page.loading') }}</p>
     <q-banner v-else-if="error" class="text-negative q-mb-md" role="alert">
       {{ $t('error_loading') }}
       <template #action><q-btn flat :label="$t('retry')" @click="load" /></template>
     </q-banner>
-    <p v-else-if="groups.length === 0" role="status">{{ $t('record_page.empty') }}</p>
+    <p v-else-if="groups.length === 0" aria-live="polite" aria-atomic="true">
+      {{ $t('record_page.empty') }}
+    </p>
     <template v-else>
-      <p role="status">{{ $t('record_page.count', { count: rows.length }) }}</p>
-      <div
+      <p aria-live="polite" aria-atomic="true">
+        {{ $t('record_page.count', { count: rows.length }) }}
+      </p>
+      <section
         v-for="group in groups"
         :key="group.type"
         class="record-table"
-        role="region"
-        tabindex="0"
-        :aria-label="group.name"
+        :aria-labelledby="`record-table-${group.type}`"
       >
-        <h3>{{ group.name }}</h3>
+        <h3 :id="`record-table-${group.type}`">{{ group.name }}</h3>
         <table>
           <caption class="visually-hidden">
             {{
@@ -41,17 +43,22 @@
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="row in group.rows"
-              :key="row.id"
-              class="clickable-row"
-              @click="open(row.result.competition.id)"
-            >
-              <td>{{ recordCategory(row) }}</td>
+            <tr v-for="row in group.rows" :key="row.id">
+              <td>
+                <router-link
+                  class="internal-link"
+                  :to="{
+                    name: 'competition-details',
+                    params: { id: row.result.competition.id },
+                  }"
+                >
+                  {{ recordCategory(row) }}
+                </router-link>
+              </td>
               <td>{{ recordValue(row) }}</td>
               <td>
                 {{ status(row) }}
-                <div v-if="canManage(row)" class="record-actions" @click.stop>
+                <div v-if="canManage(row)" class="record-actions">
                   <q-btn
                     v-if="!row.historical"
                     outline
@@ -151,7 +158,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </section>
     </template>
     <q-dialog v-model="deleteDialog" :persistent="busy">
       <q-card
@@ -193,7 +200,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import {
   deleteRecord,
   getRecords,
@@ -207,7 +213,6 @@ import { groupByType, recordCategory, recordValue } from '@/utils/records'
 
 const props = defineProps<{ query: RecordQuery }>()
 const { locale, t } = useI18n()
-const router = useRouter()
 const app = useAppStore()
 const rows = ref<RecordRow[]>([])
 const loading = ref(false)
@@ -249,7 +254,8 @@ function actionLabel(row: RecordRow, key: string) {
 }
 
 function adminUrl(id: number) {
-  const base = normalizeBase(import.meta.env.VITE_APP_ADMIN_URL || '/admin').replace(/\/+$/, '')
+  let base = normalizeBase(import.meta.env.VITE_APP_ADMIN_URL || '/admin')
+  while (base.endsWith('/')) base = base.slice(0, -1)
   return `${base}/results/record/${id}/change/`
 }
 
@@ -298,10 +304,6 @@ function status(row: RecordRow) {
   return row.approved ? t('record_page.approved') : t('record_page.preliminary')
 }
 
-function open(id: number) {
-  void router.push({ name: 'competition-details', params: { id } })
-}
-
 async function load() {
   const request = ++generation
   loading.value = true
@@ -346,12 +348,6 @@ td {
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid currentColor;
-}
-.clickable-row {
-  cursor: pointer;
-}
-.clickable-row:hover {
-  background: rgb(128 128 128 / 12%);
 }
 ul {
   margin: 0;

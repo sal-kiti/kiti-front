@@ -114,6 +114,36 @@ describe('AthleteImport', () => {
     expect(m.writeFile).toHaveBeenCalledWith(expect.anything(), 'debug.xlsx')
   })
 
+  it('uses a labelled semantic section for the horizontally scrollable results', async () => {
+    m.readSpreadsheetFile.mockResolvedValue([row('1')])
+    const wrapper = await mountPage()
+    await importFile(wrapper)
+
+    const results = wrapper.get('.table-scroll')
+    expect(results.element.tagName).toBe('SECTION')
+    expect(results.attributes('aria-labelledby')).toBe('athlete-import-results')
+    expect(results.attributes('tabindex')).toBeUndefined()
+  })
+
+  it('processes athlete rows sequentially', async () => {
+    m.readSpreadsheetFile.mockResolvedValue([row('1'), row('2')])
+    let resolveFirstSearch!: (value: never[]) => void
+    m.searchResultImportAthletes
+      .mockImplementationOnce(() => new Promise((resolve) => (resolveFirstSearch = resolve)))
+      .mockResolvedValue([])
+    const wrapper = await mountPage()
+    wrapper
+      .findComponent({ name: 'QFile' })
+      .vm.$emit('update:modelValue', new File(['x'], 'a.xlsx'))
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(m.searchResultImportAthletes).toHaveBeenCalledTimes(1)
+    resolveFirstSearch([])
+    await flushPromises()
+    expect(m.searchResultImportAthletes).toHaveBeenCalledTimes(2)
+  })
+
   it('shows server validation messages', async () => {
     m.readSpreadsheetFile.mockResolvedValue([row('1')])
     m.createAthlete.mockRejectedValue(
