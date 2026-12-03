@@ -68,6 +68,82 @@ describe('Records search', () => {
     cy.contains('a', 'Record cup').should('have.attr', 'href').and('include', 'competitions/7')
   })
 
+  it('sorts records by result using the table header controls', () => {
+    cy.intercept('GET', '**/api/recordlist/?*', {
+      count: 3,
+      results: [
+        {
+          id: 1,
+          type: 3,
+          category: 'W',
+          approved: true,
+          historical: false,
+          date_start: '2024-01-01',
+          partial_result: null,
+          result: {
+            athlete: { id: 1 },
+            first_name: 'Ada',
+            last_name: 'Example',
+            organization: 'ABC',
+            result: '100',
+            decimals: 0,
+            team_members: [],
+            competition: { id: 7, name: 'Record cup', type_info: { name: 'Rifle' } },
+          },
+        },
+        {
+          id: 2,
+          type: 3,
+          category: 'W',
+          approved: true,
+          historical: false,
+          date_start: '2024-01-01',
+          partial_result: null,
+          result: {
+            athlete: { id: 2 },
+            first_name: 'Bea',
+            last_name: 'Example',
+            organization: 'ABC',
+            result: '9',
+            decimals: 0,
+            team_members: [],
+            competition: { id: 7, name: 'Record cup', type_info: { name: 'Rifle' } },
+          },
+        },
+        {
+          id: 3,
+          type: 3,
+          category: 'W',
+          approved: true,
+          historical: false,
+          date_start: '2024-01-01',
+          partial_result: null,
+          result: {
+            athlete: { id: 3 },
+            first_name: 'Cy',
+            last_name: 'Example',
+            organization: 'ABC',
+            result: '40',
+            decimals: 0,
+            team_members: [],
+            competition: { id: 7, name: 'Record cup', type_info: { name: 'Rifle' } },
+          },
+        },
+      ],
+    }).as('sortedRecords')
+
+    cy.appVisit('/records?sport=1&load=1')
+    cy.wait('@sortedRecords')
+    cy.contains('th button', 'Result').click()
+    cy.get('tbody tr td:nth-child(2)').then(($cells) => {
+      expect([...$cells].map((cell) => cell.textContent?.trim())).to.deep.equal(['9', '40', '100'])
+    })
+    cy.contains('th button', 'Result').click()
+    cy.get('tbody tr td:nth-child(2)').then(($cells) => {
+      expect([...$cells].map((cell) => cell.textContent?.trim())).to.deep.equal(['100', '40', '9'])
+    })
+  })
+
   it('lets staff confirm a preliminary record in edit mode', () => {
     let approved = false
     cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
