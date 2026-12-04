@@ -120,7 +120,12 @@ describe('RecordSearch', () => {
       .find((button) => button.text() === 'record_page.show_unapproved')!
       .trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ unapproved: '1' })
+    expect(router.currentRoute.value.query).toEqual({ approved: '0' })
+    expect(wrapper.find('.results').text()).toBe('{"approved":false}')
+  })
+
+  it('opens the legacy unapproved-record URL without sport filters', async () => {
+    const { wrapper } = await mountPage('/records?approved=0')
     expect(wrapper.find('.results').text()).toBe('{"approved":false}')
   })
 })

@@ -124,7 +124,7 @@ function loadSportData() {
 
 /** Searches wait for the default level, so that shared links without a level match the form. */
 function updateSearch() {
-  if (route.query.unapproved === '1' && sport.value === null) {
+  if (route.query.approved === '0' && sport.value === null) {
     searchQuery.value = { approved: false }
     return
   }
@@ -134,7 +134,7 @@ function updateSearch() {
 }
 
 function showUnapproved() {
-  void router.push({ query: { unapproved: '1' } })
+  void router.push({ query: { approved: '0' } })
 }
 
 function applyDefaultLevel() {
