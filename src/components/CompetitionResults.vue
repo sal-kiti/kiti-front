@@ -18,6 +18,15 @@
       <p v-if="bulkUpdating || updatingIds.length > 0" aria-live="polite" aria-atomic="true">
         {{ $t('results.updating') }}
       </p>
+      <q-btn
+        v-if="canExport"
+        outline
+        no-caps
+        class="q-mb-md"
+        :label="$t('results.media_results')"
+        :disable="loading || results.length === 0"
+        @click="exportMediaResults"
+      />
       <p v-if="displayGroups.length === 0" aria-live="polite" aria-atomic="true">
         {{ $t('results.empty') }}
       </p>
@@ -50,8 +59,31 @@
                     :key="column.id"
                     scope="col"
                     :class="columnClass(column)"
+                    :aria-sort="
+                      sortState(group.name, block.id, block.sortKey).key === column.name
+                        ? sortState(group.name, block.id, block.sortKey).descending
+                          ? 'descending'
+                          : 'ascending'
+                        : 'none'
+                    "
                   >
-                    {{ columnLabel(column) }}
+                    <button
+                      type="button"
+                      class="sort-button"
+                      @click="toggleSort(group.name, block.id, block.sortKey, column.name)"
+                    >
+                      {{ columnLabel(column) }}
+                      <q-icon
+                        :name="
+                          sortState(group.name, block.id, block.sortKey).key === column.name
+                            ? sortState(group.name, block.id, block.sortKey).descending
+                              ? 'arrow_downward'
+                              : 'arrow_upward'
+                            : 'unfold_more'
+                        "
+                        aria-hidden="true"
+                      />
+                    </button>
                   </th>
                   <th v-if="!block.columns.some((column) => column.name === 'detail')" scope="col">
                     {{ $t('results.details') }}
@@ -195,13 +227,20 @@ import {
 import { getCompetitionLayout } from '@/services/kiti/competitions'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
-import { formatRecords, formatResult, partialValue, resultTitle } from '@/utils/results'
+import {
+  formatRecords,
+  formatResult,
+  mediaResults,
+  partialValue,
+  resultTitle,
+} from '@/utils/results'
 import CompetitionResultDetail from '@/components/CompetitionResultDetail.vue'
 
 const props = withDefaults(
   defineProps<{
     competitionId: number
     layoutType: number
+    competitionName?: string
     sportId?: number | null
     organizationId?: number | null
     competitionLocked?: boolean
@@ -210,6 +249,7 @@ const props = withDefaults(
   }>(),
   {
     sportId: null,
+    competitionName: '',
     organizationId: null,
     competitionLocked: false,
     areaCompetition: false,
@@ -234,6 +274,7 @@ const isStaff = computed(
     app.user.is_authenticated &&
     (app.user.is_staff || app.user.is_superuser),
 )
+const canExport = computed(() => app.userStatus === 'ready' && app.user.is_authenticated)
 const isAreaManager = computed(
   () =>
     props.areaCompetition &&
@@ -320,10 +361,14 @@ function cellValue(result: CompetitionResult, name: string): string | number {
       return result.position ? result.position % 100000 : ''
     case 'position_pre':
       return result.position_pre ?? ''
+    case 'athlete':
+      return `${result.first_name} ${result.last_name}`.trim()
     case 'organization':
       return result.organization ?? ''
     case 'result':
       return formatResult(result)
+    case 'info':
+      return result.info ?? ''
     case 'showcat':
       return result.elimination_category && result.elimination_category !== result.category
         ? (result.category ?? '')
@@ -358,7 +403,52 @@ function columnClass(column: Layout) {
   return breakpoint ? `from-${breakpoint}` : undefined
 }
 
-function blocksForGroup(items: CompetitionResult[]) {
+interface SortState {
+  key: string
+  descending: boolean
+}
+
+const sortStates = ref<Record<string, SortState>>({})
+
+function sortKey(groupName: string, blockId: number) {
+  return `${groupName}:${blockId}`
+}
+
+function sortState(groupName: string, blockId: number, defaultKey: string): SortState {
+  return (
+    sortStates.value[sortKey(groupName, blockId)] ?? {
+      key: defaultKey,
+      descending: false,
+    }
+  )
+}
+
+function toggleSort(groupName: string, blockId: number, defaultKey: string, key: string) {
+  const stateKey = sortKey(groupName, blockId)
+  const current = sortState(groupName, blockId, defaultKey)
+  sortStates.value[stateKey] = {
+    key,
+    descending: current.key === key ? !current.descending : false,
+  }
+}
+
+function compareCellValues(left: string | number, right: string | number, descending: boolean) {
+  const leftEmpty = left === ''
+  const rightEmpty = right === ''
+  if (leftEmpty || rightEmpty) return leftEmpty === rightEmpty ? 0 : leftEmpty ? 1 : -1
+  const leftNumber = typeof left === 'number' ? left : Number(left.replace(',', '.'))
+  const rightNumber = typeof right === 'number' ? right : Number(right.replace(',', '.'))
+  const comparison =
+    Number.isFinite(leftNumber) && Number.isFinite(rightNumber)
+      ? leftNumber - rightNumber
+      : new Intl.Collator(locale.value, { numeric: true, sensitivity: 'base' }).compare(
+          String(left),
+          String(right),
+        )
+  return comparison * (descending ? -1 : 1)
+}
+
+function blocksForGroup(items: CompetitionResult[], groupName: string) {
   const fields = layout.value.length ? layout.value : defaultLayout
   const blocks = fields.filter((field) => field.block === 0)
   return blocks.flatMap((block, index) => {
@@ -394,6 +484,17 @@ function blocksForGroup(items: CompetitionResult[]) {
             )
             .slice(0, block.col)
         : sorted
+    const state = sortStates.value[sortKey(groupName, block.id)]
+    if (state) {
+      rows.sort((a, b) => {
+        const comparison = compareCellValues(
+          cellValue(a, state.key),
+          cellValue(b, state.key),
+          state.descending,
+        )
+        return comparison || (a.position ?? Infinity) - (b.position ?? Infinity)
+      })
+    }
     if (rows.length === 0) return []
     const blockFields = fields.filter((field) => field.block === index + 1)
     const columns = blockFields.filter(
@@ -423,7 +524,7 @@ function blocksForGroup(items: CompetitionResult[]) {
         permissions: {},
       })
     }
-    return [{ id: block.id, columns, extra, results: rows }]
+    return [{ id: block.id, columns, extra, results: rows, sortKey: positionKey }]
   })
 }
 
@@ -444,9 +545,28 @@ const detailSections = computed(() => {
 
 const displayGroups = computed(() =>
   groups.value
-    .map((group) => ({ name: group.name, blocks: blocksForGroup(group.results) }))
+    .map((group) => ({
+      name: group.name,
+      blocks: blocksForGroup(group.results, group.name),
+    }))
     .filter((group) => group.blocks.length > 0),
 )
+
+function exportMediaResults() {
+  const text = mediaResults(
+    results.value,
+    props.competitionName,
+    props.sportId,
+    t('results.category'),
+  )
+  const blobUrl = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+  const link = document.createElement('a')
+  const safeName = props.competitionName.replace(/[\\/:*?"<>|]/g, '-')
+  link.href = blobUrl
+  link.download = `${safeName || 'results'}.txt`
+  link.click()
+  URL.revokeObjectURL(blobUrl)
+}
 
 async function loadResults() {
   const request = ++generation
@@ -557,6 +677,22 @@ onUnmounted(() => {
 }
 .result-row:hover {
   background: rgb(128 128 128 / 12%);
+}
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+.sort-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .details-link :deep(.q-btn__content) {
   text-decoration: underline;

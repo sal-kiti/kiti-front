@@ -187,14 +187,14 @@ const pagination = ref<NonNullable<QTableProps['pagination']>>({
   sortBy: null,
   descending: false,
   page: 1,
-  rowsPerPage: 10,
+  rowsPerPage: 25,
   rowsNumber: 0,
 })
 
 const getQueryParams = () => {
   const today = new Date().toISOString().slice(0, 10)
   return {
-    limit: pagination.value.rowsPerPage ?? 10,
+    limit: pagination.value.rowsPerPage ?? 25,
     page: pagination.value.page ?? 1,
     search: filter.value,
     ...(listFuture.value

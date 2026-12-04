@@ -35,6 +35,7 @@ export default {
   safety_plan: 'Safety plan',
   notes: 'Notes',
   no_notes: 'No notes',
+  change_log: 'Change log',
   event_only: 'Event only',
   include_competitions: 'Include competitions',
   categories: 'Categories',
@@ -393,6 +394,7 @@ export default {
     final: 'Finals',
     preliminary: 'Preliminary',
     unconfirmed: 'Unconfirmed',
+    media_results: 'Media results',
   },
   result_import: {
     title: 'Import results',

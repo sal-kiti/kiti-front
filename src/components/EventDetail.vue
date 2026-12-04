@@ -33,6 +33,14 @@
             :label="$t('event.edit')"
             class="q-mb-md"
           />
+          <q-btn
+            v-if="canAdmin"
+            outline
+            :href="legacyAdminUrl('event', String(event.id))"
+            :label="$t('athlete_page.admin')"
+            :aria-label="$t('athlete_page.admin_for', { name: event.name })"
+            class="q-mb-md q-ml-sm"
+          />
         </div>
       </div>
       <div class="row">
@@ -96,6 +104,7 @@ import CompetitionList from './CompetitionList.vue'
 import EventInformationBasic from './EventInformationBasic.vue'
 import EventInformationManagement from './EventInformationManagement.vue'
 import EventContacts from './EventContacts.vue'
+import { legacyAdminUrl } from '@/utils/url'
 
 type Event = components['schemas']['Event']
 
@@ -180,6 +189,14 @@ const managePermission = computed(
     (event.value.locked !== undefined ||
       event.value.safety_plan !== undefined ||
       event.value.notes !== undefined),
+)
+const canAdmin = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user?.is_authenticated === true &&
+    app.user.is_staff === true &&
+    app.editMode &&
+    event.value !== null,
 )
 const canManageStatus = computed(() => {
   const user = app.user

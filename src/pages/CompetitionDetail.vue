@@ -48,6 +48,21 @@
         :label="$t('result_import.title')"
         class="q-mb-md q-ml-sm"
       />
+      <q-btn
+        v-if="canAdmin"
+        outline
+        :href="legacyAdminUrl('competition', String(competition.id))"
+        :label="$t('athlete_page.admin')"
+        :aria-label="$t('athlete_page.admin_for', { name: competition.name })"
+        class="q-mb-md q-ml-sm"
+      />
+      <q-btn
+        v-if="canAdmin"
+        outline
+        :href="legacyAdminUrl('competition', String(competition.id), true)"
+        :label="$t('change_log')"
+        class="q-mb-md q-ml-sm"
+      />
       <div class="bg-secondary q-mb-md">
         <h2 class="heading-background">{{ $t('competition.info') }}</h2>
       </div>
@@ -159,6 +174,7 @@
       <CompetitionResults
         :competition-id="competition.id"
         :layout-type="competition.layout ?? 1"
+        :competition-name="competition.name"
         :sport-id="competition.type_info.sport ?? null"
         :organization-id="competition.organization"
         :competition-locked="competition.locked ?? false"
@@ -178,6 +194,7 @@ import EventDateRange from '@/components/EventDateRange.vue'
 import CompetitionResults from '@/components/CompetitionResults.vue'
 import { getCompetition, patchCompetitionStatus } from '@/services/kiti/competitions'
 import { useAppStore } from '@/stores/app'
+import { legacyAdminUrl } from '@/utils/url'
 
 const route = useRoute()
 const { locale } = useI18n()
@@ -190,6 +207,14 @@ const saving = ref(false)
 const saveError = ref<'competition.update_denied' | 'competition.update_failed' | null>(null)
 const canViewTrial = computed(
   () => app.userStatus === 'ready' && app.user.is_authenticated && app.user.is_staff,
+)
+const canAdmin = computed(
+  () =>
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated &&
+    app.user.is_staff &&
+    app.editMode &&
+    competition.value !== null,
 )
 const canViewStatus = computed(() => {
   const user = app.user

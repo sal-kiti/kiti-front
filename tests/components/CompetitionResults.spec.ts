@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
 import { mockUserStatus, resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
-import { staffUser } from '../fixtures/users'
+import { authenticatedUser, staffUser } from '../fixtures/users'
 import type { CompetitionResult } from '@/services/kiti/results'
 import type { components } from '@/services/kiti/schema'
 
@@ -54,6 +54,10 @@ const field = (
 })
 
 enableAutoUnmount(afterEach)
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 describe('CompetitionResults', () => {
   beforeEach(() => {
     vi.resetAllMocks()
@@ -376,6 +380,70 @@ describe('CompetitionResults', () => {
     expect(tables[1]!.text()).toContain('Winner')
   })
 
+  it('sorts configured result columns with keyboard-operable headers', async () => {
+    getLayout.mockResolvedValueOnce([
+      field(1, 0, 1, 0, 'nolimit', 'preliminary'),
+      field(2, 1, 1, 1, 'position', '#'),
+      field(3, 1, 1, 2, 'athlete'),
+    ])
+    getResults.mockResolvedValueOnce([
+      { ...result, id: 2, first_name: 'Zoe', position: 1 },
+      { ...result, id: 3, first_name: 'Ada', position: 2 },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, layoutType: 4 },
+    })
+    await flushPromises()
+    const athleteHeader = wrapper
+      .findAll('thead button')
+      .find((button) => button.text().includes('results.athlete'))
+    expect(athleteHeader).toBeDefined()
+    expect(wrapper.find('thead th[aria-sort="ascending"]').exists()).toBe(true)
+    await athleteHeader!.trigger('click')
+    expect(wrapper.findAll('tbody tr').map((row) => row.text())).toEqual(
+      expect.arrayContaining([expect.stringContaining('Ada'), expect.stringContaining('Zoe')]),
+    )
+    expect(wrapper.findAll('tbody tr')[0]!.text()).toContain('Ada')
+    expect(athleteHeader!.element.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
+    await athleteHeader!.trigger('click')
+    expect(wrapper.findAll('tbody tr')[0]!.text()).toContain('Zoe')
+    expect(athleteHeader!.element.closest('th')?.getAttribute('aria-sort')).toBe('descending')
+  })
+
+  it('downloads the authenticated media-results export', async () => {
+    setMockUser(authenticatedUser)
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:results')
+    const revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL })
+    getResults.mockResolvedValueOnce([
+      { ...result, position: 1, category: 'W (air)' },
+      {
+        ...result,
+        id: 2,
+        first_name: 'Lee',
+        last_name: 'Runner',
+        position: 2,
+        category: 'M',
+      },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, competitionName: 'Media meet' },
+    })
+    await flushPromises()
+    const exportButton = wrapper
+      .findAllComponents({ name: 'QBtn' })
+      .find((button) => button.props('label') === 'results.media_results')
+    expect(exportButton).toBeDefined()
+    await exportButton!.trigger('click')
+    const blob = createObjectURL.mock.calls[0]?.[0]
+    expect(blob).toBeInstanceOf(Blob)
+    expect(await blob!.text()).toContain('Media meet, results.category W: 1) Ada Example ABC 123,5')
+    expect(await blob!.text()).toContain('Media meet, results.category M: 2) Lee Runner ABC 123,5')
+    expect(click).toHaveBeenCalledOnce()
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:results')
+  })
+
   it('opens result details with ordered block rows and closes them', async () => {
     getLayout.mockResolvedValueOnce([
       field(1, 0, 1, 0, 'nolimit', 'preliminary'),
@@ -542,7 +610,7 @@ describe('CompetitionResults', () => {
     expect(wrapper.findAll('table')).toHaveLength(1)
     expect(wrapper.text()).toContain('Ready')
     expect(wrapper.text()).toContain('W (air)')
-    expect(wrapper.find('th.from-md').text()).toBe('Series')
+    expect(wrapper.find('th.from-md').text()).toContain('Series')
     expect(wrapper.text()).not.toContain('Final')
   })
 

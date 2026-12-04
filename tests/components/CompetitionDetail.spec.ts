@@ -69,6 +69,28 @@ describe('CompetitionDetail', () => {
     expect(editButton()).toBeUndefined()
   })
 
+  it('shows admin and change-log links only to staff in edit mode', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    const wrapper = mountPage()
+    await flushPromises()
+    const buttons = wrapper.findAllComponents({ name: 'QBtn' })
+    expect(
+      buttons.find((button) => button.props('label') === 'athlete_page.admin')?.props('href'),
+    ).toContain('/admin/results/competition/1/')
+    expect(
+      buttons.find((button) => button.props('label') === 'change_log')?.props('href'),
+    ).toContain('/admin/results/competition/1/history/')
+
+    setMockEditMode(false)
+    await wrapper.vm.$nextTick()
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .some((button) => button.props('label') === 'athlete_page.admin'),
+    ).toBe(false)
+  })
+
   it.each([
     ['anonymous', unauthenticatedUser, false, false],
     ['ordinary user', authenticatedUser, false, false],
