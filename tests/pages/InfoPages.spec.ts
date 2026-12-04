@@ -276,6 +276,55 @@ describe('InfoOrganizations', () => {
     expect(tables[1]!.text()).toContain('Abroad')
   })
 
+  it('sorts each organization table accessibly without changing initial API order', async () => {
+    m.getAllOrganizations.mockResolvedValue([
+      { id: 1, name: 'Zulu Club', abbreviation: 'Z', external: false, areas: [3] },
+      { id: 3, name: 'Alpha Club', abbreviation: 'A', external: false, areas: [] },
+      { id: 2, name: 'Beta Abroad', abbreviation: 'B', external: true, areas: [] },
+      { id: 4, name: 'Alpha Abroad', abbreviation: 'A', external: true, areas: [] },
+    ])
+    const { wrapper } = await mountPage(InfoOrganizations, '/info/organizations')
+    const tables = wrapper.findAll('table')
+    const rows = (table: (typeof tables)[number]) =>
+      table.findAll('tbody tr').map((row) => row.text())
+
+    expect(rows(tables[0]!)).toEqual(['ZZulu ClubNorth', 'AAlpha Club'])
+    expect(rows(tables[1]!)).toEqual(['BBeta Abroad', 'AAlpha Abroad'])
+
+    const internalName = tables[0]!.findAll('button').find((button) => button.text() === 'name')!
+    await internalName.trigger('click')
+    expect(internalName.element.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
+    expect(rows(tables[0]!)).toEqual(['AAlpha Club', 'ZZulu ClubNorth'])
+
+    const internalArea = tables[0]!
+      .findAll('button')
+      .find((button) => button.text() === 'info_page.area')!
+    await internalArea.trigger('click')
+    expect(rows(tables[0]!)).toEqual(['AAlpha Club', 'ZZulu ClubNorth'])
+    await internalArea.trigger('click')
+    expect(internalArea.element.closest('th')?.getAttribute('aria-sort')).toBe('descending')
+    expect(rows(tables[0]!)).toEqual(['ZZulu ClubNorth', 'AAlpha Club'])
+
+    const internalAbbreviation = tables[0]!
+      .findAll('button')
+      .find((button) => button.text() === 'info_page.abbreviation')!
+    await internalAbbreviation.trigger('click')
+    expect(rows(tables[0]!)).toEqual(['AAlpha Club', 'ZZulu ClubNorth'])
+
+    const externalName = tables[1]!.findAll('button').find((button) => button.text() === 'name')!
+    await externalName.trigger('click')
+    expect(rows(tables[1]!)).toEqual(['AAlpha Abroad', 'BBeta Abroad'])
+    await externalName.trigger('click')
+    expect(externalName.element.closest('th')?.getAttribute('aria-sort')).toBe('descending')
+    expect(rows(tables[1]!)).toEqual(['BBeta Abroad', 'AAlpha Abroad'])
+
+    const externalAbbreviation = tables[1]!
+      .findAll('button')
+      .find((button) => button.text() === 'info_page.abbreviation')!
+    await externalAbbreviation.trigger('click')
+    expect(rows(tables[1]!)).toEqual(['AAlpha Abroad', 'BBeta Abroad'])
+  })
+
   it('shows an error and retries', async () => {
     m.getAllOrganizations.mockRejectedValueOnce(new Error('x'))
     const { wrapper } = await mountPage(InfoOrganizations, '/info/organizations')
