@@ -4,8 +4,8 @@ import type { AthleteImportPayload } from '@/utils/athleteImport'
 
 type AthleteSearchQuery = NonNullable<paths['/api/athletes/']['get']['parameters']['query']>
 type CreateAthlete = Pick<
-  components['schemas']['AthleteLimited'],
-  'first_name' | 'last_name' | 'organization'
+  components['schemas']['Athlete'],
+  'first_name' | 'last_name' | 'organization' | 'gender'
 >
 
 export type Athlete = components['schemas']['AthleteLimited']

@@ -56,6 +56,21 @@ describe('Pelias client', () => {
     )
   })
 
+  it('accepts scores without optional organization or athlete identifiers', async () => {
+    vi.stubEnv('VITE_APP_PELIAS_API_URL', 'https://pelias.example/api')
+    const optionalScore = {
+      category_name: score.category_name,
+      member_firstname: score.member_firstname,
+      member_lastname: score.member_lastname,
+      percentage: score.percentage,
+      rank: score.rank,
+      club_shortname: score.club_shortname,
+    }
+    get.mockResolvedValueOnce({ data: { data: [optionalScore] } })
+
+    await expect(getPeliasScores(1, 3)).resolves.toEqual([optionalScore])
+  })
+
   it('rejects missing configuration and malformed responses', async () => {
     vi.stubEnv('VITE_APP_PELIAS_API_URL', '')
     await expect(getPeliasCompetitions(2025)).rejects.toThrow('not configured')
