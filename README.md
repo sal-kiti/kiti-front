@@ -20,10 +20,17 @@ serving as a reference, this project should provide an ideal environment for AI-
 ## Development
 
 Install dependencies with `npm ci` and start the app with `npm run dev`. Development defaults
-connect to Django at `http://localhost:8000`; configure the API, login, logout, admin, and public paths
-in `.env.development` or `.env.production` (see `.env.example`).
+connect to Django at `http://localhost:8000`; authentication routes are proxied through the frontend
+dev server so Django's root-relative `next` paths return to the SPA. Configure the API, admin, and
+public paths in `.env.development` or `.env.production` (see `.env.example`).
 Set `VITE_APP_PELIAS_API_URL` to the Pelias API base URL to enable the Pelias results importer;
 development defaults to the legacy Pelias service.
+The login and logout paths must resolve to Django's `/auth/login/` and `/auth/logout/` routes.
+The frontend sends a root-relative `next` path, which Django resolves on Django's origin; an
+absolute frontend-origin `next` is rejected by Django by default. For post-login/logout navigation
+to return to the SPA, route `VITE_APP_PUBLIC_PATH` to the frontend on Django's origin, or have
+Django explicitly allow and serve the frontend return origin. A same-origin reverse proxy must
+route those paths to the SPA, not Django's placeholder root page.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 

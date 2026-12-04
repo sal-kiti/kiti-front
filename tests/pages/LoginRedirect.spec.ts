@@ -24,7 +24,7 @@ describe('LoginRedirect.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     resetMockRoute(mockRoute)
-    setLoginPath('/auth/login')
+    setLoginPath('/auth/login/')
     mockWindowLocationReplace(locationReplace, { origin: 'http://localhost' })
   })
 
@@ -46,7 +46,7 @@ describe('LoginRedirect.vue', () => {
     mount(LoginRedirect)
     await flushPromises()
 
-    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/login?next=%2F')
+    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/login/?next=%2F')
   })
 
   it('forwards the next query parameter to login', async () => {
@@ -55,7 +55,9 @@ describe('LoginRedirect.vue', () => {
     mount(LoginRedirect)
     await flushPromises()
 
-    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/login?next=%2Fevents%2F42')
+    expect(locationReplace).toHaveBeenCalledWith(
+      'http://localhost/auth/login/?next=%2Fevents%2F42',
+    )
   })
 
   it('normalizes absolute bases without a trailing slash', async () => {

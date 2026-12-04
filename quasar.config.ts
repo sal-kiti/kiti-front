@@ -111,6 +111,12 @@ export default defineConfig((ctx) => {
     devServer: {
       // https: true,
       open: false, // opens browser window automatically
+      proxy: {
+        '/auth': {
+          target: 'http://localhost:8000',
+          changeOrigin: true,
+        },
+      },
       watch: {
         usePolling: true, // Enable polling for file changes
         interval: 100, // Polling interval in milliseconds
