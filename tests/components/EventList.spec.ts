@@ -69,7 +69,7 @@ describe('EventList.vue', () => {
     await flushPromises()
 
     expect(mockGetEvents).toHaveBeenCalledWith({
-      limit: 10,
+      limit: 25,
       page: 1,
       search: '',
       until: new Date().toISOString().slice(0, 10),
@@ -118,14 +118,14 @@ describe('EventList.vue', () => {
         sortBy: null,
         descending: false,
         page: 1,
-        rowsPerPage: 10,
+        rowsPerPage: 25,
         rowsNumber: fakeEventList.length,
       },
     })
     await flushPromises()
 
     expect(mockGetEvents).toHaveBeenLastCalledWith({
-      limit: 10,
+      limit: 25,
       page: 1,
       search: 'ranking',
       until: new Date().toISOString().slice(0, 10),
@@ -140,7 +140,7 @@ describe('EventList.vue', () => {
     const wrapper = mountComponent()
     await flushPromises()
     await wrapper.findComponent({ name: 'QTable' }).vm.$emit('request', {
-      pagination: { page: 2, rowsPerPage: 10, rowsNumber: 40 },
+      pagination: { page: 2, rowsPerPage: 25, rowsNumber: 40 },
     })
     await flushPromises()
     mockGetEvents.mockResolvedValueOnce({ count: 40, results: [buildEvent({ name: 'Uusi' })] })
@@ -157,7 +157,7 @@ describe('EventList.vue', () => {
     await flushPromises()
     const table = wrapper.findComponent({ name: 'QTable' })
     await table.vm.$emit('request', {
-      pagination: { page: 3, rowsPerPage: 10, rowsNumber: 40 },
+      pagination: { page: 3, rowsPerPage: 25, rowsNumber: 40 },
     })
     await wrapper
       .findAll('button')
@@ -166,7 +166,7 @@ describe('EventList.vue', () => {
     await flushPromises()
 
     expect(mockGetEvents).toHaveBeenLastCalledWith({
-      limit: 10,
+      limit: 25,
       page: 1,
       search: '',
       start: new Date().toISOString().slice(0, 10),
@@ -190,7 +190,7 @@ describe('EventList.vue', () => {
     await wrapper.findComponent({ name: 'QToggle' }).vm.$emit('update:modelValue', true)
     await flushPromises()
     expect(mockGetEvents).toHaveBeenLastCalledWith({
-      limit: 10,
+      limit: 25,
       page: 1,
       search: '',
       start: new Date().toISOString().slice(0, 10),

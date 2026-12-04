@@ -124,6 +124,24 @@ describe('EventDetail.vue', () => {
     expect(wrapper.findComponent({ name: 'QBtn' }).exists()).toBe(false)
   })
 
+  it('shows the Django admin link only to staff in edit mode', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    const adminButton = () =>
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .find((button) => button.props('label') === 'athlete_page.admin')
+    expect(adminButton()?.props('href')).toContain('/admin/results/event/42/')
+
+    setMockEditMode(false)
+    await wrapper.vm.$nextTick()
+    expect(adminButton()).toBeUndefined()
+    setMockEditMode(true)
+    setMockUser(authenticatedUser)
+    await wrapper.vm.$nextTick()
+    expect(adminButton()).toBeUndefined()
+  })
+
   it('renders EventInformationBasic after successful load', async () => {
     const wrapper = mountComponent()
     await flushPromises()

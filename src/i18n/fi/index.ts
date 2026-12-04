@@ -35,6 +35,7 @@ export default {
   safety_plan: 'Turvallisuussuunnitelma',
   notes: 'Huomiot',
   no_notes: 'Ei huomioita',
+  change_log: 'Muutoshistoria',
   event_only: 'Vain tapahtuma',
   include_competitions: 'Myös kilpailut',
   categories: 'Sarjat',
@@ -394,6 +395,7 @@ export default {
     final: 'Finaalit',
     preliminary: 'Alkukilpailu',
     unconfirmed: 'Vahvistamaton',
+    media_results: 'Mediatulokset',
   },
   result_import: {
     title: 'Tuo tuloksia',

@@ -53,3 +53,49 @@ export function resultTitle(result: CompetitionResult, teamLabel: string) {
     ? `${teamLabel}: ${result.last_name}`
     : `${result.first_name} ${result.last_name}`
 }
+
+/** Builds the legacy media-ready text export, grouped and ordered like competition results. */
+export function mediaResults(
+  results: CompetitionResult[],
+  competitionName: string,
+  sportId: number | null,
+  categoryLabel: string,
+) {
+  const positionKey = sportId === 5 || sportId === 9 ? 'position_pre' : 'position'
+  const groups = new Map<string, CompetitionResult[]>()
+  for (const result of results) {
+    const category = (result.elimination_category || result.category || '').split('(')[0]!.trim()
+    const group = groups.get(category) ?? []
+    group.push(result)
+    groups.set(category, group)
+  }
+
+  return [...groups]
+    .map(([category, items]) => {
+      const sorted = items.toSorted((left, right) => {
+        const leftPosition = left[positionKey]
+        const rightPosition = right[positionKey]
+        if (leftPosition == null || rightPosition == null) {
+          return leftPosition == null ? (rightPosition == null ? 0 : 1) : -1
+        }
+        return leftPosition - rightPosition
+      })
+      const lines = sorted.map((result) => {
+        const position = result[positionKey]
+        const rank = position ? `${position % 100000}) ` : ''
+        const name = result.team
+          ? result.last_name
+          : `${result.first_name} ${result.last_name} ${result.organization ?? ''}`.trim()
+        const partial = partialValue(result, 'fsum-1')
+        const value = result.result_code
+          ? result.result_code
+          : partial
+            ? `${partial} (${formatDecimal(result.result, result.decimals)})`
+            : formatDecimal(result.result, result.decimals)
+        const records = formatRecords(result)
+        return `${rank}${name}${value ? ` ${value}` : ''}${records ? ` ${records}` : ''}`
+      })
+      return `${competitionName}, ${categoryLabel} ${category}: ${lines.join(', ')}`
+    })
+    .join('\r\n')
+}
