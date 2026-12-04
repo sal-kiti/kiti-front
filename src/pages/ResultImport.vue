@@ -393,6 +393,7 @@ async function resolveAthlete(
     first_name: firstName,
     last_name: lastName,
     organization: organization.id,
+    gender: 'U',
   })
   return warning ? { athlete, warning } : { athlete }
 }
@@ -640,7 +641,11 @@ function importCategory(line: ImportLine, team: boolean) {
     return null
   }
   const selectedCategory = category[0]!
-  if (Boolean(selectedCategory.team) !== team && (team || selectedCategory.team)) {
+  if (
+    line.data.category &&
+    Boolean(selectedCategory.team) !== team &&
+    (team || selectedCategory.team)
+  ) {
     line.errors.push(t('result_import.category_team_mismatch'))
   }
   return selectedCategory
@@ -698,9 +703,12 @@ function validateInfo(line: ImportLine, payload: ResultImportInput) {
 async function buildResult(line: ImportLine, request: number): Promise<ResultImportInput | null> {
   const currentCompetition = competition.value
   if (!currentCompetition) throw new Error('Competition data is unavailable')
-  const team = isTeamLine(line)
+  let team = isTeamLine(line)
   const selectedCategory = importCategory(line, team)
   if (!selectedCategory) return null
+  if (!line.data.category && fileType.value === 'sius') {
+    team = Boolean(selectedCategory.team)
+  }
   const payload = createResultPayload(currentCompetition.id, selectedCategory.id, team)
   if (team) {
     await addTeamMembers(line, payload, request)

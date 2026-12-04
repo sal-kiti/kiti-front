@@ -462,7 +462,12 @@ describe('Kiti services', () => {
       params: { sport_id: '123', limit: 100 },
     })
     post.mockResolvedValueOnce({ data: athlete })
-    const newAthlete = { first_name: 'Ada', last_name: 'Example', organization: 2 }
+    const newAthlete = {
+      first_name: 'Ada',
+      last_name: 'Example',
+      organization: 2,
+      gender: 'U' as const,
+    }
     await expect(createExternalAthlete(newAthlete)).resolves.toEqual(athlete)
     expect(post).toHaveBeenCalledWith('athletes/', newAthlete)
   })

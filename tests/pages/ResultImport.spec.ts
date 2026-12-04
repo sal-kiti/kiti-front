@@ -242,6 +242,7 @@ describe('ResultImport', () => {
       first_name: 'Ada',
       last_name: 'Example',
       organization: 3,
+      gender: 'U',
     })
     expect(mocks.createImportedResult).toHaveBeenCalledWith(
       expect.objectContaining({ athlete: 4, dry_run: false }),
@@ -340,6 +341,35 @@ describe('ResultImport', () => {
 
     expect(mocks.createImportedResult).toHaveBeenCalledWith(
       expect.objectContaining({ category: 2, athlete: 4 }),
+    )
+  })
+
+  it('uses the selected default team category for SIUS files', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getAllReferenceItems.mockImplementation(async (endpoint: string) =>
+      endpoint === 'categories/' ? [teamCategory] : [organization],
+    )
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const sius = wrapper
+      .findAllComponents({ name: 'QRadio' })
+      .find((radio) => radio.props('val') === 'sius')
+    await sius?.vm.$emit('update:modelValue', 'sius')
+    await wrapper.get('#sius-category').setValue('5')
+    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
+      'update:modelValue',
+      new File([',Rank,Bib No,Name,Nation,Total\n,1,123,Example Ada,ORG,90'], 'sius.csv', {
+        type: 'text/csv',
+      }),
+    )
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({ category: 5, team: true, team_members: [] }),
     )
   })
 

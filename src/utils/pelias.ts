@@ -21,7 +21,7 @@ export function peliasScoresToRows(scores: PeliasScore[]): ResultImportRow[] {
       elimination_category: 'Y',
       last_name: score.member_lastname,
       first_name: score.member_firstname,
-      sport_id: score.member_sportti_id == null ? '' : String(score.member_sportti_id),
+      sport_id: score.member_sportti_id ? String(score.member_sportti_id) : '',
       result: String(score.percentage),
       organization: score.region && score.region !== 'FIN' ? score.region : score.club_shortname,
       position_pre: String(score.rank),

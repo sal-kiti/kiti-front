@@ -23,10 +23,10 @@ export interface PeliasScore {
   category_name: string
   member_lastname: string
   member_firstname: string
-  member_sportti_id: string | number | null
+  member_sportti_id?: string | number | null
   percentage: string | number
   rank: string | number
-  region: string | null
+  region?: string | null
   club_shortname: string
 }
 
@@ -56,12 +56,13 @@ function score(value: unknown): value is PeliasScore {
     typeof value.category_name === 'string' &&
     typeof value.member_lastname === 'string' &&
     typeof value.member_firstname === 'string' &&
-    (typeof value.member_sportti_id === 'string' ||
+    (value.member_sportti_id === undefined ||
+      typeof value.member_sportti_id === 'string' ||
       typeof value.member_sportti_id === 'number' ||
       value.member_sportti_id === null) &&
     (typeof value.percentage === 'string' || typeof value.percentage === 'number') &&
     (typeof value.rank === 'string' || typeof value.rank === 'number') &&
-    (typeof value.region === 'string' || value.region === null) &&
+    (value.region === undefined || typeof value.region === 'string' || value.region === null) &&
     typeof value.club_shortname === 'string'
   )
 }
