@@ -58,6 +58,8 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   vi.resetAllMocks()
   mockLocale.value = 'en'
+  app.isAuthenticated = false
+  app.isStaff = false
   m.getSports.mockResolvedValue([
     { id: 1, name: 'Rifle' },
     { id: 2, name: 'Pistol' },
@@ -105,10 +107,17 @@ describe('InfoIndex', () => {
     expect(hrefs).toContain('/pelias/import')
   })
 
-  it('links to the public information pages', async () => {
+  it('only links to sports and organizations for guests', async () => {
     const { wrapper } = await mountPage(InfoIndex, '/info')
     const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
-    expect(hrefs).toEqual(['/info/sports', '/info/organizations', '/info/judges'])
+    expect(hrefs).toEqual(['/info/sports', '/info/organizations'])
+  })
+
+  it('links to the judges page for signed-in users', async () => {
+    app.isAuthenticated = true
+    const { wrapper } = await mountPage(InfoIndex, '/info')
+    const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
+    expect(hrefs).toContain('/info/judges')
   })
 })
 
