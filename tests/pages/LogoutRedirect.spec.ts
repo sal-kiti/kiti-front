@@ -24,8 +24,8 @@ describe('LogoutRedirect.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     resetMockRoute(mockRoute)
-    vi.stubEnv('VITE_APP_LOGIN_PATH', 'https://accounts.example.test/auth/login')
-    setLogoutPath('https://accounts.example.test/auth/logout')
+    vi.stubEnv('VITE_APP_LOGIN_PATH', 'https://accounts.example.test/auth/login/')
+    setLogoutPath('https://accounts.example.test/auth/logout/')
     mockWindowLocationReplace(locationReplace)
   })
 
@@ -48,7 +48,7 @@ describe('LogoutRedirect.vue', () => {
     await flushPromises()
 
     expect(locationReplace).toHaveBeenCalledWith(
-      'https://accounts.example.test/auth/logout?next=%2F',
+      'https://accounts.example.test/auth/logout/?next=%2F',
     )
   })
 
@@ -59,17 +59,17 @@ describe('LogoutRedirect.vue', () => {
     await flushPromises()
 
     expect(locationReplace).toHaveBeenCalledWith(
-      'https://accounts.example.test/auth/logout?next=%2Fevents',
+      'https://accounts.example.test/auth/logout/?next=%2Fevents',
     )
   })
 
   it('resolves a relative logout path against the current origin', async () => {
-    setLogoutPath('/auth/logout')
+    setLogoutPath('/auth/logout/')
     mockWindowLocationReplace(locationReplace, { origin: 'http://localhost' })
 
     mount(LogoutRedirect)
     await flushPromises()
 
-    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/logout?next=%2F')
+    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/logout/?next=%2F')
   })
 })
