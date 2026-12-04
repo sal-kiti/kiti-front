@@ -13,8 +13,8 @@ describe('statistics query utilities', () => {
     const form = parseForm({
       category: '1,2,x,0',
       level: ['3', '4'],
-      type: '5',
-      organization: '6,7',
+      type: ['5', '7,8'],
+      organization: ['6', '7'],
       start: '2024-01-02T00:00:00',
       end: 'bad',
       max_results: '50',
@@ -27,8 +27,8 @@ describe('statistics query utilities', () => {
     })
     expect(form).toEqual({
       category: ['1', '2'],
-      level: ['3'],
-      type: ['5'],
+      level: ['3', '4'],
+      type: ['5', '7', '8'],
       organization: ['6', '7'],
       start: '2024-01-02',
       end: '',
@@ -39,6 +39,20 @@ describe('statistics query utilities', () => {
       external: true,
       resultGte: '1.5',
       resultLte: '',
+    })
+  })
+
+  it('restores repeated list filters and ignores unsafe numeric IDs', () => {
+    expect(
+      parseForm({
+        category: ['1', '2,1'],
+        type: ['3', '99999999999999999999'],
+        organization: ['4', null, '5'],
+      }),
+    ).toMatchObject({
+      category: ['1', '2'],
+      type: ['3'],
+      organization: ['4', '5'],
     })
   })
 

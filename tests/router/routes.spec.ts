@@ -37,10 +37,11 @@ describe('application routes', () => {
     expect(judges.meta.titleKey).toBe('info_page.judges')
   })
 
-  it('resolves the athlete check page as protected', () => {
+  it('keeps the legacy athlete check page directly accessible', () => {
     const check = router.resolve({ name: 'athlete-check' })
     expect(check.href).toBe('/new/info/athlete-check')
-    expect(check.meta).toMatchObject({ titleKey: 'tools.athlete_check', requiresAuth: true })
+    expect(check.meta).toMatchObject({ titleKey: 'tools.athlete_check' })
+    expect(check.meta.requiresAuth).toBeUndefined()
   })
 
   it('resolves the athlete import page as protected', () => {
@@ -90,6 +91,18 @@ describe('application routes', () => {
     await router.push('/athlete/search/?search=ada&load=1')
     expect(router.currentRoute.value.fullPath).toBe('/athletes?search=ada&load=1')
 
+    await router.push(
+      '/competition/search/?search=match&start=2024-01-01&level=1,2&future=1&load=1',
+    )
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/competitions?search=match&start=2024-01-01&level=1,2&future=1&load=1',
+    )
+
+    await router.push('/statistics/search/?sport=2&result_lte=10.5&load=1')
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/statistics?sport=2&result_lte=10.5&load=1',
+    )
+
     await router.push('/event/42/update?tab=contacts')
     expect(router.currentRoute.value.fullPath).toBe('/events/42/edit?tab=contacts')
     expect(router.currentRoute.value.meta.requiresAuth).toBe(true)
@@ -124,6 +137,10 @@ describe('application routes', () => {
       await router.push(source)
       expect(router.currentRoute.value.path).toBe(destination)
     }
+
+    await router.push('/athlete/check/')
+    expect(router.currentRoute.value.path).toBe('/info/athlete-check')
+    expect(router.currentRoute.value.meta.requiresAuth).toBeUndefined()
 
     expect(router.resolve('/events/').meta.titleKey).toBe('event.title')
     expect(router.resolve('/records/').meta.titleKey).toBe('record')

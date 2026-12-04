@@ -44,9 +44,14 @@ function single(value: LocationQuery[string] | undefined) {
 }
 
 function ids(value: LocationQuery[string] | undefined) {
-  return single(value)
-    .split(',')
-    .filter((id) => /^[1-9]\d*$/.test(id))
+  const values = Array.isArray(value) ? value : [value]
+  return [
+    ...new Set(
+      values
+        .flatMap((item) => (typeof item === 'string' ? item.split(',') : []))
+        .filter((id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id))),
+    ),
+  ]
 }
 
 function isoDate(value: string) {
