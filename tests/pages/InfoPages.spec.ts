@@ -80,6 +80,12 @@ beforeEach(() => {
 })
 
 describe('InfoIndex', () => {
+  it('keeps the athlete check link hidden from guests', async () => {
+    const { wrapper } = await mountPage(InfoIndex, '/info')
+    const hrefs = wrapper.findAll('a').map((link) => link.attributes('href'))
+    expect(hrefs).not.toContain('/info/athlete-check')
+  })
+
   it('links to the athlete check for signed-in users', async () => {
     app.isAuthenticated = true
     const { wrapper } = await mountPage(InfoIndex, '/info')

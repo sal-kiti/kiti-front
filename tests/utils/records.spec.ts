@@ -29,8 +29,8 @@ describe('record utilities', () => {
     expect(
       parseForm({
         level: ['2', '3'],
-        category: '1,x,4',
-        type: '5',
+        category: ['1,x', '4,1'],
+        type: ['5', '6'],
         approved: '0',
         preliminary: '0',
         historical: '1',
@@ -38,12 +38,21 @@ describe('record utilities', () => {
     ).toEqual({
       level: '2',
       category: ['1', '4'],
-      type: ['5'],
+      type: ['5', '6'],
       approved: false,
       preliminary: false,
       historical: true,
     })
     expect(parseForm({})).toEqual(emptyForm())
+  })
+
+  it('restores repeated list filters and ignores unsafe numeric IDs', () => {
+    expect(
+      parseForm({
+        category: ['1', '2,1'],
+        type: ['3', '99999999999999999999'],
+      }),
+    ).toMatchObject({ category: ['1', '2'], type: ['3'] })
   })
 
   it('builds the route query and search parameters', () => {

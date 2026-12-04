@@ -122,7 +122,7 @@ const routes: RouteRecordRaw[] = [
         path: 'info/athlete-check',
         name: 'athlete-check',
         component: () => import('@/pages/AthleteCheck.vue'),
-        meta: { titleKey: 'tools.athlete_check', requiresAuth: true },
+        meta: { titleKey: 'tools.athlete_check' },
       },
       {
         path: 'info/athlete-import',
