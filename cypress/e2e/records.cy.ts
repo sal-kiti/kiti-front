@@ -68,6 +68,12 @@ describe('Records search', () => {
     cy.contains('a', 'Record cup').should('have.attr', 'href').and('include', 'competitions/7')
   })
 
+  it('loads the legacy unapproved-record URL without sport filters', () => {
+    cy.appVisit('/records?approved=0')
+    cy.wait('@records').its('request.url').should('include', 'approved=false')
+    cy.contains('table', 'Record cup').should('be.visible')
+  })
+
   it('sorts records by result using the table header controls', () => {
     cy.intercept('GET', '**/api/recordlist/?*', {
       count: 3,
@@ -187,6 +193,7 @@ describe('Records search', () => {
     cy.wait('@staff')
     cy.get('[role="switch"][aria-label="Edit mode"]').click()
     cy.contains('button', 'Show all preliminary records').click()
+    cy.url().should('include', 'approved=0')
     cy.wait('@preliminaryRecords').its('request.url').should('include', 'approved=false')
     cy.contains('button', 'Confirm').click()
     cy.wait('@approve')
