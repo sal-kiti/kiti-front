@@ -20,13 +20,29 @@
           </caption>
           <thead>
             <tr>
-              <th scope="col">{{ $t('info_page.abbreviation') }}</th>
-              <th scope="col">{{ $t('name') }}</th>
-              <th scope="col">{{ $t('info_page.area') }}</th>
+              <th scope="col" :aria-sort="sortOrder(internalSort, 'abbreviation')">
+                <button
+                  type="button"
+                  class="sort-button"
+                  @click="toggleInternalSort('abbreviation')"
+                >
+                  {{ $t('info_page.abbreviation') }}
+                </button>
+              </th>
+              <th scope="col" :aria-sort="sortOrder(internalSort, 'name')">
+                <button type="button" class="sort-button" @click="toggleInternalSort('name')">
+                  {{ $t('name') }}
+                </button>
+              </th>
+              <th scope="col" :aria-sort="sortOrder(internalSort, 'areas')">
+                <button type="button" class="sort-button" @click="toggleInternalSort('areas')">
+                  {{ $t('info_page.area') }}
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in clubs" :key="item.id">
+            <tr v-for="item in sortedClubs" :key="item.id">
               <td>{{ item.abbreviation }}</td>
               <td>{{ item.name }}</td>
               <td>{{ areaNames(item.areas) }}</td>
@@ -47,12 +63,24 @@
           </caption>
           <thead>
             <tr>
-              <th scope="col">{{ $t('info_page.abbreviation') }}</th>
-              <th scope="col">{{ $t('name') }}</th>
+              <th scope="col" :aria-sort="sortOrder(externalSort, 'abbreviation')">
+                <button
+                  type="button"
+                  class="sort-button"
+                  @click="toggleExternalSort('abbreviation')"
+                >
+                  {{ $t('info_page.abbreviation') }}
+                </button>
+              </th>
+              <th scope="col" :aria-sort="sortOrder(externalSort, 'name')">
+                <button type="button" class="sort-button" @click="toggleExternalSort('name')">
+                  {{ $t('name') }}
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in external" :key="item.id">
+            <tr v-for="item in sortedExternal" :key="item.id">
               <td>{{ item.abbreviation }}</td>
               <td>{{ item.name }}</td>
             </tr>
@@ -69,20 +97,65 @@ import { useI18n } from 'vue-i18n'
 import { getAllOrganizations, getAreas, type Area, type Organization } from '@/services/kiti/info'
 
 const { locale } = useI18n()
+type InternalSortKey = 'abbreviation' | 'name' | 'areas'
+type ExternalSortKey = 'abbreviation' | 'name'
+type SortState<Key extends string> = { key: Key; descending: boolean } | null
 const organizations = ref<Organization[]>([])
 const areas = ref<Area[]>([])
 const loading = ref(false)
 const error = ref(false)
+const internalSort = ref<SortState<InternalSortKey>>(null)
+const externalSort = ref<SortState<ExternalSortKey>>(null)
 let generation = 0
 
 const clubs = computed(() => organizations.value.filter((item) => !item.external))
 const external = computed(() => organizations.value.filter((item) => item.external))
+const sortedClubs = computed(() =>
+  sortOrganizations(clubs.value, internalSort.value, (item, key) =>
+    key === 'areas' ? areaNames(item.areas) : item[key],
+  ),
+)
+const sortedExternal = computed(() =>
+  sortOrganizations(external.value, externalSort.value, (item, key) => item[key]),
+)
 
 function areaNames(ids?: number[]) {
   return (ids ?? [])
     .map((id) => areas.value.find((area) => area.id === id)?.name)
     .filter(Boolean)
     .join(', ')
+}
+
+function sortOrganizations<Key extends string>(
+  items: Organization[],
+  sort: SortState<Key>,
+  value: (item: Organization, key: Key) => string,
+) {
+  if (!sort) return items
+  const collator = new Intl.Collator(locale.value, { numeric: true, sensitivity: 'base' })
+  const direction = sort.descending ? -1 : 1
+  return [...items].sort(
+    (left, right) => direction * collator.compare(value(left, sort.key), value(right, sort.key)),
+  )
+}
+
+function nextSort<Key extends string>(current: SortState<Key>, key: Key): SortState<Key> {
+  return {
+    key,
+    descending: current?.key === key ? !current.descending : false,
+  }
+}
+
+function toggleInternalSort(key: InternalSortKey) {
+  internalSort.value = nextSort(internalSort.value, key)
+}
+
+function toggleExternalSort(key: ExternalSortKey) {
+  externalSort.value = nextSort(externalSort.value, key)
+}
+
+function sortOrder<Key extends string>(sort: SortState<Key>, key: Key) {
+  return sort?.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'
 }
 
 async function load() {
@@ -120,5 +193,19 @@ td {
   text-align: left;
   padding: 0.4rem 0.6rem;
   border-bottom: 1px solid currentColor;
+}
+.sort-button {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sort-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 </style>

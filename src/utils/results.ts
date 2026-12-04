@@ -48,6 +48,15 @@ export function formatRecords(result: CompetitionResult) {
   ].join(', ')
 }
 
+/** Formats the active record levels shown in an athlete's result history. */
+export function formatRecordLevels(result: Pick<CompetitionResult, 'record'>) {
+  return [
+    ...new Set(
+      result.record.filter((record) => record.date_end === null).map((record) => record.level),
+    ),
+  ].join(' ')
+}
+
 export function resultTitle(result: CompetitionResult, teamLabel: string) {
   return result.team
     ? `${teamLabel}: ${result.last_name}`

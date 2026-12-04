@@ -44,7 +44,11 @@ describe('AthleteResults', () => {
       result(1, '90'),
       result(2, '95', {
         approved: false,
-        record: [{ id: 1, level: 'NR', category: 'M', date_end: null, approved: true }],
+        record: [
+          { id: 1, level: 'NR', category: 'M', date_end: null, approved: true },
+          { id: 2, level: 'WR', category: 'M', date_end: null, approved: false },
+          { id: 3, level: 'ER', category: 'M', date_end: '2020-01-01', approved: true },
+        ],
       }),
     ])
     const wrapper = mountResults()
@@ -64,6 +68,17 @@ describe('AthleteResults', () => {
     expect(tables[0]!.find('a').text()).toBe('10m competition')
     expect(tables[1]!.find('a').attributes('href')).toBe('/competitions/20')
     expect(rows[0]!.text()).toContain('results.unconfirmed')
+    expect(rows[0]!.text()).toContain('10m competition')
+    expect(rows[0]!.text()).toContain('10m')
+    expect(rows[0]!.findAll('td').at(-1)!.text()).toContain('note NR WR')
+    expect(rows[0]!.findAll('td').at(-1)!.text()).not.toContain('NR M')
+    expect(rows[0]!.findAll('td').at(-1)!.text()).not.toContain('ER')
+    expect(
+      rows[0]!.findAll('td').find((cell) => cell.classes().includes('type-name')),
+    ).toBeDefined()
+    expect(
+      rows[0]!.findAll('td').find((cell) => cell.classes().includes('type-abbreviation')),
+    ).toBeDefined()
     expect(getAthleteResults).toHaveBeenCalledWith(1)
   })
 
@@ -101,7 +116,7 @@ describe('AthleteResults', () => {
     expect(best!.find('tbody tr a').attributes('href')).toBe('/competitions/20')
     await records!.findAll('th button')[3]!.trigger('click')
     expect(records!.find('tbody tr a').attributes('href')).toBe('/competitions/10')
-    await results!.findAll('th button')[6]!.trigger('click')
+    await results!.findAll('th button')[7]!.trigger('click')
     expect(results!.find('tbody tr a').attributes('href')).toBe('/competitions/10')
     expect(best!.find('th[aria-sort="descending"]').text()).toContain('stats.result')
     expect(results!.find('th[aria-sort="ascending"]').text()).toContain('stats.result')

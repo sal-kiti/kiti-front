@@ -49,6 +49,8 @@ describe('Athletes', () => {
     cy.get('h1').should('contain.text', 'Ada Example')
     cy.contains('Licence A').should('be.visible')
     cy.contains('table a', fakeCompetition.name).should('have.attr', 'href')
+    cy.get('td.type-abbreviation').should('be.visible')
+    cy.get('td.type-name').should('not.be.visible')
   })
 
   it('shows the athlete page on a wide viewport', () => {
@@ -57,6 +59,8 @@ describe('Athletes', () => {
     cy.wait(['@athlete', '@results'])
     cy.contains('h2', 'Personal bests').should('be.visible')
     cy.contains('td', '598').should('be.visible')
+    cy.get('td.type-name').should('be.visible')
+    cy.get('td.type-abbreviation').should('not.be.visible')
   })
 
   it('shows authorized event contacts and links on a mobile viewport', () => {

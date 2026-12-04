@@ -148,13 +148,14 @@
                     {{ item.competition.name }}
                   </router-link>
                 </td>
-                <td>{{ item.competition.type_info.abbreviation }}</td>
+                <td class="type-name">{{ item.competition.type_info.name }}</td>
+                <td class="type-abbreviation">{{ item.competition.type_info.abbreviation }}</td>
                 <td class="gt-sm">{{ item.competition.level_info.abbreviation }}</td>
                 <td>{{ item.category }}</td>
                 <td class="gt-xs">{{ item.position }}</td>
                 <td>{{ formatAthleteResult(item) }}</td>
                 <td class="gt-sm">
-                  {{ item.info }} {{ formatRecords(item) }}
+                  {{ item.info }} {{ formatRecordLevels(item) }}
                   <span v-if="item.approved === false">({{ $t('results.unconfirmed') }})</span>
                 </td>
               </tr>
@@ -171,7 +172,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getAthleteResults, type AthleteResult } from '@/services/kiti/athletes'
 import { activeRecords, formatAthleteResult, personalBests } from '@/utils/athletes'
-import { formatRecords, numericSortValue } from '@/utils/results'
+import { formatRecordLevels, numericSortValue } from '@/utils/results'
 import { useTableSort } from '@/composables/useTableSort'
 
 const props = defineProps<{ athleteId: number }>()
@@ -191,7 +192,8 @@ const recordColumns = [{ key: 'level', label: 'record' }, ...bestColumns] as con
 const resultColumns = [
   { key: 'date', label: 'date', class: '' },
   { key: 'name', label: 'competition.title', class: '' },
-  { key: 'type', label: 'competition.type', class: '' },
+  { key: 'typeName', label: 'competition.type', class: 'type-name' },
+  { key: 'typeAbbreviation', label: 'competition.type', class: 'type-abbreviation' },
   { key: 'level', label: 'competition.level', class: 'gt-sm' },
   { key: 'category', label: 'stats.category', class: '' },
   { key: 'position', label: 'results.position', class: 'gt-xs' },
@@ -243,7 +245,8 @@ const {
   {
     date: (item) => item.competition.date_start,
     name: (item) => item.competition.name,
-    type: (item) => item.competition.type_info.abbreviation,
+    typeName: (item) => item.competition.type_info.name,
+    typeAbbreviation: (item) => item.competition.type_info.abbreviation,
     level: (item) => item.competition.level_info.abbreviation,
     category: (item) => item.category,
     position: (item) => item.position,
@@ -293,5 +296,16 @@ td {
 }
 .athlete-link {
   color: inherit;
+}
+.type-name {
+  display: none;
+}
+@media (min-width: 768px) {
+  .type-name {
+    display: table-cell;
+  }
+  .type-abbreviation {
+    display: none;
+  }
 }
 </style>
