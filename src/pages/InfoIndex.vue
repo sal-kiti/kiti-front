@@ -32,6 +32,7 @@ const sections = [
     description: 'info_page.judges_description',
     link: 'info_page.to_judges',
     to: '/info/judges',
+    authenticated: true,
   },
   {
     title: 'tools.athlete_check',
