@@ -160,6 +160,129 @@ describe('ResultImport', () => {
     expect(wrapper.text()).toContain('result_import.previewed')
   })
 
+  it('opens the original imported fields from a row or its status button', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getCompetitionResultTypes.mockResolvedValue([partialType])
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountWithDefaults(ResultImport, {
+      props: {
+        competitionId: 1,
+        sourceRows: [
+          {
+            category: 'Senior',
+            sport_id: '123',
+            first_name: 'Original',
+            last_name: 'Name',
+            organization: 'ORG',
+            result: '90',
+            'part-1': '9.5',
+            custom_field: 'Extra value',
+          },
+        ],
+      },
+    })
+    await flushPromises()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.get('tbody').text()).toContain('Ada Example')
+    await wrapper.get('tbody tr').trigger('click')
+    expect(document.body.textContent).toContain('result_import.row_details')
+    expect(document.body.textContent).toContain('Original')
+    expect(document.body.textContent).toContain('part-1')
+    expect(document.body.textContent).toContain('9.5')
+    expect(document.body.textContent).toContain('custom_field')
+    expect(document.body.textContent).toContain('Extra value')
+    const close = [...document.body.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('results.close'),
+    )
+    close?.click()
+    await flushPromises()
+    expect(document.body.textContent).not.toContain('Extra value')
+    expect(wrapper.get('tbody button').attributes('aria-label')).toBe('result_import.open_row')
+    await wrapper.get('tbody button').trigger('click')
+    expect(document.body.textContent).toContain('Extra value')
+  })
+
+  it('shows team members while pending and keeps unresolved members on failed rows', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.getAllReferenceItems.mockImplementation(async (endpoint: string) =>
+      endpoint === 'categories/' ? [category, teamCategory] : [organization],
+    )
+    let resolve!: (value: (typeof athlete)[]) => void
+    mocks.searchResultImportAthletes.mockImplementation(({ sport_id }: { sport_id: string }) => {
+      if (sport_id === '123')
+        return new Promise((done) => {
+          resolve = done
+        })
+      if (sport_id === '456') return Promise.resolve([])
+      return Promise.resolve([{ ...athlete, id: 6, first_name: 'Lee', last_name: 'Member' }])
+    })
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountWithDefaults(ResultImport, {
+      props: {
+        competitionId: 1,
+        sourceRows: [
+          {
+            category: 'Team',
+            team_name: 'First team',
+            team_members: '123&456',
+            organization: 'ORG',
+            result: '80',
+          },
+          {
+            category: 'Team',
+            team_name: 'Second team',
+            sport_id_a: '789',
+            first_name_a: 'Imported',
+            last_name_a: 'Person',
+            sport_id_b: '456',
+            first_name_b: 'Missing',
+            last_name_b: 'Member',
+            organization: 'ORG',
+            result: '85',
+            'part-2': '7',
+          },
+          {
+            category: 'Senior',
+            sport_id: '789',
+            organization: 'ORG',
+            result: '90',
+          },
+        ],
+      },
+    })
+    await flushPromises()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    let rows = wrapper.findAll('tbody tr')
+    expect(rows[0]!.text()).toContain('First team')
+    expect(rows[0]!.text()).toContain('123')
+    expect(rows[1]!.text()).toContain('Imported Person')
+    expect(rows[1]!.text()).toContain('Missing Member')
+    expect(rows[1]!.text()).toContain('result_import.pending')
+    await rows[1]!.trigger('click')
+    expect(document.body.textContent).toContain('part-2')
+    const close = [...document.body.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('results.close'),
+    )
+    close?.click()
+    resolve([athlete])
+    await flushPromises()
+    rows = wrapper.findAll('tbody tr')
+    expect(rows[0]!.text()).toContain('Ada Example')
+    expect(rows[0]!.text()).toContain('456')
+    expect(rows[0]!.text()).toContain('result_import.failed')
+    expect(rows[1]!.text()).toContain('Lee Member')
+    expect(rows[1]!.text()).toContain('Missing Member')
+    expect(rows[1]!.text()).toContain('result_import.failed')
+    expect(rows[2]!.text()).toContain('789')
+    expect(rows[2]!.text()).toContain('Lee Member')
+    await rows[0]!.get('button').trigger('click')
+    expect(document.body.textContent).toContain('123&456')
+  })
+
   it('does not save a result when the importer is unmounted during athlete lookup', async () => {
     setMockUser(authenticatedUser)
     setMockEditMode(true)
@@ -371,6 +494,9 @@ describe('ResultImport', () => {
     expect(mocks.createImportedResult).toHaveBeenCalledWith(
       expect.objectContaining({ category: 5, team: true, team_members: [] }),
     )
+    const cells = wrapper.findAll('tbody tr')[0]!.findAll('td')
+    expect(cells[1]!.text()).toBe('—')
+    expect(cells[2]!.text()).toBe('—')
   })
 
   it('imports team members and associates the result with a team category', async () => {
