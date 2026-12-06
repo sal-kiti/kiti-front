@@ -155,7 +155,8 @@ function toggleExternalSort(key: ExternalSortKey) {
 }
 
 function sortOrder<Key extends string>(sort: SortState<Key>, key: Key) {
-  return sort?.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'
+  if (sort?.key !== key) return 'none'
+  return sort.descending ? 'descending' : 'ascending'
 }
 
 async function load() {

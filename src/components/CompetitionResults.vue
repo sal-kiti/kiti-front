@@ -96,7 +96,10 @@
                   v-for="result in block.results"
                   :key="result.id"
                   class="result-row"
+                  tabindex="0"
                   @click="selected = result"
+                  @keydown.enter.self="selected = result"
+                  @keydown.space.self.prevent="selected = result"
                 >
                   <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
                     <template v-if="column.name === 'athlete'">
@@ -440,7 +443,9 @@ function toggleSort(groupName: string, blockId: number, defaultKey: string, key:
 function compareCellValues(left: string | number, right: string | number, descending: boolean) {
   const leftEmpty = left === ''
   const rightEmpty = right === ''
-  if (leftEmpty || rightEmpty) return leftEmpty === rightEmpty ? 0 : leftEmpty ? 1 : -1
+  if (leftEmpty && rightEmpty) return 0
+  if (leftEmpty) return 1
+  if (rightEmpty) return -1
   const leftNumber = typeof left === 'number' ? left : Number(left.replace(',', '.'))
   const rightNumber = typeof right === 'number' ? right : Number(right.replace(',', '.'))
   const comparison =
@@ -682,6 +687,10 @@ onUnmounted(() => {
 }
 .result-row:hover {
   background: rgb(128 128 128 / 12%);
+}
+.result-row:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 .sort-button {
   display: inline-flex;

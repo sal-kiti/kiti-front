@@ -25,8 +25,9 @@ function adminRedirect(history = false) {
   return (to: RouteLocationGeneric) => {
     const modelName = to.params.model_name
     const objectId = to.params.object_id
-    if (typeof modelName !== 'string' || typeof objectId !== 'string') return false
-    redirectToLegacyAdmin(modelName, objectId, history)
+    if (typeof modelName === 'string' && typeof objectId === 'string') {
+      redirectToLegacyAdmin(modelName, objectId, history)
+    }
     return false
   }
 }

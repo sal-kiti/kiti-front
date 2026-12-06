@@ -84,9 +84,9 @@ export function mediaResults(
       const sorted = items.toSorted((left, right) => {
         const leftPosition = left[positionKey]
         const rightPosition = right[positionKey]
-        if (leftPosition == null || rightPosition == null) {
-          return leftPosition == null ? (rightPosition == null ? 0 : 1) : -1
-        }
+        if (leftPosition == null && rightPosition == null) return 0
+        if (leftPosition == null) return 1
+        if (rightPosition == null) return -1
         return leftPosition - rightPosition
       })
       const lines = sorted.map((result) => {
@@ -96,13 +96,13 @@ export function mediaResults(
           ? result.last_name
           : `${result.first_name} ${result.last_name} ${result.organization ?? ''}`.trim()
         const partial = partialValue(result, 'fsum-1')
-        const value = result.result_code
-          ? result.result_code
-          : partial
-            ? `${partial} (${formatDecimal(result.result, result.decimals)})`
-            : formatDecimal(result.result, result.decimals)
+        const formattedResult = formatDecimal(result.result, result.decimals)
+        const value =
+          result.result_code || (partial ? `${partial} (${formattedResult})` : formattedResult)
         const records = formatRecords(result)
-        return `${rank}${name}${value ? ` ${value}` : ''}${records ? ` ${records}` : ''}`
+        const valueSuffix = value ? ` ${value}` : ''
+        const recordsSuffix = records ? ` ${records}` : ''
+        return `${rank}${name}${valueSuffix}${recordsSuffix}`
       })
       return `${competitionName}, ${categoryLabel} ${category}: ${lines.join(', ')}`
     })

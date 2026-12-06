@@ -114,7 +114,10 @@
                   v-for="(row, index) in importedRows"
                   :key="index"
                   class="import-row"
+                  tabindex="0"
                   @click="selectedRow = index"
+                  @keydown.enter.self="selectedRow = index"
+                  @keydown.space.self.prevent="selectedRow = index"
                 >
                   <td>
                     <q-btn
@@ -1011,6 +1014,11 @@ label select {
 
 .import-row:hover {
   background: rgb(128 128 128 / 12%);
+}
+
+.import-row:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .import-detail {

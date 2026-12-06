@@ -69,4 +69,21 @@ describe('mediaResults', () => {
     expect(exportText).toContain('Test competition, Category M: 2) Club Team 12,5')
     expect(exportText.split('\r\n')).toHaveLength(2)
   })
+
+  it('orders missing positions last and preserves empty names, codes and values', () => {
+    const text = mediaResults(
+      [
+        makeResult({ first_name: 'Missing A', position: null }),
+        makeResult({ first_name: 'Second', position: 2, result_code: 'DNS' }),
+        makeResult({ first_name: '', last_name: '', organization: null, position: 1 }),
+        makeResult({ first_name: 'Missing B', position: null, result: null }),
+      ],
+      'Meet',
+      null,
+      'Category',
+    )
+    expect(text).toBe(
+      'Meet, Category W: 1)  12,5, 2) Second Example ABC DNS, Missing A Example ABC 12,5, Missing B Example ABC',
+    )
+  })
 })
