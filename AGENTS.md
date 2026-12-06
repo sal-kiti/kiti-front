@@ -56,6 +56,7 @@
 
 ## Validation
 
+- Always run local SonarQube analysis for changed files and fix the issues it reports in those files. Report if analysis cannot be run.
 - Run focused tests for the change; use `npm test -- --run` for the full Vitest suite.
 - Run `npm run test:coverage` when changing code or tests and ensure the SonarQube quality gate passes in CI.
 - Run `npx vue-tsc --noEmit` for type-checking and `npm run lint` for linting. Use `npm run format` to fix formatting issues.

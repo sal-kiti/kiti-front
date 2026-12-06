@@ -235,6 +235,27 @@ describe('ResultImport', () => {
     expect(document.body.textContent).toContain('Extra value')
   })
 
+  it.each(['Enter', ' '])('opens a focused imported row with %s', async (key) => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountWithDefaults(ResultImport, {
+      props: {
+        competitionId: 1,
+        sourceRows: [{ category: 'Senior', sport_id: '123', organization: 'ORG', result: '90' }],
+      },
+    })
+    await flushPromises()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    const row = wrapper.get('tbody tr')
+    expect(row.attributes('tabindex')).toBe('0')
+    await row.get('button').trigger('keydown', { key })
+    expect(document.body.textContent).not.toContain('result_import.row_details')
+    await row.trigger('keydown', { key })
+    expect(document.body.textContent).toContain('result_import.row_details')
+  })
+
   it('shows team members while pending and keeps unresolved members on failed rows', async () => {
     setMockUser(authenticatedUser)
     setMockEditMode(true)

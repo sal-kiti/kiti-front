@@ -282,6 +282,12 @@ function sortIcon(key: SortKey) {
   return sortDirection.value === 'ascending' ? 'arrow_upward' : 'arrow_downward'
 }
 
+function textSortValue(row: RecordRow, key: Exclude<SortKey, 'approved' | 'result'>) {
+  if (key === 'category') return row.category
+  if (key === 'level') return row.level
+  return row.date_start
+}
+
 function sortedRows(groupRows: RecordRow[]) {
   const direction = sortDirection.value === 'ascending' ? 1 : -1
   return groupRows.toSorted((left, right) => {
@@ -299,10 +305,8 @@ function sortedRows(groupRows: RecordRow[]) {
               String(right.partial_result?.value ?? right.result.result),
             )
     } else {
-      const leftValue =
-        key === 'category' ? left.category : key === 'level' ? left.level : left.date_start
-      const rightValue =
-        key === 'category' ? right.category : key === 'level' ? right.level : right.date_start
+      const leftValue = textSortValue(left, key)
+      const rightValue = textSortValue(right, key)
       comparison = String(leftValue).localeCompare(String(rightValue), undefined, {
         numeric: true,
         sensitivity: 'base',

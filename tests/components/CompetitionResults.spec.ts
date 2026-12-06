@@ -482,6 +482,30 @@ describe('CompetitionResults', () => {
     expect(document.body.textContent).toContain('Lee Example')
   })
 
+  it.each(['Enter', ' '])(
+    'opens a focused result row with %s without intercepting links',
+    async (key) => {
+      getResults.mockResolvedValueOnce([
+        {
+          ...result,
+          team: true,
+          team_members: [{ id: 7, first_name: 'Lee', last_name: 'Example' }],
+        },
+      ])
+      const wrapper = mountWithDefaults(CompetitionResults, {
+        props: { competitionId: 1 },
+        global: { stubs: { RouterLink: { template: '<a href="#"><slot /></a>' } } },
+      })
+      await flushPromises()
+      const row = wrapper.get('tbody tr')
+      expect(row.attributes('tabindex')).toBe('0')
+      await row.get('a').trigger('keydown', { key })
+      expect(document.body.textContent).not.toContain('results.close')
+      await row.trigger('keydown', { key })
+      expect(document.body.textContent).toContain('results.close')
+    },
+  )
+
   it('opens result details with ordered block rows and closes them', async () => {
     getLayout.mockResolvedValueOnce([
       field(1, 0, 1, 0, 'nolimit', 'preliminary'),
