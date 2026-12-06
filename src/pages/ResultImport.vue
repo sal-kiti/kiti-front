@@ -101,8 +101,8 @@
               <thead>
                 <tr>
                   <th scope="col">{{ $t('result_import.status') }}</th>
-                  <th scope="col">{{ $t('athlete_page.sport_id') }}</th>
-                  <th scope="col">{{ $t('name') }}</th>
+                  <th scope="col">{{ $t('result_import.athlete_or_team_id') }}</th>
+                  <th scope="col">{{ $t('result_import.athlete_or_team_members') }}</th>
                   <th scope="col">{{ $t('results.category') }}</th>
                   <th scope="col">{{ $t('results.result') }}</th>
                   <th scope="col">{{ $t('result_import.warnings') }}</th>
@@ -110,10 +110,44 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(row, index) in importedRows" :key="index">
-                  <td>{{ $t(row.status) }}</td>
-                  <td>{{ row.data.sport_id }}</td>
-                  <td>{{ [row.data.first_name, row.data.last_name].filter(Boolean).join(' ') }}</td>
+                <tr
+                  v-for="(row, index) in importedRows"
+                  :key="index"
+                  class="import-row"
+                  @click="selectedRow = index"
+                >
+                  <td>
+                    <q-btn
+                      flat
+                      no-caps
+                      color="primary"
+                      :label="$t(row.status)"
+                      :aria-label="
+                        $t('result_import.open_row', { row: index + 1, status: $t(row.status) })
+                      "
+                      @click.stop="selectedRow = index"
+                    />
+                  </td>
+                  <template v-if="row.team">
+                    <td>{{ row.data.team_name || '—' }}</td>
+                    <td>
+                      <ul v-if="teamMemberNames(row).length">
+                        <li
+                          v-for="(member, memberIndex) in teamMemberNames(row)"
+                          :key="memberIndex"
+                        >
+                          {{ member }}
+                        </li>
+                      </ul>
+                      <span v-else>—</span>
+                    </td>
+                  </template>
+                  <template v-else>
+                    <td>{{ row.data.sport_id }}</td>
+                    <td>
+                      {{ [row.data.first_name, row.data.last_name].filter(Boolean).join(' ') }}
+                    </td>
+                  </template>
                   <td>{{ row.data.category }}</td>
                   <td>{{ row.data.result_code || row.data.result }}</td>
                   <td>
@@ -130,6 +164,47 @@
               </tbody>
             </table>
           </div>
+          <q-dialog
+            :model-value="selectedRow !== null"
+            @update:model-value="!$event && (selectedRow = null)"
+          >
+            <q-card
+              v-if="selectedRow !== null && importedRows[selectedRow]"
+              class="import-detail"
+              role="dialog"
+              aria-labelledby="import-detail-title"
+            >
+              <q-card-section>
+                <h2 id="import-detail-title" class="text-h6 q-my-none">
+                  {{ $t('result_import.row_details', { row: selectedRow + 1 }) }}
+                </h2>
+              </q-card-section>
+              <q-card-section class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ $t('result_import.field') }}</th>
+                      <th scope="col">{{ $t('result_import.imported_value') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(value, key) in importedRows[selectedRow]!.sourceData" :key="key">
+                      <th scope="row">{{ key }}</th>
+                      <td>{{ value }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </q-card-section>
+              <q-card-actions align="right">
+                <q-btn
+                  flat
+                  color="primary"
+                  :label="$t('results.close')"
+                  @click="selectedRow = null"
+                />
+              </q-card-actions>
+            </q-card>
+          </q-dialog>
         </section>
 
         <div v-if="finished" class="row q-gutter-sm q-mt-md">
@@ -177,6 +252,9 @@ type ResultPartial = NonNullable<ResultImportInput['partial']>[number]
 
 interface ImportLine {
   data: ResultImportRow
+  sourceData: ResultImportRow
+  team: boolean
+  teamMembers?: string[]
   status: string
   errors: string[]
   warnings: string[]
@@ -203,6 +281,7 @@ const defaultCategory = ref<number | ''>('')
 const dryRun = ref(props.sourceDryRun ?? false)
 const publish = ref(false)
 const importedRows = ref<ImportLine[]>([])
+const selectedRow = ref<number | null>(null)
 const loading = ref(false)
 const importing = ref(false)
 const finished = ref(false)
@@ -234,6 +313,7 @@ function routeCompetitionId(): number | null {
 async function load() {
   const request = ++generation
   const id = routeCompetitionId()
+  selectedRow.value = null
   competition.value = null
   loadError.value = false
   loading.value = true
@@ -407,6 +487,23 @@ function isTeamLine(line: ImportLine) {
   )
 }
 
+function teamMemberNames(line: ImportLine): string[] {
+  if (line.teamMembers) return line.teamMembers
+  if (line.data.team_members) {
+    return line.data.team_members
+      .split(/[&;,]+/)
+      .map((id) => id.trim())
+      .filter(Boolean)
+  }
+  return ['a', 'b', 'c'].flatMap((suffix) => {
+    const name = [line.data[`first_name_${suffix}`], line.data[`last_name_${suffix}`]]
+      .filter(Boolean)
+      .join(' ')
+    const identifier = line.data[`sport_id_${suffix}`]
+    return name || identifier ? [name || identifier!] : []
+  })
+}
+
 async function resolveTeamMembers(line: ImportLine, request: number): Promise<Athlete[]> {
   let memberRequests: TeamMemberRequest[]
   if (line.data.team_members) {
@@ -452,6 +549,12 @@ async function resolveTeamMembers(line: ImportLine, request: number): Promise<At
     ),
   )
   const members: Athlete[] = []
+  line.teamMembers = resolutions.map(({ athlete }, index) => {
+    const member = memberRequests[index]!
+    return athlete
+      ? [athlete.first_name, athlete.last_name].filter(Boolean).join(' ') || member.sportId
+      : [member.firstName, member.lastName].filter(Boolean).join(' ') || member.sportId
+  })
   resolutions.forEach(({ athlete, warning }, index) => {
     if (warning) line.warnings.push(t(warning))
     if (athlete) members.push(athlete)
@@ -821,6 +924,7 @@ async function readImportRows() {
 async function importFile() {
   if ((!file.value && !props.sourceRows) || importing.value || !canImport.value) return
   const request = generation
+  selectedRow.value = null
   fileError.value = null
   finished.value = false
   processed.value = 0
@@ -833,12 +937,21 @@ async function importFile() {
       fileError.value = 'result_import.no_rows'
       return
     }
-    importedRows.value = rows.map((data) => ({
-      data: { ...data },
-      status: 'result_import.pending',
-      errors: [],
-      warnings: [],
-    }))
+    importedRows.value = rows.map((data) => {
+      const line: ImportLine = {
+        data: { ...data },
+        sourceData: { ...data },
+        team: false,
+        status: 'result_import.pending',
+        errors: [],
+        warnings: [],
+      }
+      line.team =
+        isTeamLine(line) ||
+        Boolean(data.team_name) ||
+        findCategory(data.category, data.wtype).some((category) => category.team)
+      return line
+    })
     await processImportRows(importedRows.value, request)
     if (request !== generation || !canImport.value) return
     finished.value = true
@@ -887,6 +1000,19 @@ label select {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+.import-row {
+  cursor: pointer;
+}
+
+.import-row:hover {
+  background: rgb(128 128 128 / 12%);
+}
+
+.import-detail {
+  width: min(45rem, 90vw);
+  overflow-wrap: anywhere;
 }
 
 table {
