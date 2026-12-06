@@ -17,7 +17,10 @@ import {
   eventInformationManagementStub,
 } from '../support/quasar-stubs'
 
-const mockRoute = reactive(createMockRoute({ params: { id: '42' } }))
+const mockRoute = reactive({
+  ...createMockRoute({ params: { id: '42' } }),
+  name: 'event-details' as string | undefined,
+})
 
 vi.mock('vue-router', () => ({
   useRoute: () => mockRoute,
@@ -57,6 +60,7 @@ describe('EventDetail.vue', () => {
     })
     resetMockRoute(mockRoute)
     mockRoute.params = { id: '42' }
+    mockRoute.name = 'event-details'
   })
 
   it('reloads translated event data without unmounting related lists', async () => {
@@ -302,6 +306,22 @@ describe('EventDetail.vue', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Another Event')
     expect(wrapper.getComponent(competitionListStub).props('eventId')).toBe(43)
+  })
+
+  it('does not reload an event when navigation changes to a competition route', async () => {
+    const wrapper = mountComponent()
+    await flushPromises()
+    expect(mockGetEvent).toHaveBeenCalledOnce()
+
+    mockRoute.name = 'competition-details'
+    mockRoute.params.id = '5837'
+    await wrapper.vm.$nextTick()
+    expect(mockGetEvent).toHaveBeenCalledOnce()
+
+    mockLocale.value = 'fi'
+    expect(mockGetEvent).toHaveBeenCalledOnce()
+    wrapper.unmount()
+    mockLocale.value = 'en'
   })
 
   it('ignores a stale load failure after navigating away', async () => {

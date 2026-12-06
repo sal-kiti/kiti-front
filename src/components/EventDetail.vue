@@ -131,6 +131,7 @@ function showUnknownLoadError() {
 }
 
 async function loadEvent(preserveEvent = false) {
+  if (route.name !== 'event-details') return
   const request = ++generation
   const routeId = route.params.id
   const id = typeof routeId === 'string' && /^\d+$/.test(routeId) ? Number(routeId) : Number.NaN
