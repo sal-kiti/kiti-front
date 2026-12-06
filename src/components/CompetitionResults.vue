@@ -92,7 +92,12 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="result in block.results" :key="result.id" class="result-row">
+                <tr
+                  v-for="result in block.results"
+                  :key="result.id"
+                  class="result-row"
+                  @click="selected = result"
+                >
                   <td v-for="column in block.columns" :key="column.id" :class="columnClass(column)">
                     <template v-if="column.name === 'athlete'">
                       <span v-if="result.team">{{ $t('results.team') }}: </span
@@ -132,7 +137,7 @@
                       class="details-link"
                       :label="$t('results.details')"
                       :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
-                      @click="selected = result"
+                      @click.stop="selected = result"
                     />
                     <template v-else-if="column.name === 'pos'">
                       <div>{{ $t('results.kneeling') }}</div>
@@ -155,7 +160,7 @@
                       color="primary"
                       :label="$t('results.details')"
                       :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
-                      @click="selected = result"
+                      @click.stop="selected = result"
                     />
                   </td>
                   <td v-if="canModifyResults" class="result-actions">

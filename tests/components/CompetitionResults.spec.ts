@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
 import { mockUserStatus, resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
-import { authenticatedUser, staffUser } from '../fixtures/users'
+import { authenticatedUser, staffUser, unauthenticatedUser } from '../fixtures/users'
 import type { CompetitionResult } from '@/services/kiti/results'
 import type { components } from '@/services/kiti/schema'
 
@@ -179,6 +179,7 @@ describe('CompetitionResults', () => {
     await publish!.trigger('click')
     await flushPromises()
     expect(patchStatus).toHaveBeenCalledWith(1, { public: true })
+    expect(document.body.textContent).not.toContain('results.close')
     expect(
       wrapper
         .findAll('button')
@@ -442,6 +443,43 @@ describe('CompetitionResults', () => {
     expect(await blob!.text()).toContain('Media meet, results.category M: 2) Lee Runner ABC 123,5')
     expect(click).toHaveBeenCalledOnce()
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:results')
+  })
+
+  it('only shows media-results export for a ready authenticated user', async () => {
+    setMockUser(unauthenticatedUser)
+    const wrapper = mountWithDefaults(CompetitionResults, { props: { competitionId: 1 } })
+    const exportButton = () =>
+      wrapper
+        .findAllComponents({ name: 'QBtn' })
+        .find((button) => button.props('label') === 'results.media_results')
+    await flushPromises()
+    expect(exportButton()).toBeUndefined()
+    setMockUser(authenticatedUser)
+    await flushPromises()
+    expect(exportButton()).toBeDefined()
+    mockUserStatus.value = 'error'
+    await flushPromises()
+    expect(exportButton()).toBeUndefined()
+  })
+
+  it('opens details by clicking a result row without intercepting team-member links', async () => {
+    getResults.mockResolvedValueOnce([
+      {
+        ...result,
+        team: true,
+        team_members: [{ id: 7, first_name: 'Lee', last_name: 'Example' }],
+      },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1 },
+      global: { stubs: { RouterLink: { template: '<a href="#" @click.prevent><slot /></a>' } } },
+    })
+    await flushPromises()
+    await wrapper.get('tbody a').trigger('click')
+    expect(document.body.textContent).not.toContain('results.close')
+    await wrapper.get('tbody td').trigger('click')
+    expect(document.body.textContent).toContain('results.close')
+    expect(document.body.textContent).toContain('Lee Example')
   })
 
   it('opens result details with ordered block rows and closes them', async () => {

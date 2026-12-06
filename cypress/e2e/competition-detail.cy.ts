@@ -178,16 +178,46 @@ describe('Competition detail status', () => {
     cy.contains('h3', 'W').should('be.visible')
     cy.contains('td', 'Ada Example').should('be.visible')
     cy.contains('td', '123,5').should('be.visible')
-    cy.get('[aria-label="Details: Ada Example"]').click()
+    cy.contains('button', 'Media results').should('not.exist')
+    cy.contains('td', '123,5').click()
     cy.get('.result-detail').within(() => {
       cy.contains('h2', 'Ada Example').should('be.visible')
       cy.contains('td', '123,5').should('be.visible')
+      cy.contains('button', 'Close').click()
     })
+    cy.get('[aria-label="Details: Ada Example"]').focus()
+    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.get('.result-detail').contains('h2', 'Ada Example').should('be.visible')
     cy.document()
       .its('documentElement')
       .should(($html) => {
         expect($html.scrollWidth).to.be.at.most($html.clientWidth)
       })
+  })
+
+  it('only offers media results to authenticated users', () => {
+    cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('user')
+    cy.intercept('GET', '**/api/resultlist/?*', [
+      {
+        id: 1,
+        athlete: null,
+        first_name: 'Ada',
+        last_name: 'Example',
+        team_members: [],
+        organization: 'ABC',
+        category: 'W',
+        elimination_category: null,
+        result: '123.45',
+        decimals: 1,
+        position: 1,
+        partial: [],
+        record: [],
+        approved: true,
+      },
+    ]).as('populatedResults')
+    cy.appVisit('/competitions/1')
+    cy.wait(['@user', '@competition', '@populatedResults'])
+    cy.contains('button', 'Media results').should('be.visible').and('not.be.disabled')
   })
 
   it('renders the competition layout and partial scores responsively', () => {
