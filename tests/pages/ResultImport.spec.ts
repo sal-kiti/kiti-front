@@ -120,7 +120,9 @@ describe('ResultImport', () => {
     const dryRun = wrapper
       .findAllComponents({ name: 'QCheckbox' })
       .find((checkbox) => checkbox.props('label') === 'result_import.dry_run')
-    await dryRun?.vm.$emit('update:modelValue', true)
+    expect(dryRun?.props('disable')).toBe(false)
+    await dryRun!.trigger('click')
+    expect(dryRun?.props('modelValue')).toBe(true)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -152,12 +154,41 @@ describe('ResultImport', () => {
 
     await flushPromises()
     expect(wrapper.findComponent({ name: 'QFile' }).exists()).toBe(false)
+    const preview = wrapper
+      .findAllComponents({ name: 'QCheckbox' })
+      .find((checkbox) => checkbox.props('label') === 'result_import.dry_run')
+    expect(preview?.props('disable')).toBe(true)
+    expect(preview?.props('modelValue')).toBe(true)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(mocks.createImportedResult).toHaveBeenCalledWith(
       expect.objectContaining({ athlete: 4, competition: 1, category: 2, dry_run: true }),
     )
     expect(wrapper.text()).toContain('result_import.previewed')
+  })
+
+  it('keeps an explicitly disabled Pelias preview setting locked', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    mocks.createImportedResult.mockResolvedValue({ id: 8 })
+    const wrapper = mountWithDefaults(ResultImport, {
+      props: {
+        competitionId: 1,
+        sourceDryRun: false,
+        sourceRows: [{ category: 'Senior', sport_id: '123', organization: 'ORG', result: '90' }],
+      },
+    })
+    await flushPromises()
+    const preview = wrapper
+      .findAllComponents({ name: 'QCheckbox' })
+      .find((checkbox) => checkbox.props('label') === 'result_import.dry_run')
+    expect(preview?.props('disable')).toBe(true)
+    expect(preview?.props('modelValue')).toBe(false)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(mocks.createImportedResult).toHaveBeenCalledWith(
+      expect.objectContaining({ dry_run: false }),
+    )
   })
 
   it('opens the original imported fields from a row or its status button', async () => {
