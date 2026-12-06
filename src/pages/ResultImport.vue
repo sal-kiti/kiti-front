@@ -263,11 +263,14 @@ interface ImportLine {
 }
 
 const route = useRoute()
-const props = defineProps<{
-  competitionId?: number
-  sourceRows?: ResultImportRow[]
-  sourceDryRun?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    competitionId?: number | undefined
+    sourceRows?: ResultImportRow[] | undefined
+    sourceDryRun?: boolean | undefined
+  }>(),
+  { competitionId: undefined, sourceRows: undefined, sourceDryRun: undefined },
+)
 const { t, locale } = useI18n()
 const app = useAppStore()
 const competition = ref<Competition | null>(null)
