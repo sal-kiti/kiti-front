@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import routes from '@/router/routes'
+import { resolveHomePageLoader } from '@/organization/homePages'
 import { installLegacyRouteCompatibility, legacyHashPath } from '@/router/legacy'
 
 vi.unmock('vue-i18n')
@@ -11,6 +12,13 @@ describe('application routes', () => {
 
   it('provides a localized home page title', () => {
     expect(router.resolve('/').meta.titleKey).toBe('home.title')
+  })
+
+  it('uses the selected profile home page loader for the root route', () => {
+    const rootRoute = routes.find((route) => route.path === '/')
+    const homeRoute = rootRoute?.children?.find((route) => route.path === '')
+
+    expect(homeRoute?.component).toBe(resolveHomePageLoader('default'))
   })
 
   it('resolves event routes and their accessible page titles under a public base path', () => {

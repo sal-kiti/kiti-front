@@ -36,6 +36,10 @@ Set `VITE_APP_ORGANIZATION_PROFILE` to a registered organization profile when bu
 frontend. It defaults to `sal` when unset; an unknown or malformed value displays a configuration
 error instead of silently using another organization's branding. Profile selection is build-time
 configuration, so deployments need a separate build for each organization.
+Profiles are statically defined in `src/organization/profile.ts`. They may provide typed English
+and Finnish message overrides and select a home page from the static registry in
+`src/organization/homePages.ts`; unknown home-page IDs fail profile validation, and arbitrary
+component paths are not loaded from configuration.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 
