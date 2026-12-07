@@ -1,0 +1,1952 @@
+openapi: 3.0.3
+info:
+  title: Kiti API
+  version: 1.7.1
+  description: REST API for competition and results information.
+paths:
+  /api/divari/calculate:
+    post:
+      operationId: api_divari_calculate_create
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: No response body
+  /api/divari/competitions/:
+    get:
+      operationId: api_divari_competitions_list
+      description: |-
+        API endpoint for divari competitions.
+
+        list:
+        Returns a list of all the existing competitions.
+
+        retrieve:
+        Returns the given competition.
+
+        create:
+        Creates a new competition instance.
+
+        update:
+        Updates a given competition.
+
+        partial_update:
+        Updates a given competition.
+
+        destroy:
+        Removes the given competition.
+      parameters:
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_end
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_start
+          schema:
+            type: string
+            format: date
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - in: query
+          name: organization
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedDivariCompetitionList"
+          description: ""
+    post:
+      operationId: api_divari_competitions_create
+      description: |-
+        API endpoint for divari competitions.
+
+        list:
+        Returns a list of all the existing competitions.
+
+        retrieve:
+        Returns the given competition.
+
+        create:
+        Creates a new competition instance.
+
+        update:
+        Updates a given competition.
+
+        partial_update:
+        Updates a given competition.
+
+        destroy:
+        Removes the given competition.
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariCompetition"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariCompetition"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariCompetition"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariCompetition"
+          description: ""
+  /api/divari/competitions/{id}/:
+    get:
+      operationId: api_divari_competitions_retrieve
+      description: |-
+        API endpoint for divari competitions.
+
+        list:
+        Returns a list of all the existing competitions.
+
+        retrieve:
+        Returns the given competition.
+
+        create:
+        Creates a new competition instance.
+
+        update:
+        Updates a given competition.
+
+        partial_update:
+        Updates a given competition.
+
+        destroy:
+        Removes the given competition.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Competition.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariCompetition"
+          description: ""
+    put:
+      operationId: api_divari_competitions_update
+      description: |-
+        API endpoint for divari competitions.
+
+        list:
+        Returns a list of all the existing competitions.
+
+        retrieve:
+        Returns the given competition.
+
+        create:
+        Creates a new competition instance.
+
+        update:
+        Updates a given competition.
+
+        partial_update:
+        Updates a given competition.
+
+        destroy:
+        Removes the given competition.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Competition.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariCompetition"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariCompetition"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariCompetition"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariCompetition"
+          description: ""
+    patch:
+      operationId: api_divari_competitions_partial_update
+      description: |-
+        API endpoint for divari competitions.
+
+        list:
+        Returns a list of all the existing competitions.
+
+        retrieve:
+        Returns the given competition.
+
+        create:
+        Creates a new competition instance.
+
+        update:
+        Updates a given competition.
+
+        partial_update:
+        Updates a given competition.
+
+        destroy:
+        Removes the given competition.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Competition.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariCompetition"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariCompetition"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariCompetition"
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariCompetition"
+          description: ""
+    delete:
+      operationId: api_divari_competitions_destroy
+      description: |-
+        API endpoint for divari competitions.
+
+        list:
+        Returns a list of all the existing competitions.
+
+        retrieve:
+        Returns the given competition.
+
+        create:
+        Creates a new competition instance.
+
+        update:
+        Updates a given competition.
+
+        partial_update:
+        Updates a given competition.
+
+        destroy:
+        Removes the given competition.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Competition.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "204":
+          description: No response body
+  /api/divari/results/:
+    get:
+      operationId: api_divari_results_list
+      description: |-
+        API endpoint for divari results.
+
+        list:
+        Returns a list of all the existing results.
+
+        retrieve:
+        Returns the given result.
+
+        create:
+        Creates a new result instance.
+
+        update:
+        Updates a given result.
+
+        partial_update:
+        Updates a given result.
+
+        destroy:
+        Removes the given result.
+      parameters:
+        - in: query
+          name: bow_type
+          schema:
+            type: string
+            enum:
+              - barebow
+              - compound
+              - junbarebow
+              - juncompound
+              - junrecurve
+              - longbow
+              - recurve
+          description: |-
+            * `recurve` - Recurve
+            * `compound` - Compound
+            * `barebow` - Barebow
+            * `longbow` - Longbow
+            * `junrecurve` - Junior Recurve
+            * `juncompound` - Junior Compound
+            * `junbarebow` - Junior Barebow
+        - in: query
+          name: competition
+          schema:
+            type: integer
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedDivariResultList"
+          description: ""
+    post:
+      operationId: api_divari_results_create
+      description: |-
+        API endpoint for divari results.
+
+        list:
+        Returns a list of all the existing results.
+
+        retrieve:
+        Returns the given result.
+
+        create:
+        Creates a new result instance.
+
+        update:
+        Updates a given result.
+
+        partial_update:
+        Updates a given result.
+
+        destroy:
+        Removes the given result.
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariResult"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariResult"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariResult"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariResult"
+          description: ""
+  /api/divari/results/{id}/:
+    get:
+      operationId: api_divari_results_retrieve
+      description: |-
+        API endpoint for divari results.
+
+        list:
+        Returns a list of all the existing results.
+
+        retrieve:
+        Returns the given result.
+
+        create:
+        Creates a new result instance.
+
+        update:
+        Updates a given result.
+
+        partial_update:
+        Updates a given result.
+
+        destroy:
+        Removes the given result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Result.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariResult"
+          description: ""
+    put:
+      operationId: api_divari_results_update
+      description: |-
+        API endpoint for divari results.
+
+        list:
+        Returns a list of all the existing results.
+
+        retrieve:
+        Returns the given result.
+
+        create:
+        Creates a new result instance.
+
+        update:
+        Updates a given result.
+
+        partial_update:
+        Updates a given result.
+
+        destroy:
+        Removes the given result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Result.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariResult"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariResult"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariResult"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariResult"
+          description: ""
+    patch:
+      operationId: api_divari_results_partial_update
+      description: |-
+        API endpoint for divari results.
+
+        list:
+        Returns a list of all the existing results.
+
+        retrieve:
+        Returns the given result.
+
+        create:
+        Creates a new result instance.
+
+        update:
+        Updates a given result.
+
+        partial_update:
+        Updates a given result.
+
+        destroy:
+        Removes the given result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Result.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariResult"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariResult"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariResult"
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariResult"
+          description: ""
+    delete:
+      operationId: api_divari_results_destroy
+      description: |-
+        API endpoint for divari results.
+
+        list:
+        Returns a list of all the existing results.
+
+        retrieve:
+        Returns the given result.
+
+        create:
+        Creates a new result instance.
+
+        update:
+        Updates a given result.
+
+        partial_update:
+        Updates a given result.
+
+        destroy:
+        Removes the given result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Result.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "204":
+          description: No response body
+  /api/divari/seasonresults/:
+    get:
+      operationId: api_divari_seasonresults_list
+      description: |-
+        API endpoint for divari season results.
+
+        list:
+        Returns a list of all the existing season results.
+
+        retrieve:
+        Returns the given season result.
+
+        create:
+        Creates a new season result instance.
+
+        update:
+        Updates a given season result.
+
+        partial_update:
+        Updates a given season result.
+
+        destroy:
+        Removes the given season result.
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: query
+          name: team__bow_type
+          schema:
+            type: string
+            enum:
+              - barebow
+              - compound
+              - junbarebow
+              - juncompound
+              - junrecurve
+              - longbow
+              - recurve
+          description: |-
+            * `recurve` - Recurve
+            * `compound` - Compound
+            * `barebow` - Barebow
+            * `longbow` - Longbow
+            * `junrecurve` - Junior Recurve
+            * `juncompound` - Junior Compound
+            * `junbarebow` - Junior Barebow
+        - in: query
+          name: team__season
+          schema:
+            type: integer
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedDivariSeasonResultList"
+          description: ""
+    post:
+      operationId: api_divari_seasonresults_create
+      description: |-
+        API endpoint for divari season results.
+
+        list:
+        Returns a list of all the existing season results.
+
+        retrieve:
+        Returns the given season result.
+
+        create:
+        Creates a new season result instance.
+
+        update:
+        Updates a given season result.
+
+        partial_update:
+        Updates a given season result.
+
+        destroy:
+        Removes the given season result.
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariSeasonResult"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariSeasonResult"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariSeasonResult"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeasonResult"
+          description: ""
+  /api/divari/seasonresults/{id}/:
+    get:
+      operationId: api_divari_seasonresults_retrieve
+      description: |-
+        API endpoint for divari season results.
+
+        list:
+        Returns a list of all the existing season results.
+
+        retrieve:
+        Returns the given season result.
+
+        create:
+        Creates a new season result instance.
+
+        update:
+        Updates a given season result.
+
+        partial_update:
+        Updates a given season result.
+
+        destroy:
+        Removes the given season result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season result.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeasonResult"
+          description: ""
+    put:
+      operationId: api_divari_seasonresults_update
+      description: |-
+        API endpoint for divari season results.
+
+        list:
+        Returns a list of all the existing season results.
+
+        retrieve:
+        Returns the given season result.
+
+        create:
+        Creates a new season result instance.
+
+        update:
+        Updates a given season result.
+
+        partial_update:
+        Updates a given season result.
+
+        destroy:
+        Removes the given season result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season result.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariSeasonResult"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariSeasonResult"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariSeasonResult"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeasonResult"
+          description: ""
+    patch:
+      operationId: api_divari_seasonresults_partial_update
+      description: |-
+        API endpoint for divari season results.
+
+        list:
+        Returns a list of all the existing season results.
+
+        retrieve:
+        Returns the given season result.
+
+        create:
+        Creates a new season result instance.
+
+        update:
+        Updates a given season result.
+
+        partial_update:
+        Updates a given season result.
+
+        destroy:
+        Removes the given season result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season result.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariSeasonResult"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariSeasonResult"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariSeasonResult"
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeasonResult"
+          description: ""
+    delete:
+      operationId: api_divari_seasonresults_destroy
+      description: |-
+        API endpoint for divari season results.
+
+        list:
+        Returns a list of all the existing season results.
+
+        retrieve:
+        Returns the given season result.
+
+        create:
+        Creates a new season result instance.
+
+        update:
+        Updates a given season result.
+
+        partial_update:
+        Updates a given season result.
+
+        destroy:
+        Removes the given season result.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season result.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "204":
+          description: No response body
+  /api/divari/seasons/:
+    get:
+      operationId: api_divari_seasons_list
+      description: |-
+        API endpoint for divari seasons.
+
+        list:
+        Returns a list of all the existing seasons.
+
+        retrieve:
+        Returns the given season.
+
+        create:
+        Creates a new season instance.
+
+        update:
+        Updates a given season.
+
+        partial_update:
+        Updates a given season.
+
+        destroy:
+        Removes the given season.
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - in: query
+          name: name
+          schema:
+            type: string
+        - name: ordering
+          required: false
+          in: query
+          description: Which field to use when ordering the results.
+          schema:
+            type: string
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedDivariSeasonList"
+          description: ""
+    post:
+      operationId: api_divari_seasons_create
+      description: |-
+        API endpoint for divari seasons.
+
+        list:
+        Returns a list of all the existing seasons.
+
+        retrieve:
+        Returns the given season.
+
+        create:
+        Creates a new season instance.
+
+        update:
+        Updates a given season.
+
+        partial_update:
+        Updates a given season.
+
+        destroy:
+        Removes the given season.
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariSeason"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariSeason"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariSeason"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeason"
+          description: ""
+  /api/divari/seasons/{id}/:
+    get:
+      operationId: api_divari_seasons_retrieve
+      description: |-
+        API endpoint for divari seasons.
+
+        list:
+        Returns a list of all the existing seasons.
+
+        retrieve:
+        Returns the given season.
+
+        create:
+        Creates a new season instance.
+
+        update:
+        Updates a given season.
+
+        partial_update:
+        Updates a given season.
+
+        destroy:
+        Removes the given season.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeason"
+          description: ""
+    put:
+      operationId: api_divari_seasons_update
+      description: |-
+        API endpoint for divari seasons.
+
+        list:
+        Returns a list of all the existing seasons.
+
+        retrieve:
+        Returns the given season.
+
+        create:
+        Creates a new season instance.
+
+        update:
+        Updates a given season.
+
+        partial_update:
+        Updates a given season.
+
+        destroy:
+        Removes the given season.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariSeason"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariSeason"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariSeason"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeason"
+          description: ""
+    patch:
+      operationId: api_divari_seasons_partial_update
+      description: |-
+        API endpoint for divari seasons.
+
+        list:
+        Returns a list of all the existing seasons.
+
+        retrieve:
+        Returns the given season.
+
+        create:
+        Creates a new season instance.
+
+        update:
+        Updates a given season.
+
+        partial_update:
+        Updates a given season.
+
+        destroy:
+        Removes the given season.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariSeason"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariSeason"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariSeason"
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariSeason"
+          description: ""
+    delete:
+      operationId: api_divari_seasons_destroy
+      description: |-
+        API endpoint for divari seasons.
+
+        list:
+        Returns a list of all the existing seasons.
+
+        retrieve:
+        Returns the given season.
+
+        create:
+        Creates a new season instance.
+
+        update:
+        Updates a given season.
+
+        partial_update:
+        Updates a given season.
+
+        destroy:
+        Removes the given season.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Season.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "204":
+          description: No response body
+  /api/divari/teams/:
+    get:
+      operationId: api_divari_teams_list
+      description: |-
+        API endpoint for divari teams.
+
+        list:
+        Returns a list of all the existing teams.
+
+        retrieve:
+        Returns the given team.
+
+        create:
+        Creates a new team instance.
+
+        update:
+        Updates a given team.
+
+        partial_update:
+        Updates a given team.
+
+        destroy:
+        Removes the given team.
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedDivariTeamList"
+          description: ""
+    post:
+      operationId: api_divari_teams_create
+      description: |-
+        API endpoint for divari teams.
+
+        list:
+        Returns a list of all the existing teams.
+
+        retrieve:
+        Returns the given team.
+
+        create:
+        Creates a new team instance.
+
+        update:
+        Updates a given team.
+
+        partial_update:
+        Updates a given team.
+
+        destroy:
+        Removes the given team.
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariTeam"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariTeam"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariTeam"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariTeam"
+          description: ""
+  /api/divari/teams/{id}/:
+    get:
+      operationId: api_divari_teams_retrieve
+      description: |-
+        API endpoint for divari teams.
+
+        list:
+        Returns a list of all the existing teams.
+
+        retrieve:
+        Returns the given team.
+
+        create:
+        Creates a new team instance.
+
+        update:
+        Updates a given team.
+
+        partial_update:
+        Updates a given team.
+
+        destroy:
+        Removes the given team.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Team.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariTeam"
+          description: ""
+    put:
+      operationId: api_divari_teams_update
+      description: |-
+        API endpoint for divari teams.
+
+        list:
+        Returns a list of all the existing teams.
+
+        retrieve:
+        Returns the given team.
+
+        create:
+        Creates a new team instance.
+
+        update:
+        Updates a given team.
+
+        partial_update:
+        Updates a given team.
+
+        destroy:
+        Removes the given team.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Team.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DivariTeam"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/DivariTeam"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/DivariTeam"
+        required: true
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariTeam"
+          description: ""
+    patch:
+      operationId: api_divari_teams_partial_update
+      description: |-
+        API endpoint for divari teams.
+
+        list:
+        Returns a list of all the existing teams.
+
+        retrieve:
+        Returns the given team.
+
+        create:
+        Creates a new team instance.
+
+        update:
+        Updates a given team.
+
+        partial_update:
+        Updates a given team.
+
+        destroy:
+        Removes the given team.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Team.
+          required: true
+      tags:
+        - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariTeam"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariTeam"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PatchedDivariTeam"
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DivariTeam"
+          description: ""
+    delete:
+      operationId: api_divari_teams_destroy
+      description: |-
+        API endpoint for divari teams.
+
+        list:
+        Returns a list of all the existing teams.
+
+        retrieve:
+        Returns the given team.
+
+        create:
+        Creates a new team instance.
+
+        update:
+        Updates a given team.
+
+        partial_update:
+        Updates a given team.
+
+        destroy:
+        Removes the given team.
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          description: A unique integer value identifying this Team.
+          required: true
+      tags:
+        - api
+      security:
+        - tokenAuth: []
+        - cookieAuth: []
+      responses:
+        "204":
+          description: No response body
+components:
+  schemas:
+    DivariTeam:
+      type: object
+      description: Serializer for divari teams
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        bow_type:
+          $ref: "#/components/schemas/BowTypeEnum"
+        organization:
+          type: string
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        division:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        season:
+          type: integer
+      required:
+        - division
+        - id
+        - number
+        - organization
+        - season
+    BowTypeEnum:
+      enum:
+        - recurve
+        - compound
+        - barebow
+        - longbow
+        - junrecurve
+        - juncompound
+        - junbarebow
+      type: string
+      description: |-
+        * `recurve` - Recurve
+        * `compound` - Compound
+        * `barebow` - Barebow
+        * `longbow` - Longbow
+        * `junrecurve` - Junior Recurve
+        * `juncompound` - Junior Compound
+        * `junbarebow` - Junior Barebow
+    PatchedDivariTeam:
+      type: object
+      description: Serializer for divari teams
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        bow_type:
+          $ref: "#/components/schemas/BowTypeEnum"
+        organization:
+          type: string
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        division:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        season:
+          type: integer
+    PaginatedDivariTeamList:
+      type: object
+      required:
+        - count
+        - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/DivariTeam"
+    DivariSeason:
+      type: object
+      description: Serializer for divari seasons
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Season name
+          maxLength: 40
+        date_start:
+          type: string
+          format: date
+          title: Start date
+        date_end:
+          type: string
+          format: date
+          title: End date
+        result_count:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Number of included results
+        start_level_recurve:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Recurve start level
+        start_level_compound:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Compound start level
+        start_level_barebow:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Barebow start level
+        permissions:
+          type: object
+          properties:
+            create:
+              type: boolean
+            update:
+              type: boolean
+            write:
+              type: boolean
+            read:
+              type: boolean
+          readOnly: true
+      required:
+        - date_end
+        - date_start
+        - id
+        - name
+        - permissions
+    PatchedDivariSeason:
+      type: object
+      description: Serializer for divari seasons
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Season name
+          maxLength: 40
+        date_start:
+          type: string
+          format: date
+          title: Start date
+        date_end:
+          type: string
+          format: date
+          title: End date
+        result_count:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Number of included results
+        start_level_recurve:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Recurve start level
+        start_level_compound:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Compound start level
+        start_level_barebow:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+          title: Barebow start level
+        permissions:
+          type: object
+          properties:
+            create:
+              type: boolean
+            update:
+              type: boolean
+            write:
+              type: boolean
+            read:
+              type: boolean
+          readOnly: true
+    PaginatedDivariSeasonList:
+      type: object
+      required:
+        - count
+        - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/DivariSeason"
+    DivariSeasonResult:
+      type: object
+      description: Serializer for divari seasons
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        team:
+          $ref: "#/components/schemas/DivariTeam"
+        result:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+      required:
+        - id
+        - result
+        - team
+    PatchedDivariSeasonResult:
+      type: object
+      description: Serializer for divari seasons
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        team:
+          $ref: "#/components/schemas/DivariTeam"
+        result:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+    PaginatedDivariSeasonResultList:
+      type: object
+      required:
+        - count
+        - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/DivariSeasonResult"
+    DivariResult:
+      type: object
+      description: Serializer for divari results
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        competition:
+          type: integer
+        bow_type:
+          $ref: "#/components/schemas/BowTypeEnum"
+        target_type:
+          $ref: "#/components/schemas/TargetTypeEnum"
+        athlete:
+          type: string
+          maxLength: 50
+        result:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        permissions:
+          type: object
+          properties:
+            create:
+              type: boolean
+            update:
+              type: boolean
+            write:
+              type: boolean
+            read:
+              type: boolean
+          readOnly: true
+      required:
+        - athlete
+        - competition
+        - id
+        - permissions
+        - result
+    TargetTypeEnum:
+      enum:
+        - "40"
+        - "60"
+        - "80"
+        - "122"
+      type: string
+      description: |-
+        * `40` - 40 cm
+        * `60` - 60 cm
+        * `80` - 80 cm
+        * `122` - 122 cm
+    PatchedDivariResult:
+      type: object
+      description: Serializer for divari results
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        competition:
+          type: integer
+        bow_type:
+          $ref: "#/components/schemas/BowTypeEnum"
+        target_type:
+          $ref: "#/components/schemas/TargetTypeEnum"
+        athlete:
+          type: string
+          maxLength: 50
+        result:
+          type: integer
+          maximum: 32767
+          minimum: -32768
+        permissions:
+          type: object
+          properties:
+            create:
+              type: boolean
+            update:
+              type: boolean
+            write:
+              type: boolean
+            read:
+              type: boolean
+          readOnly: true
+    PaginatedDivariResultList:
+      type: object
+      required:
+        - count
+        - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/DivariResult"
+    DivariCompetition:
+      type: object
+      description: Serializer for divari competitions
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization:
+          type: string
+        date:
+          type: string
+          format: date
+        permissions:
+          type: object
+          properties:
+            create:
+              type: boolean
+            update:
+              type: boolean
+            write:
+              type: boolean
+            read:
+              type: boolean
+          readOnly: true
+      required:
+        - date
+        - id
+        - organization
+        - permissions
+    PatchedDivariCompetition:
+      type: object
+      description: Serializer for divari competitions
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization:
+          type: string
+        date:
+          type: string
+          format: date
+        permissions:
+          type: object
+          properties:
+            create:
+              type: boolean
+            update:
+              type: boolean
+            write:
+              type: boolean
+            read:
+              type: boolean
+          readOnly: true
+    PaginatedDivariCompetitionList:
+      type: object
+      required:
+        - count
+        - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/DivariCompetition"
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"

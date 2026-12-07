@@ -51,6 +51,9 @@ and its matching configuration; do not change backend authorization as part of a
 rollback.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
+`Divari API.yaml` is a Divari-only snapshot of the attached SJAL backend's OpenAPI schema;
+after updating it, run `npm run generate:divari-api-types`. The Divari service is an initial
+integration layer, not an enabled frontend feature.
 
 ## Continuous integration
 

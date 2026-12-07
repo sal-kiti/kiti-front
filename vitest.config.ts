@@ -21,7 +21,11 @@ export default defineConfig({
     setupFiles: './vitest.setup.ts',
     coverage: {
       include: ['src/**/*.{ts,vue}'],
-      exclude: ['src/services/kiti/schema.ts', 'src/**/*.d.ts'],
+      exclude: [
+        'src/services/kiti/schema.ts',
+        'src/services/kiti/divariSchema.ts',
+        'src/**/*.d.ts',
+      ],
       reporter: ['text', 'lcov'],
     },
   },
