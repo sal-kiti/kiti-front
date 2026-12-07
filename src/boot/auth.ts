@@ -3,6 +3,7 @@ import type { Router } from 'vue-router'
 import { watch, type Ref } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { i18n } from '@/boot/i18n'
+import { organizationProfileResolution } from '@/organization/profile'
 
 /** Blocks protected routes until user information is ready, then redirects anonymous users. */
 export function installAuthGuard(router: Router, app: ReturnType<typeof useAppStore>) {
@@ -24,6 +25,8 @@ export function installUserLanguageRefresh(
 }
 
 export default defineBoot(async ({ router }) => {
+  if (organizationProfileResolution.status === 'invalid') return
+
   const app = useAppStore()
   installUserLanguageRefresh(i18n.global.locale, app)
   await app.loadUserInfo()

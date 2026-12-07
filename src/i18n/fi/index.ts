@@ -3,6 +3,11 @@ export default {
   menu: 'Valikko',
   main_navigation: 'Päänavigaatio',
   federation_name: 'Suomen Ampumaurheiluliitto',
+  organization_profile_error: {
+    title: 'Organisaatioprofiilin määritysvirhe',
+    message:
+      'Organisaatioprofiilia "{profile}" ei ole rekisteröity tai se on virheellinen. Tarkista koontiversion määritykset.',
+  },
   login: 'Kirjaudu',
   logout: 'Kirjaudu ulos',
   skip_to_content: 'Siirry pääsisältöön',

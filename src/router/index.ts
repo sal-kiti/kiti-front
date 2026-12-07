@@ -1,3 +1,4 @@
+import '@/organization/profile'
 import { defineRouter } from '#q-app'
 import {
   createMemoryHistory,
