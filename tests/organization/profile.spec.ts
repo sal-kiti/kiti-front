@@ -108,6 +108,20 @@ describe('organization profile resolution', () => {
     expect(profile.getActiveOrganizationProfile().id).toBe('sal')
   })
 
+  it('registers the E2E fixture profile only when its development flag is enabled', async () => {
+    vi.stubEnv('VITE_APP_ENABLE_TEST_PROFILE', 'true')
+    vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'e2e-fixture')
+    vi.resetModules()
+    const profile = await import('@/organization/profile')
+    const homePages = await import('@/organization/homePages')
+
+    expect(profile.organizationProfileResolution).toMatchObject({
+      status: 'ready',
+      profile: { id: 'e2e-fixture', enabledFeatureIds: [] },
+    })
+    expect(homePages.resolveHomePageLoader('e2e-fixture')).toBeDefined()
+  })
+
   it('throws instead of falling back when the active profile is invalid', async () => {
     const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'unknown')

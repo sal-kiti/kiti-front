@@ -2,6 +2,7 @@ import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterLink } from 'vue-router'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import E2eFixtureHomePage from '@/organization/testing/E2eFixtureHomePage.vue'
 import {
   createHomePageRoute,
   resolveHomePageLoader,
@@ -10,13 +11,32 @@ import {
 import { mountWithDefaults } from '../support/mount'
 
 describe('home page registry', () => {
+  it('renders the localized fixture home with an events link', () => {
+    const wrapper = mountWithDefaults(E2eFixtureHomePage, {
+      global: {
+        stubs: {
+          QPage: { template: '<main><slot /></main>' },
+          QBtn: {
+            props: ['label', 'to'],
+            template: '<a :href="to">{{ label }}</a>',
+          },
+        },
+      },
+    })
+
+    expect(wrapper.get('h1').text()).toBe('home.heading')
+    expect(wrapper.get('p').text()).toBe('home.description')
+    expect(wrapper.get('a').attributes('href')).toBe('/events')
+    expect(wrapper.get('a').text()).toBe('home.to_events')
+  })
+
   it('resolves the default home page loader', () => {
     expect(resolveHomePageLoader('default')).toBeDefined()
   })
 
   it('resolves a fixture page without registering it in production', async () => {
     const fixtureComponent = defineComponent({ name: 'FixtureHome' })
-    const fixtureLoader: HomePageLoader = async () => ({ default: fixtureComponent })
+    const fixtureLoader: HomePageLoader = () => Promise.resolve({ default: fixtureComponent })
     const loader = resolveHomePageLoader('fixture', {
       default: fixtureLoader,
       fixture: fixtureLoader,
@@ -37,7 +57,7 @@ describe('home page registry', () => {
           ])
       },
     })
-    const fixtureLoader: HomePageLoader = async () => ({ default: fixtureComponent })
+    const fixtureLoader: HomePageLoader = () => Promise.resolve({ default: fixtureComponent })
     const fixtureRegistry = { fixture: fixtureLoader }
     const homeRoute = createHomePageRoute('fixture', fixtureRegistry)
     if (!homeRoute) throw new Error('Fixture home page was not registered.')

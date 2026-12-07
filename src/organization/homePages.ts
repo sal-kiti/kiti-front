@@ -3,8 +3,14 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export type HomePageLoader = () => Promise<{ default: Component }>
 
+const e2eFixtureHomePage: HomePageLoader = () =>
+  import('@/organization/testing/E2eFixtureHomePage.vue')
+
 export const homePageRegistry = Object.freeze({
   default: () => import('@/pages/IndexPage.vue'),
+  ...(import.meta.env.DEV && String(import.meta.env.VITE_APP_ENABLE_TEST_PROFILE) === 'true'
+    ? { 'e2e-fixture': e2eFixtureHomePage }
+    : {}),
 }) satisfies Readonly<Record<string, HomePageLoader>>
 
 export function resolveHomePageLoader(

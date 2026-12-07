@@ -41,6 +41,14 @@ and Finnish message overrides and select a home page from the static registry in
 `src/organization/homePages.ts`; unknown home-page IDs fail profile validation, and arbitrary
 component paths are not loaded from configuration. Profiles also list enabled feature IDs; feature
 routes and statistics links are supplied by the static registry in `src/features/registry.ts`.
+For controlled browser tests only, `npm run test:e2e:profile` enables a separate fixture profile in
+the development server. That profile is unavailable in production builds and must not be used for
+deployment.
+
+For rollout, build with the target profile and public path, verify its Cypress profile journey, then
+deploy the frontend with its compatible backend. Roll back by redeploying the prior frontend build
+and its matching configuration; do not change backend authorization as part of a frontend profile
+rollback.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 
@@ -55,9 +63,11 @@ Run locally:
 - `npm run test:coverage`
 - `npm run build`
 - `npm run test:e2e`
+- `npm run test:e2e:profile`
 
 Coverage is written to `coverage/lcov.info`.
-The end-to-end command requires Chrome.
+The end-to-end commands require Chrome. CI runs both SAL and test-only fixture journeys at `/` and
+`/new/`.
 
 ### SonarQube Cloud
 

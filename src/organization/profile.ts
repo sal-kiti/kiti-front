@@ -45,8 +45,45 @@ export const salProfile: OrganizationProfile = Object.freeze({
   translationOverrides: Object.freeze({}),
 })
 
+const enableE2eFixtureProfile =
+  import.meta.env.DEV && String(import.meta.env.VITE_APP_ENABLE_TEST_PROFILE) === 'true'
+
 const registeredProfiles: Readonly<Record<string, OrganizationProfile>> = Object.freeze({
   sal: salProfile,
+  ...(enableE2eFixtureProfile
+    ? {
+        'e2e-fixture': Object.freeze({
+          id: 'e2e-fixture',
+          homePageId: 'e2e-fixture',
+          enabledFeatureIds: Object.freeze([]),
+          branding: Object.freeze({
+            nameKey: 'federation_name',
+            logo: null,
+            logoAltTextKey: 'federation_name',
+          }),
+          translationOverrides: Object.freeze({
+            en: {
+              app_title: 'Fixture Kiti',
+              federation_name: 'Fixture Federation',
+              home: {
+                title: 'Fixture Home',
+                heading: 'Fixture home page',
+                description: 'A test-only organization profile.',
+              },
+            },
+            fi: {
+              app_title: 'Testi-Kiti',
+              federation_name: 'Testiliitto',
+              home: {
+                title: 'Testikoti',
+                heading: 'Testiprofiilin etusivu',
+                description: 'Vain testeissä käytettävä organisaatioprofiili.',
+              },
+            },
+          }),
+        }),
+      }
+    : {}),
 })
 
 export function resolveOrganizationProfile(

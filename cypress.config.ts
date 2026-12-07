@@ -13,5 +13,9 @@ export default defineConfig({
   e2e: {
     baseUrl: 'http://localhost:9000',
     supportFile: 'cypress/support/e2e.ts',
+    excludeSpecPattern:
+      process.env.VITE_APP_ENABLE_TEST_PROFILE === 'true'
+        ? []
+        : ['cypress/e2e/profile.cy.ts'],
   },
 })

@@ -21,7 +21,8 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - run: npm run postinstall
       - run: npm run check
       - run: npm run test:coverage
       - run: npm run build
@@ -58,15 +59,25 @@ jobs:
             -Dsonar.qualitygate.wait=true
 
   cypress:
-    name: Cypress (${{ matrix.public_path }})
+    name: Cypress (${{ matrix.profile }}, ${{ matrix.public_path }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        public_path: ['/', '/new/']
+        include:
+          - profile: sal
+            public_path: '/'
+          - profile: sal
+            public_path: '/new/'
+          - profile: e2e-fixture
+            public_path: '/'
+          - profile: e2e-fixture
+            public_path: '/new/'
     env:
       VITE_APP_PUBLIC_PATH: ${{ matrix.public_path }}
+      VITE_APP_ORGANIZATION_PROFILE: ${{ matrix.profile }}
+      VITE_APP_ENABLE_TEST_PROFILE: ${{ matrix.profile == 'e2e-fixture' && 'true' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,9 +86,13 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - run: npm run postinstall
+      - run: npx --no-install cypress install
       - name: Run Cypress
-        run: npx start-server-and-test dev "http://localhost:9000${VITE_APP_PUBLIC_PATH}" cy:run
+        run: >-
+          npx start-server-and-test dev "http://localhost:9000${VITE_APP_PUBLIC_PATH}"
+          "${{ matrix.profile == 'e2e-fixture' && 'cy:run:profile' || 'cy:run' }}"
       - name: Upload Cypress screenshots
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
