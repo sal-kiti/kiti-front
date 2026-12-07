@@ -1,16 +1,23 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { organizationProfileResolution } from '@/organization/profile'
+import { createHomePageRoute } from '@/organization/homePages'
 import { legacyRoutes } from './legacy'
+
+const homePageRoute = createHomePageRoute(
+  organizationProfileResolution.status === 'ready'
+    ? organizationProfileResolution.profile.homePageId
+    : 'default',
+)
+if (!homePageRoute) {
+  throw new Error('Configured home page has no registered route.')
+}
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
-      {
-        path: '',
-        component: () => import('@/pages/IndexPage.vue'),
-        meta: { titleKey: 'home.title' },
-      },
+      homePageRoute,
       {
         path: 'events',
         component: () => import('@/pages/EventList.vue'),

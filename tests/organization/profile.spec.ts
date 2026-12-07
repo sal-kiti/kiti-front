@@ -7,11 +7,16 @@ import {
 
 const fixtureProfile: OrganizationProfile = {
   id: 'fixture',
+  homePageId: 'fixture',
   branding: {
     nameKey: 'federation_name',
     logo: '/fixture-logo.svg',
     logoAltTextKey: 'federation_name',
     destination: 'https://fixture.example.test/',
+  },
+  translationOverrides: {
+    en: { app_title: 'Fixture Kiti', home: { heading: 'Fixture home' } },
+    fi: { app_title: 'Fixture Kiti FI' },
   },
 }
 
@@ -31,8 +36,22 @@ describe('organization profile resolution', () => {
 
   it('selects a registered fixture profile', () => {
     expect(
-      resolveOrganizationProfile('fixture', { sal: salProfile, fixture: fixtureProfile }),
+      resolveOrganizationProfile(
+        'fixture',
+        { sal: salProfile, fixture: fixtureProfile },
+        { default: {}, fixture: {} },
+      ),
     ).toEqual({ status: 'ready', profile: fixtureProfile })
+  })
+
+  it('rejects a profile that refers to an unregistered home page', () => {
+    expect(
+      resolveOrganizationProfile('fixture', { fixture: fixtureProfile }, { default: {} }),
+    ).toEqual({
+      status: 'invalid',
+      requestedId: 'fixture',
+      reason: 'unknown-home-page',
+    })
   })
 
   it.each(['', 'SAL', ' two words ', 'not/a/profile'])(
