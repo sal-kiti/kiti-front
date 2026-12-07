@@ -6551,7 +6551,7 @@ components:
           nullable: true
           title: Minimum result
         type:
-          $ref: '#/components/schemas/TypeCe2Enum'
+          $ref: '#/components/schemas/ResultTypeEnum'
         permissions:
           type: object
           properties:
@@ -6584,7 +6584,7 @@ components:
           type: string
           maxLength: 10
         type:
-          $ref: '#/components/schemas/TypeCe2Enum'
+          $ref: '#/components/schemas/ResultTypeEnum'
       required:
       - abbreviation
       - id
@@ -7783,7 +7783,7 @@ components:
           nullable: true
           title: Minimum result
         type:
-          $ref: '#/components/schemas/TypeCe2Enum'
+          $ref: '#/components/schemas/ResultTypeEnum'
         permissions:
           type: object
           properties:
@@ -9001,6 +9001,18 @@ components:
       - id
       - organization
       - team_members
+    ResultTypeEnum:
+      enum:
+      - value
+      - text
+      - time
+      - vt
+      type: string
+      description: |-
+        * `value` - Value
+        * `text` - Text
+        * `time` - Time
+        * `vt` - Value and time
     SizeChoicesEnum:
       enum:
       - sm
@@ -9100,18 +9112,6 @@ components:
       - link
       - name
       - permissions
-    TypeCe2Enum:
-      enum:
-      - value
-      - text
-      - time
-      - vt
-      type: string
-      description: |-
-        * `value` - Value
-        * `text` - Text
-        * `time` - Time
-        * `vt` - Value and time
     VisibilityEnum:
       enum:
       - P
