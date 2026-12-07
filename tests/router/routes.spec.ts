@@ -59,7 +59,7 @@ describe('application routes', () => {
   it('resolves the Pohjolan malja statistics page', () => {
     const malja = router.resolve({ name: 'statistics-malja' })
     expect(malja.href).toBe('/new/statistics/malja')
-    expect(malja.meta.titleKey).toBe('stats.pohjolan_malja')
+    expect(malja.meta).toMatchObject({ titleKey: 'stats.pohjolan_malja', requiresAuth: true })
   })
 
   it('resolves competition detail links under a public base path', () => {
@@ -99,9 +99,7 @@ describe('application routes', () => {
     )
 
     await router.push('/statistics/search/?sport=2&result_lte=10.5&load=1')
-    expect(router.currentRoute.value.fullPath).toBe(
-      '/statistics?sport=2&result_lte=10.5&load=1',
-    )
+    expect(router.currentRoute.value.fullPath).toBe('/statistics?sport=2&result_lte=10.5&load=1')
 
     await router.push('/event/42/update?tab=contacts')
     expect(router.currentRoute.value.fullPath).toBe('/events/42/edit?tab=contacts')
@@ -165,6 +163,19 @@ describe('application routes', () => {
     expect(legacyRouter.currentRoute.value.meta.requiresAuth).toBe(true)
     expect(legacyRouter.resolve(legacyRouter.currentRoute.value.fullPath).href).toBe(
       '/new/events/42/edit?tab=contacts',
+    )
+  })
+
+  it('preserves the year in a legacy Pohjolan malja hash bookmark', async () => {
+    const legacyRouter = createRouter({ history: createMemoryHistory('/new/'), routes })
+    installLegacyRouteCompatibility(legacyRouter, () => '#/statistics/malja/?year=2022')
+
+    await legacyRouter.push('/')
+
+    expect(legacyRouter.currentRoute.value.fullPath).toBe('/statistics/malja?year=2022')
+    expect(legacyRouter.currentRoute.value.meta.requiresAuth).toBe(true)
+    expect(legacyRouter.resolve(legacyRouter.currentRoute.value.fullPath).href).toBe(
+      '/new/statistics/malja?year=2022',
     )
   })
 

@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import type { PohjolanMaljaRow } from '@/services/kiti/statistics'
 import { mountWithDefaults } from '../support/mount'
 
 const { getPohjolanMalja } = vi.hoisted(() => ({ getPohjolanMalja: vi.fn() }))
@@ -62,5 +63,29 @@ describe('StatisticsPohjolanMalja', () => {
     await wrapper.get('[role="alert"] button').trigger('click')
     await flushPromises()
     expect(wrapper.find('tbody').exists()).toBe(true)
+  })
+
+  it('shows loading and ignores an older response after changing years', async () => {
+    let resolveOlder!: (rows: PohjolanMaljaRow[]) => void
+    const older = new Promise<PohjolanMaljaRow[]>((resolve) => {
+      resolveOlder = resolve
+    })
+    getPohjolanMalja
+      .mockReturnValueOnce(older)
+      .mockResolvedValueOnce([
+        { organization: { id: 2, name: 'Newer club', abbreviation: 'NEW' }, value: 7 },
+      ])
+    const { wrapper } = await mountPage()
+    expect(wrapper.text()).toContain('stats.malja_loading')
+    expect(wrapper.attributes('aria-busy')).toBe('true')
+
+    await wrapper.get('button[aria-pressed="false"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('tbody').text()).toContain('Newer club')
+
+    resolveOlder([{ organization: { id: 1, name: 'Older club', abbreviation: 'OLD' }, value: 1 }])
+    await flushPromises()
+    expect(wrapper.get('tbody').text()).toContain('Newer club')
+    expect(wrapper.get('tbody').text()).not.toContain('Older club')
   })
 })

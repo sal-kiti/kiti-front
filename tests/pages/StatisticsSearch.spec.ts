@@ -51,6 +51,7 @@ enableAutoUnmount(afterEach)
 describe('StatisticsSearch', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    app.userStatus = 'ready'
     app.user.is_staff = false
     app.editMode = false
     mockLocale.value = 'en'
@@ -78,6 +79,16 @@ describe('StatisticsSearch', () => {
     const staff = await mountPage('/statistics')
     expect(staff.wrapper.find('a[href="/statistics/malja"]').exists()).toBe(true)
   })
+
+  it.each(['loading', 'error'])(
+    'does not show the Pohjolan malja link while user status is %s',
+    async (status) => {
+      app.userStatus = status
+      app.user.is_staff = true
+      const { wrapper } = await mountPage('/statistics')
+      expect(wrapper.find('a[href="/statistics/malja"]').exists()).toBe(false)
+    },
+  )
 
   it('asks for a sport before showing the form', async () => {
     const { wrapper, router } = await mountPage('/statistics')

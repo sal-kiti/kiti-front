@@ -90,6 +90,8 @@ describe('MainLayout.vue', () => {
 
     expect(wrapper.findComponent({ name: 'QLayout' }).exists()).toBe(true)
     expect(wrapper.find('a[href="https://www.ampumaurheiluliitto.fi/"]').exists()).toBe(true)
+    expect(wrapper.get('.header-logo img').attributes('src')).toContain('logo.png')
+    expect(wrapper.get('.header-logo img').attributes('alt')).toBe('federation_name')
     expect(wrapper.find('[data-testid="router-link"]').attributes('href')).toBe('/')
     expect(wrapper.text()).toContain('Kiti')
     expect(wrapper.find('[data-testid="router-view"]').exists()).toBe(true)
