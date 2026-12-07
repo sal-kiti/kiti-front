@@ -3430,7 +3430,7 @@ export interface components {
              * Format: decimal
              */
             min_result?: string | null;
-            type?: components["schemas"]["TypeCe2Enum"];
+            type?: components["schemas"]["ResultTypeEnum"];
             readonly permissions: {
                 create?: boolean;
                 update?: boolean;
@@ -3443,7 +3443,7 @@ export interface components {
             readonly id: number;
             name: string;
             abbreviation: string;
-            type?: components["schemas"]["TypeCe2Enum"];
+            type?: components["schemas"]["ResultTypeEnum"];
         };
         /** @description Serializer for competition types */
         CompetitionType: {
@@ -4084,7 +4084,7 @@ export interface components {
              * Format: decimal
              */
             min_result?: string | null;
-            type?: components["schemas"]["TypeCe2Enum"];
+            type?: components["schemas"]["ResultTypeEnum"];
             readonly permissions?: {
                 create?: boolean;
                 update?: boolean;
@@ -4598,6 +4598,14 @@ export interface components {
             approved?: boolean;
         };
         /**
+         * @description * `value` - Value
+         *     * `text` - Text
+         *     * `time` - Time
+         *     * `vt` - Value and time
+         * @enum {string}
+         */
+        ResultTypeEnum: "value" | "text" | "time" | "vt";
+        /**
          * @description * `sm` - Small
          *     * `md` - Medium
          *     * `lg` - Large
@@ -4637,14 +4645,6 @@ export interface components {
                 read?: boolean;
             };
         };
-        /**
-         * @description * `value` - Value
-         *     * `text` - Text
-         *     * `time` - Time
-         *     * `vt` - Value and time
-         * @enum {string}
-         */
-        TypeCe2Enum: "value" | "text" | "time" | "vt";
         /**
          * @description * `P` - Public
          *     * `A` - Authenticated users
