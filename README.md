@@ -39,7 +39,8 @@ configuration, so deployments need a separate build for each organization.
 Profiles are statically defined in `src/organization/profile.ts`. They may provide typed English
 and Finnish message overrides and select a home page from the static registry in
 `src/organization/homePages.ts`; unknown home-page IDs fail profile validation, and arbitrary
-component paths are not loaded from configuration.
+component paths are not loaded from configuration. Profiles also list enabled feature IDs; feature
+routes and statistics links are supplied by the static registry in `src/features/registry.ts`.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 

@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { organizationProfileResolution } from '@/organization/profile'
 import { createHomePageRoute } from '@/organization/homePages'
+import { composeFeatureRoutes } from '@/features/registry'
 import { legacyRoutes } from './legacy'
 
 const homePageRoute = createHomePageRoute(
@@ -12,7 +13,7 @@ if (!homePageRoute) {
   throw new Error('Configured home page has no registered route.')
 }
 
-const routes: RouteRecordRaw[] = [
+const coreRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
@@ -96,12 +97,6 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'statistics' },
       },
       {
-        path: 'statistics/malja',
-        name: 'statistics-malja',
-        component: () => import('@/pages/StatisticsPohjolanMalja.vue'),
-        meta: { titleKey: 'stats.pohjolan_malja', requiresAuth: true },
-      },
-      {
         path: 'records',
         name: 'record-search',
         component: () => import('@/pages/RecordSearch.vue'),
@@ -178,5 +173,10 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 ]
+
+const routes =
+  organizationProfileResolution.status === 'ready'
+    ? composeFeatureRoutes(coreRoutes, organizationProfileResolution.profile)
+    : coreRoutes
 
 export default routes
