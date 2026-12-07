@@ -22,7 +22,8 @@
     "dev": "quasar dev",
     "build": "quasar build",
     "postinstall": "quasar prepare",
-    "generate:api-types": "openapi-typescript 'Kiti API.yaml' -o src/services/kiti/schema.ts"
+    "generate:api-types": "openapi-typescript 'Kiti API.yaml' -o src/services/kiti/schema.ts",
+    "generate:divari-api-types": "openapi-typescript 'Divari API.yaml' -o src/services/kiti/divariSchema.ts"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
