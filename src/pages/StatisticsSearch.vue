@@ -5,11 +5,12 @@
       {{ $t('stats.saved_links') }}
     </router-link>
     <router-link
-      v-if="app.userStatus === 'ready' && app.user.is_staff"
+      v-for="featureLink in visibleFeatureLinks"
+      :key="featureLink.routeName"
       class="internal-link q-ml-md"
-      :to="{ name: 'statistics-malja' }"
+      :to="{ name: featureLink.routeName }"
     >
-      {{ $t('stats.pohjolan_malja') }}
+      {{ $t(featureLink.titleKey) }}
     </router-link>
 
     <p v-if="sports.loading.value" aria-live="polite" aria-atomic="true">
@@ -148,6 +149,8 @@ import MultiSelectField from '@/components/MultiSelectField.vue'
 import StatisticsResults from '@/components/StatisticsResults.vue'
 import StatisticsLinkSave from '@/components/StatisticsLinkSave.vue'
 import { useAppStore } from '@/stores/app'
+import { getActiveOrganizationProfile } from '@/organization/profile'
+import { getStatisticsFeatureLinks } from '@/features/registry'
 import { useReferenceList } from '@/composables/useReferenceList'
 import { getCompetitionLevels, getSports } from '@/services/kiti/competitions'
 import {
@@ -170,6 +173,10 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const app = useAppStore()
+const visibleFeatureLinks = computed(() => {
+  if (app.userStatus !== 'ready' || !app.user.is_staff) return []
+  return getStatisticsFeatureLinks(getActiveOrganizationProfile())
+})
 const canSave = computed(() => app.userStatus === 'ready' && app.user.is_staff && app.editMode)
 const sport = ref<number | null>(null)
 const form = reactive(emptyForm())

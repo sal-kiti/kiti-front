@@ -26,10 +26,12 @@ vi.mock('@/components/StatisticsResults.vue', () => ({
 vi.mock('@/components/StatisticsLinkSave.vue', () => ({
   default: { template: '<div class="save-link" />' },
 }))
-const { app } = vi.hoisted(() => ({
+const { app, activeProfile } = vi.hoisted(() => ({
   app: { userStatus: 'ready', user: { is_staff: false }, editMode: false },
+  activeProfile: { enabledFeatureIds: ['pohjolan-malja'] },
 }))
 vi.mock('@/stores/app', () => ({ useAppStore: () => app }))
+vi.mock('@/organization/profile', () => ({ getActiveOrganizationProfile: () => activeProfile }))
 import StatisticsSearch from '@/pages/StatisticsSearch.vue'
 
 async function mountPage(path: string) {
@@ -54,6 +56,7 @@ describe('StatisticsSearch', () => {
     app.userStatus = 'ready'
     app.user.is_staff = false
     app.editMode = false
+    activeProfile.enabledFeatureIds = ['pohjolan-malja']
     mockLocale.value = 'en'
     m.getSports.mockResolvedValue([
       { id: 1, name: 'Rifle' },
@@ -89,6 +92,14 @@ describe('StatisticsSearch', () => {
       expect(wrapper.find('a[href="/statistics/malja"]').exists()).toBe(false)
     },
   )
+
+  it('does not show feature links disabled by the organization profile', async () => {
+    activeProfile.enabledFeatureIds = []
+    app.user.is_staff = true
+    const { wrapper } = await mountPage('/statistics')
+
+    expect(wrapper.find('a[href="/statistics/malja"]').exists()).toBe(false)
+  })
 
   it('asks for a sport before showing the form', async () => {
     const { wrapper, router } = await mountPage('/statistics')
