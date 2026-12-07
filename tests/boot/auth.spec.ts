@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { authenticatedUser, unauthenticatedUser } from '../fixtures/users'
+import { authenticatedUser, staffUser, unauthenticatedUser } from '../fixtures/users'
 
 const { getCurrentUser } = vi.hoisted(() => ({ getCurrentUser: vi.fn() }))
 vi.mock('@/services/kiti/users', () => ({ getCurrentUser }))
@@ -10,6 +10,7 @@ vi.mock('@/boot/i18n', () => ({ i18n: { global: { locale: { value: 'en' } } } })
 
 import { installAuthGuard, installUserLanguageRefresh } from '@/boot/auth'
 import { useAppStore } from '@/stores/app'
+import routes from '@/router/routes'
 
 function createTestRouter() {
   return createRouter({
@@ -76,5 +77,25 @@ describe('authentication guard', () => {
     await router.push('/private')
     expect(router.currentRoute.value.path).toBe('/')
     log.mockRestore()
+  })
+
+  it.each([
+    ['anonymous', unauthenticatedUser, '/login'],
+    ['authenticated non-staff', authenticatedUser, '/statistics/malja'],
+    ['staff', staffUser, '/statistics/malja'],
+  ])('handles the actual Pohjolan malja route for %s users', async (_role, user, destination) => {
+    getCurrentUser.mockResolvedValue(user)
+    const app = useAppStore()
+    await app.loadUserInfo()
+    const router = createRouter({ history: createMemoryHistory('/new/'), routes })
+    installAuthGuard(router, app)
+
+    await router.push('/statistics/malja?year=2022')
+    expect(router.currentRoute.value.path).toBe(destination)
+    if (!user.is_authenticated) {
+      expect(router.currentRoute.value.query.next).toBe('/new/statistics/malja?year=2022')
+    } else {
+      expect(router.currentRoute.value.query.year).toBe('2022')
+    }
   })
 })
