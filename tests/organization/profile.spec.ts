@@ -8,6 +8,7 @@ import {
 const fixtureProfile: OrganizationProfile = {
   id: 'fixture',
   homePageId: 'fixture',
+  enabledFeatureIds: [],
   branding: {
     nameKey: 'federation_name',
     logo: '/fixture-logo.svg',
@@ -52,6 +53,24 @@ describe('organization profile resolution', () => {
       requestedId: 'fixture',
       reason: 'unknown-home-page',
     })
+  })
+
+  it('rejects an unknown or duplicate enabled feature ID', () => {
+    expect(
+      resolveOrganizationProfile(
+        'fixture',
+        { fixture: { ...fixtureProfile, enabledFeatureIds: ['missing'] } },
+        { fixture: {} },
+      ),
+    ).toMatchObject({ status: 'invalid', reason: 'unknown-feature' })
+
+    expect(
+      resolveOrganizationProfile(
+        'fixture',
+        { fixture: { ...fixtureProfile, enabledFeatureIds: ['pohjolan-malja', 'pohjolan-malja'] } },
+        { fixture: {} },
+      ),
+    ).toMatchObject({ status: 'invalid', reason: 'unknown-feature' })
   })
 
   it.each(['', 'SAL', ' two words ', 'not/a/profile'])(

@@ -1,6 +1,7 @@
 import salLogo from '@/assets/logo.png'
 import type messages from '@/i18n'
 import { homePageRegistry } from '@/organization/homePages'
+import { featureRegistry } from '@/features/registry'
 
 export type MessageLanguages = keyof typeof messages
 export type MessageSchema = (typeof messages)['en']
@@ -13,6 +14,7 @@ type DeepPartial<T> = T extends string
 export type OrganizationProfile = Readonly<{
   id: string
   homePageId: string
+  enabledFeatureIds: readonly string[]
   branding: Readonly<{
     nameKey: 'federation_name'
     logo: string | null
@@ -27,12 +29,13 @@ export type OrganizationProfileResolution =
   | Readonly<{
       status: 'invalid'
       requestedId: string
-      reason: 'malformed' | 'unknown' | 'missing-default' | 'unknown-home-page'
+      reason: 'malformed' | 'unknown' | 'missing-default' | 'unknown-home-page' | 'unknown-feature'
     }>
 
 export const salProfile: OrganizationProfile = Object.freeze({
   id: 'sal',
   homePageId: 'default',
+  enabledFeatureIds: Object.freeze(['pohjolan-malja']),
   branding: Object.freeze({
     nameKey: 'federation_name',
     logo: salLogo,
@@ -50,6 +53,7 @@ export function resolveOrganizationProfile(
   profileId: string | undefined,
   profiles: Readonly<Record<string, OrganizationProfile>> = registeredProfiles,
   homePages: Readonly<Record<string, unknown>> = homePageRegistry,
+  features: Readonly<Record<string, unknown>> = featureRegistry,
 ): OrganizationProfileResolution {
   const requestedId = profileId ?? 'sal'
 
@@ -57,8 +61,7 @@ export function resolveOrganizationProfile(
     return { status: 'invalid', requestedId, reason: 'malformed' }
   }
 
-  const selectedId = profileId === undefined ? 'sal' : profileId
-  const profile = profiles[selectedId]
+  const profile = profiles[requestedId]
 
   if (!profile) {
     return {
@@ -70,6 +73,13 @@ export function resolveOrganizationProfile(
 
   if (!Object.hasOwn(homePages, profile.homePageId)) {
     return { status: 'invalid', requestedId, reason: 'unknown-home-page' }
+  }
+
+  if (
+    new Set(profile.enabledFeatureIds).size !== profile.enabledFeatureIds.length ||
+    profile.enabledFeatureIds.some((featureId) => !Object.hasOwn(features, featureId))
+  ) {
+    return { status: 'invalid', requestedId, reason: 'unknown-feature' }
   }
 
   return { status: 'ready', profile }
