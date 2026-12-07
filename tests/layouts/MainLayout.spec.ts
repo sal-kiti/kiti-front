@@ -6,26 +6,35 @@ import type { UserInfo } from '@/stores/app'
 import { mountWithDefaults } from '../support/mount'
 import { languageSwitcherStub, routerLinkStub, routerViewStub } from '../support/quasar-stubs'
 
-const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore } = vi.hoisted(() => ({
-  mockDarkSet: vi.fn(),
-  mockCookiesGet: vi.fn(),
-  mockCookiesSet: vi.fn(),
-  mockAppStore: {
-    user: {
-      is_authenticated: false,
-      is_staff: false,
-      is_superuser: false,
-      first_name: '',
-      last_name: '',
-      email: '',
-      area_manager: [],
-      sport_manager: [],
-    } as UserInfo,
-    editMode: false,
-    userStatus: 'ready' as 'loading' | 'ready' | 'error',
-    loadUserInfo: vi.fn(),
-  },
-}))
+const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore, mockOrganizationProfile } =
+  vi.hoisted(() => ({
+    mockDarkSet: vi.fn(),
+    mockCookiesGet: vi.fn(),
+    mockCookiesSet: vi.fn(),
+    mockOrganizationProfile: {
+      branding: {
+        nameKey: 'federation_name',
+        logo: '/assets/logo.png' as string | null,
+        logoAltTextKey: 'federation_name',
+        destination: 'https://www.ampumaurheiluliitto.fi/' as string | undefined,
+      },
+    },
+    mockAppStore: {
+      user: {
+        is_authenticated: false,
+        is_staff: false,
+        is_superuser: false,
+        first_name: '',
+        last_name: '',
+        email: '',
+        area_manager: [],
+        sport_manager: [],
+      } as UserInfo,
+      editMode: false,
+      userStatus: 'ready' as 'loading' | 'ready' | 'error',
+      loadUserInfo: vi.fn(),
+    },
+  }))
 
 vi.mock('quasar', async () => {
   const actual = await vi.importActual<typeof QuasarModule>('quasar')
@@ -47,6 +56,10 @@ vi.mock('quasar', async () => {
 
 vi.mock('../../src/stores/app', () => ({
   useAppStore: () => mockAppStore,
+}))
+
+vi.mock('@/organization/profile', () => ({
+  getActiveOrganizationProfile: () => mockOrganizationProfile,
 }))
 
 import MainLayout from '../../src/layouts/MainLayout.vue'
@@ -79,6 +92,12 @@ function mountComponent(router = createTestRouter()) {
 describe('MainLayout.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockOrganizationProfile.branding = {
+      nameKey: 'federation_name',
+      logo: '/assets/logo.png',
+      logoAltTextKey: 'federation_name',
+      destination: 'https://www.ampumaurheiluliitto.fi/',
+    }
     mockCookiesGet.mockReturnValue(undefined)
     mockAppStore.user = buildGuestUser()
     mockAppStore.editMode = false
@@ -95,6 +114,33 @@ describe('MainLayout.vue', () => {
     expect(wrapper.find('[data-testid="router-link"]').attributes('href')).toBe('/')
     expect(wrapper.text()).toContain('Kiti')
     expect(wrapper.find('[data-testid="router-view"]').exists()).toBe(true)
+  })
+
+  it('uses fixture profile branding and renders a non-linked logo accessibly', () => {
+    mockOrganizationProfile.branding = {
+      nameKey: 'federation_name',
+      logo: '/assets/fixture-logo.svg',
+      logoAltTextKey: 'federation_name',
+      destination: undefined,
+    }
+    const wrapper = mountComponent()
+
+    expect(wrapper.get('.header-logo img').attributes('src')).toBe('/assets/fixture-logo.svg')
+    expect(wrapper.get('.header-logo img').attributes('alt')).toBe('federation_name')
+    expect(wrapper.find('.header-logo a').exists()).toBe(false)
+  })
+
+  it('renders the organization name without an empty logo link when no logo is configured', () => {
+    mockOrganizationProfile.branding = {
+      nameKey: 'federation_name',
+      logo: null,
+      logoAltTextKey: 'federation_name',
+      destination: 'https://example.test/',
+    }
+    const wrapper = mountComponent()
+
+    expect(wrapper.get('.header-logo').text()).toBe('federation_name')
+    expect(wrapper.find('a[href="https://example.test/"]').exists()).toBe(false)
   })
 
   it('renders all main navigation labels', () => {

@@ -32,6 +32,11 @@ to return to the SPA, route `VITE_APP_PUBLIC_PATH` to the frontend on Django's o
 Django explicitly allow and serve the frontend return origin. A same-origin reverse proxy must
 route those paths to the SPA, not Django's placeholder root page.
 
+Set `VITE_APP_ORGANIZATION_PROFILE` to a registered organization profile when building the
+frontend. It defaults to `sal` when unset; an unknown or malformed value displays a configuration
+error instead of silently using another organization's branding. Profile selection is build-time
+configuration, so deployments need a separate build for each organization.
+
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 
 ## Continuous integration

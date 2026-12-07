@@ -3,6 +3,11 @@ export default {
   menu: 'Menu',
   main_navigation: 'Main navigation',
   federation_name: 'Finnish Shooting Sport Federation',
+  organization_profile_error: {
+    title: 'Organization profile configuration error',
+    message:
+      'The organization profile "{profile}" is not registered or is invalid. Check the build configuration.',
+  },
   login: 'Login',
   logout: 'Logout',
   skip_to_content: 'Skip to main content',

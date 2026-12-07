@@ -1,3 +1,4 @@
+import '@/organization/profile'
 import { defineBoot } from '#q-app'
 import { createI18n } from 'vue-i18n'
 import { Lang } from 'quasar'

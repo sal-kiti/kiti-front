@@ -5,9 +5,28 @@
     }}</a>
     <q-header elevated>
       <q-toolbar>
-        <a class="header-logo" href="https://www.ampumaurheiluliitto.fi/"
-          ><img src="@/assets/logo.png" height="64" :alt="$t('federation_name')" class="logo-img"
-        /></a>
+        <a
+          v-if="branding.logo && branding.destination"
+          class="header-logo"
+          :href="branding.destination"
+          :aria-label="$t(branding.nameKey)"
+        >
+          <img
+            :src="branding.logo"
+            height="64"
+            :alt="$t(branding.logoAltTextKey)"
+            class="logo-img"
+          />
+        </a>
+        <span v-else-if="branding.logo" class="header-logo">
+          <img
+            :src="branding.logo"
+            height="64"
+            :alt="$t(branding.logoAltTextKey)"
+            class="logo-img"
+          />
+        </span>
+        <span v-else class="header-logo">{{ $t(branding.nameKey) }}</span>
         <q-toolbar-title>
           <router-link to="/" class="flex items-center no-decoration">{{
             $t('app_title')
@@ -121,7 +140,9 @@ import { useRoute, useRouter } from 'vue-router'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useQuasar, Cookies } from 'quasar'
 import { useAppStore } from '@/stores/app'
+import { getActiveOrganizationProfile } from '@/organization/profile'
 const app = useAppStore()
+const { branding } = getActiveOrganizationProfile()
 
 const { t } = useI18n()
 const route = useRoute()
