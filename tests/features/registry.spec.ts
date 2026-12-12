@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   composeFeatureRoutes,
   getEnabledFeatureRoutes,
+  getNavigationFeatureLinks,
   getStatisticsFeatureLinks,
   type FeatureContribution,
 } from '@/features/registry'
@@ -39,6 +40,27 @@ describe('feature registry', () => {
 
     expect(getEnabledFeatureRoutes(profile)).toEqual([])
     expect(getStatisticsFeatureLinks(profile)).toEqual([])
+  })
+
+  it('contributes a public navigation link for Divari', () => {
+    expect(getNavigationFeatureLinks({ enabledFeatureIds: ['divari'] })).toEqual([
+      expect.objectContaining({
+        routeName: 'divari',
+        titleKey: 'divari.title',
+        visibility: 'public',
+      }),
+    ])
+  })
+
+  it('contributes the read-only and write Divari routes', () => {
+    const routes = getEnabledFeatureRoutes({ enabledFeatureIds: ['divari'] })
+
+    expect(routes.map((route) => route.name)).toEqual([
+      'divari',
+      'divari-competition-add',
+      'divari-competition',
+      'divari-import',
+    ])
   })
 
   it('keeps disabled direct, trailing-slash, and legacy hash URLs at not found', async () => {

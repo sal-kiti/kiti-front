@@ -35,6 +35,22 @@ describe('organization profile resolution', () => {
     })
   })
 
+  it('registers the SJAL profile with Divari enabled', async () => {
+    vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'sjal')
+    vi.resetModules()
+    const profile = await import('@/organization/profile')
+
+    expect(profile.getActiveOrganizationProfile()).toMatchObject({
+      id: 'sjal',
+      enabledFeatureIds: ['divari'],
+      branding: { destination: '/' },
+      translationOverrides: {
+        en: { app_title: 'Tilasto' },
+        fi: { app_title: 'Tilasto' },
+      },
+    })
+  })
+
   it('selects a registered fixture profile', () => {
     expect(
       resolveOrganizationProfile(

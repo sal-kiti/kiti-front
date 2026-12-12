@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import type { OrganizationProfile } from '@/organization/profile'
 import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
+import { divariFeature } from '@/features/divari'
 
 export type StatisticsFeatureLink = Readonly<{
   routeName: string
@@ -8,21 +9,29 @@ export type StatisticsFeatureLink = Readonly<{
   visibility: 'staff'
 }>
 
+export type NavigationFeatureLink = Readonly<{
+  routeName: string
+  titleKey: string
+  visibility: 'public'
+}>
+
 export type FeatureContribution = Readonly<{
   id: string
   routes: readonly RouteRecordRaw[]
   statisticsLink?: StatisticsFeatureLink
+  navigationLink?: NavigationFeatureLink
 }>
 
 export const featureRegistry: Readonly<Record<string, FeatureContribution>> = Object.freeze({
   'pohjolan-malja': pohjolanMaljaFeature,
+  divari: divariFeature,
 })
 
 export function getEnabledFeatures(
   profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
   registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
 ): readonly FeatureContribution[] {
-  return profile.enabledFeatureIds.map((featureId) => {
+  return (profile.enabledFeatureIds ?? []).map((featureId) => {
     const feature = registry[featureId]
     if (!feature) throw new Error(`Unknown organization feature "${featureId}".`)
     return feature
@@ -42,6 +51,15 @@ export function getStatisticsFeatureLinks(
 ): readonly StatisticsFeatureLink[] {
   return getEnabledFeatures(profile, registry).flatMap((feature) =>
     feature.statisticsLink ? [feature.statisticsLink] : [],
+  )
+}
+
+export function getNavigationFeatureLinks(
+  profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
+  registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
+): readonly NavigationFeatureLink[] {
+  return getEnabledFeatures(profile, registry).flatMap((feature) =>
+    feature.navigationLink ? [feature.navigationLink] : [],
   )
 }
 
