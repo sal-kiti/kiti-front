@@ -115,6 +115,7 @@ import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
 
 const { t, locale } = useI18n()
+const componentProps = defineProps<{ limit?: number }>()
 const router = useRouter()
 const app = useAppStore()
 type Event = components['schemas']['Event']
@@ -187,7 +188,7 @@ const pagination = ref<NonNullable<QTableProps['pagination']>>({
   sortBy: null,
   descending: false,
   page: 1,
-  rowsPerPage: 25,
+  rowsPerPage: componentProps.limit ?? 25,
   rowsNumber: 0,
 })
 

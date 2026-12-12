@@ -8,6 +8,7 @@ const e2eFixtureHomePage: HomePageLoader = () =>
 
 export const homePageRegistry = Object.freeze({
   default: () => import('@/pages/IndexPage.vue'),
+  sjal: () => import('@/pages/SjalHomePage.vue'),
   ...(import.meta.env.DEV && String(import.meta.env.VITE_APP_ENABLE_TEST_PROFILE) === 'true'
     ? { 'e2e-fixture': e2eFixtureHomePage }
     : {}),
