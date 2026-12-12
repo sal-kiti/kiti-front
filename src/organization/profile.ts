@@ -53,8 +53,8 @@ const registeredProfiles: Readonly<Record<string, OrganizationProfile>> = Object
   sal: salProfile,
   sjal: Object.freeze({
     id: 'sjal',
-    homePageId: 'default',
-    enabledFeatureIds: Object.freeze(['divari']),
+    homePageId: 'sjal',
+    enabledFeatureIds: Object.freeze(['divari', 'sjal-ranking']),
     branding: Object.freeze({
       nameKey: 'federation_name',
       logo: sjalLogo,
@@ -65,10 +65,18 @@ const registeredProfiles: Readonly<Record<string, OrganizationProfile>> = Object
       en: {
         app_title: 'Tilasto',
         federation_name: 'Finnish Archery Association',
+        home: {
+          heading: 'SJAL Statistics Service',
+          description: "Finnish Archery Association's results and statistics.",
+        },
       },
       fi: {
         app_title: 'Tilasto',
         federation_name: 'Suomen Jousiampujain Liitto',
+        home: {
+          heading: 'SJAL Tilastopalvelu',
+          description: 'Suomen Jousiampujain Liiton kilpailutulokset ja tilastot.',
+        },
       },
     }),
   }),

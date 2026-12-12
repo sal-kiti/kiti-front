@@ -140,7 +140,9 @@ onMounted(async () => {
             v-for="season in seasons"
             :key="season.id"
             :outline="seasonId !== season.id"
+            :unelevated="seasonId === season.id"
             :color="seasonId === season.id ? 'primary' : undefined"
+            :aria-pressed="seasonId === season.id"
             :label="season.name"
             @click="selectSeason(season.id)"
           />
@@ -152,11 +154,17 @@ onMounted(async () => {
             v-for="type in ['recurve', 'compound', 'barebow'] as DivariBowType[]"
             :key="type"
             :outline="bowType !== type || showCompetitions"
+            :unelevated="bowType === type && !showCompetitions"
+            :color="bowType === type && !showCompetitions ? 'primary' : undefined"
+            :aria-pressed="bowType === type && !showCompetitions"
             :label="type"
             @click="selectBowType(type)"
           />
           <q-btn
             :outline="!showCompetitions"
+            :unelevated="showCompetitions"
+            :color="showCompetitions ? 'primary' : undefined"
+            :aria-pressed="showCompetitions"
             :label="t('divari.competitions')"
             @click="selectCompetitions"
           />

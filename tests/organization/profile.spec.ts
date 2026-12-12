@@ -42,7 +42,8 @@ describe('organization profile resolution', () => {
 
     expect(profile.getActiveOrganizationProfile()).toMatchObject({
       id: 'sjal',
-      enabledFeatureIds: ['divari'],
+      homePageId: 'sjal',
+      enabledFeatureIds: ['divari', 'sjal-ranking'],
       branding: { destination: '/' },
       translationOverrides: {
         en: { app_title: 'Tilasto' },

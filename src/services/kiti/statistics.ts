@@ -139,3 +139,49 @@ export async function getPohjolanMalja(year: number) {
   const { data } = await api.get<{ results: PohjolanMaljaRow[] }>(`sal/pohjolanmalja/${year}/`)
   return data.results
 }
+
+export const rollingRankingDivisions = [
+  'y',
+  'n',
+  'yt',
+  'nt',
+  'yv',
+  'nv',
+  'ylb',
+  'nlb',
+  'ytr',
+  'ntr',
+] as const
+export const historicalRankingDivisions = ['recurve', 'compound', 'barebow'] as const
+export type RollingRankingDivision = (typeof rollingRankingDivisions)[number]
+export type HistoricalRankingDivision = (typeof historicalRankingDivisions)[number]
+export type SjalRankingQuery =
+  | { mode: 'rolling'; division: RollingRankingDivision; limit?: number }
+  | { mode: 'historical'; division: HistoricalRankingDivision; year: number; limit?: number }
+
+export interface SjalRankingRow {
+  rank: number
+  athlete: { id: number; first_name: string; last_name: string; organization: string }
+  result: number
+  competitions: number
+}
+
+/** Fetches the deployed SJAL rolling or historical ranking contract. */
+export async function getSjalRanking(query: SjalRankingQuery): Promise<SjalRankingRow[]> {
+  const params: Record<string, string | number> = {}
+  if (query.limit !== undefined) params.limit = query.limit
+  if (query.mode === 'historical') {
+    params.date_start = `${query.year}-10-01`
+    params.date_end =
+      query.year === 2020
+        ? '2022-04-30'
+        : query.year === 2022
+          ? '2023-10-01'
+          : `${query.year + 1}-09-01`
+  }
+  const prefix = query.mode === 'rolling' ? 'sjal/ranking/v2/' : 'sjal/ranking/'
+  const { data } = await api.get<{ results: SjalRankingRow[] }>(`${prefix}${query.division}/`, {
+    params,
+  })
+  return data.results
+}

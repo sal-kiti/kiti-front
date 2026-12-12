@@ -41,6 +41,7 @@ async function mountPage(path: string) {
       { path: '/statistics', component: StatisticsSearch },
       { path: '/statistics/links/:id?', name: 'statistics-links', component: {} },
       { path: '/statistics/malja', name: 'statistics-malja', component: {} },
+      { path: '/statistics/ranking', name: 'statistics-ranking', component: {} },
     ],
   })
   await router.push(path)
@@ -81,6 +82,13 @@ describe('StatisticsSearch', () => {
     app.user.is_staff = true
     const staff = await mountPage('/statistics')
     expect(staff.wrapper.find('a[href="/statistics/malja"]').exists()).toBe(true)
+  })
+
+  it('shows public SJAL ranking while user status is still loading', async () => {
+    activeProfile.enabledFeatureIds = ['sjal-ranking']
+    app.userStatus = 'loading'
+    const { wrapper } = await mountPage('/statistics')
+    expect(wrapper.find('a[href="/statistics/ranking"]').exists()).toBe(true)
   })
 
   it.each(['loading', 'error'])(
