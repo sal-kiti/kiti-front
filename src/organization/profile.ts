@@ -1,4 +1,5 @@
 import salLogo from '@/assets/logo.png'
+import sjalLogo from '@/assets/sjal_logo.png'
 import type messages from '@/i18n'
 import { homePageRegistry } from '@/organization/homePages'
 import { featureRegistry } from '@/features/registry'
@@ -50,6 +51,27 @@ const enableE2eFixtureProfile =
 
 const registeredProfiles: Readonly<Record<string, OrganizationProfile>> = Object.freeze({
   sal: salProfile,
+  sjal: Object.freeze({
+    id: 'sjal',
+    homePageId: 'default',
+    enabledFeatureIds: Object.freeze(['divari']),
+    branding: Object.freeze({
+      nameKey: 'federation_name',
+      logo: sjalLogo,
+      logoAltTextKey: 'federation_name',
+      destination: '/',
+    }),
+    translationOverrides: Object.freeze({
+      en: {
+        app_title: 'Tilasto',
+        federation_name: 'Finnish Archery Association',
+      },
+      fi: {
+        app_title: 'Tilasto',
+        federation_name: 'Suomen Jousiampujain Liitto',
+      },
+    }),
+  }),
   ...(enableE2eFixtureProfile
     ? {
         'e2e-fixture': Object.freeze({
