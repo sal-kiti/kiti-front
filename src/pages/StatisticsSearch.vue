@@ -174,8 +174,9 @@ const router = useRouter()
 const { t, locale } = useI18n()
 const app = useAppStore()
 const visibleFeatureLinks = computed(() => {
-  if (app.userStatus !== 'ready' || !app.user.is_staff) return []
-  return getStatisticsFeatureLinks(getActiveOrganizationProfile())
+  return getStatisticsFeatureLinks(getActiveOrganizationProfile()).filter(
+    (link) => link.visibility === 'public' || (app.userStatus === 'ready' && app.user.is_staff),
+  )
 })
 const canSave = computed(() => app.userStatus === 'ready' && app.user.is_staff && app.editMode)
 const sport = ref<number | null>(null)

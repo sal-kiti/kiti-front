@@ -2,11 +2,12 @@ import type { RouteRecordRaw } from 'vue-router'
 import type { OrganizationProfile } from '@/organization/profile'
 import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
 import { divariFeature } from '@/features/divari'
+import { sjalRankingFeature } from '@/features/sjalRanking'
 
 export type StatisticsFeatureLink = Readonly<{
   routeName: string
   titleKey: string
-  visibility: 'staff'
+  visibility: 'staff' | 'public'
 }>
 
 export type NavigationFeatureLink = Readonly<{
@@ -25,6 +26,7 @@ export type FeatureContribution = Readonly<{
 export const featureRegistry: Readonly<Record<string, FeatureContribution>> = Object.freeze({
   'pohjolan-malja': pohjolanMaljaFeature,
   divari: divariFeature,
+  'sjal-ranking': sjalRankingFeature,
 })
 
 export function getEnabledFeatures(
