@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { parseSiusRows, parseSpreadsheetRows } from '@/utils/resultImport'
+import * as XLSX from 'xlsx'
+import {
+  parseSiusRows,
+  parseSpreadsheetRows,
+  readSiusFile,
+  readSpreadsheetFile,
+} from '@/utils/resultImport'
 
 describe('result import parsers', () => {
   it('normalizes spreadsheet headers and maps dynamic result types', () => {
@@ -73,5 +79,52 @@ describe('result import parsers', () => {
         ['1', '123'],
       ]),
     ).toEqual([])
+  })
+})
+
+describe('spreadsheet file reading', () => {
+  const expected = [{ athlete: 'Äijä', bow: 'Tähtäin' }]
+
+  it('decodes UTF-8 CSV files with and without a byte order mark', async () => {
+    const text = 'athlete,bow\nÄijä,Tähtäin\n'
+    await expect(readSpreadsheetFile(new File([text], 'divari.csv'), [])).resolves.toEqual(expected)
+    await expect(
+      readSpreadsheetFile(new File(['\uFEFF' + text], 'upload', { type: 'text/csv' }), []),
+    ).resolves.toEqual(expected)
+  })
+
+  it('keeps reading single-byte CSV exports that are not valid UTF-8', async () => {
+    const latin1 = Uint8Array.from('athlete,bow\nÄijä,Tähtäin\n', (char) => char.charCodeAt(0))
+    await expect(readSpreadsheetFile(new File([latin1], 'legacy.csv'), [])).resolves.toEqual(
+      expected,
+    )
+  })
+
+  it('reads non-ASCII text from XLSX workbooks', async () => {
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.aoa_to_sheet([
+        ['athlete', 'bow'],
+        ['Äijä', 'Tähtäin'],
+      ]),
+      'Sheet1',
+    )
+    const data = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
+    await expect(readSpreadsheetFile(new File([data], 'divari.xlsx'), [])).resolves.toEqual(
+      expected,
+    )
+  })
+
+  it('decodes UTF-8 SIUS CSV files', async () => {
+    const text = [
+      'Report',
+      ',Rank,Bib No,Category,Name,Nation,Total,Position,Series',
+      ',,,,,,,,1,2',
+      ',1,123,Senior,Äijä Ampuja,ABC,90,Standing,10,9',
+    ].join('\n')
+    const [row] = await readSiusFile(new File([text], 'sius.csv'))
+    expect(row).toMatchObject({ position: '1', sport_id: '123' })
+    expect(Object.values(row!).join(' ')).toContain('Äijä')
   })
 })

@@ -37,11 +37,34 @@ export function parseSpreadsheetRows(rows: unknown[][], resultTypes: string[]): 
     )
 }
 
+const utf8 = new TextDecoder('utf-8', { fatal: true })
+
+function decodeUtf8(data: ArrayBuffer): string | null {
+  try {
+    return utf8.decode(data)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * SheetJS reads CSV bytes as a single-byte encoding, which garbles UTF-8 text such as `ä`.
+ * CSV files that are valid UTF-8 are therefore decoded first; other CSV files keep the
+ * byte-wise reading, which suits legacy Windows-1252 exports.
+ */
+async function readWorkbook(file: File): Promise<XLSX.WorkBook> {
+  const data = await file.arrayBuffer()
+  const text = file.type === 'text/csv' || /\.csv$/i.test(file.name) ? decodeUtf8(data) : null
+  return text === null
+    ? XLSX.read(data, { type: 'array', raw: false })
+    : XLSX.read(text, { type: 'string', raw: false })
+}
+
 export async function readSpreadsheetFile(
   file: File,
   resultTypes: string[],
 ): Promise<ResultImportRow[]> {
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: false })
+  const workbook = await readWorkbook(file)
   const firstSheet = workbook.Sheets[workbook.SheetNames[0]!]
   if (!firstSheet) throw new Error('The spreadsheet has no worksheet.')
   const rows = XLSX.utils.sheet_to_json<unknown[]>(firstSheet, {
@@ -223,7 +246,7 @@ export function parseSiusRows(rows: unknown[][]): ResultImportRow[] {
 }
 
 export async function readSiusFile(file: File): Promise<ResultImportRow[]> {
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: false })
+  const workbook = await readWorkbook(file)
   const firstSheet = workbook.Sheets[workbook.SheetNames[0]!]
   if (!firstSheet) throw new Error('The CSV file has no data.')
   const rows = XLSX.utils.sheet_to_json<unknown[]>(firstSheet, {
