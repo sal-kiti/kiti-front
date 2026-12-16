@@ -5,7 +5,7 @@
     v-close-popup
     clickable
     :class="customClass"
-    :aria-label="option.label"
+    :aria-label="`${option.value.toUpperCase()} ${option.label}`"
     :aria-pressed="locale === option.value"
     :lang="option.value"
     @click="changeLanguage(option.value)"

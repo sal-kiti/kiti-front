@@ -21,7 +21,7 @@ describe('E2E fixture organization profile', () => {
       expect($html.attr('lang')).to.match(/^en(?:-|$)/)
     })
 
-    cy.get('[aria-label="Suomi"]').click()
+    cy.get('[aria-label="FI Suomi"]').click()
     cy.get('.header-logo').should('have.text', 'Testiliitto')
     cy.get('.q-toolbar__title').should('contain.text', 'Testi-Kiti')
     cy.get('h1').should('have.text', 'Testiprofiilin etusivu')

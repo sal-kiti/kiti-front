@@ -37,7 +37,7 @@ describe('Responsive navigation', () => {
       for (const language of ['en', 'fi']) {
         if (language === 'fi') {
           cy.get('nav').contains('Menu').click()
-          cy.get('.q-menu [aria-label="Suomi"]').click()
+          cy.get('.q-menu [aria-label="FI Suomi"]').click()
         }
 
         for (const width of [600, 599, 481, 480, 450, 390, 375, 374, 320]) {
@@ -48,7 +48,7 @@ describe('Responsive navigation', () => {
             const toolbar = $toolbar[0]!
             const elements = Array.from(
               toolbar.querySelectorAll<HTMLElement>(
-                '.header-logo, .q-toolbar__title, nav, [role="switch"], [aria-label="English"], [aria-label="Suomi"]',
+                '.header-logo, .q-toolbar__title, nav, [role="switch"], [aria-label="EN English"], [aria-label="FI Suomi"]',
               ),
             ).filter((element) => element.getClientRects().length > 0)
             const bounds = elements.map((element) => element.getBoundingClientRect())
@@ -87,7 +87,7 @@ describe('Responsive navigation', () => {
     cy.get('.q-menu').contains('Competitions').should('not.be.disabled')
     cy.get('.q-menu').contains('Info').should('not.exist')
     cy.get('.q-menu').contains('Login').should('be.visible')
-    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.get('.q-menu [aria-label="FI Suomi"]').click()
     cy.get('html').should('have.attr', 'lang', 'fi')
     cy.get('nav[aria-label="Päänavigaatio"]').contains('Valikko').click()
     cy.get('.q-menu').contains('Kirjaudu').should('be.visible')

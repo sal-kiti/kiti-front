@@ -68,7 +68,7 @@ describe('Competition search', () => {
     )
     cy.get('.keyword-selection input[type="text"]').type('draft')
     cy.get('nav').contains('Menu').click()
-    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.get('.q-menu [aria-label="FI Suomi"]').click()
     cy.wait(
       ['@user', '@localizedSports', '@localizedLevels', '@localizedTypes', '@localizedSearch'],
       {
