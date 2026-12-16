@@ -54,8 +54,8 @@ rollback.
 
 Run `npm run generate:api-types` after updating `Kiti API.yaml`.
 `Divari API.yaml` is a Divari-only snapshot of the attached SJAL backend's OpenAPI schema;
-after updating it, run `npm run generate:divari-api-types`. The Divari service is an initial
-integration layer, not an enabled frontend feature.
+after updating it, run `npm run generate:divari-api-types`. The `divari` feature is enabled only
+in the SJAL profile and requires a backend that provides the Divari API.
 
 ## Continuous integration
 
@@ -69,9 +69,10 @@ Run locally:
 - `npm run build`
 - `npm run test:e2e`
 - `npm run test:e2e:profile`
+- `npm run test:e2e:sjal`
 
 Coverage is written to `coverage/lcov.info`.
-The end-to-end commands require Chrome. CI runs both SAL and test-only fixture journeys at `/` and
+The end-to-end commands require Chrome. CI runs the SAL, test-only fixture and SJAL journeys at `/` and
 `/new/`.
 
 ### SonarQube Cloud
