@@ -15,7 +15,6 @@
       />
       <p v-else>{{ $t('home.not_available') }}</p>
     </section>
-
   </q-page>
 </template>
 

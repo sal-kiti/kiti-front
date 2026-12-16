@@ -90,15 +90,21 @@ describe('Statistics search', () => {
     cy.wait('@results').its('request.url').should('include', 'division=2')
     cy.contains('Best results').should('be.visible')
     cy.get('tbody tr.highlighted-row').should('contain', '598')
-    cy.get('tbody tr.highlighted-row')
-      .should('have.css', 'background-color', 'rgba(25, 118, 210, 0.12)')
+    cy.get('tbody tr.highlighted-row').should(
+      'have.css',
+      'background-color',
+      'rgba(25, 118, 210, 0.12)',
+    )
     cy.get('[role="switch"][aria-label="Dark mode"]')
       .should('have.attr', 'aria-checked', 'false')
       .click()
       .should('have.attr', 'aria-checked', 'true')
     cy.get('body').should('have.class', 'body--dark')
-    cy.get('tbody tr.highlighted-row')
-      .should('have.css', 'background-color', 'rgba(144, 202, 249, 0.16)')
+    cy.get('tbody tr.highlighted-row').should(
+      'have.css',
+      'background-color',
+      'rgba(144, 202, 249, 0.16)',
+    )
     cy.location('pathname').should('match', /\/statistics\/links\/8$/)
   })
 

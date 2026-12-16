@@ -29,7 +29,11 @@ describe('Main Layout', () => {
     cy.appVisit('/')
     cy.wait('@authenticatedUser')
 
-    cy.get('nav').contains('Info').should('be.visible').and('have.attr', 'href').and('match', /\/info$/)
+    cy.get('nav')
+      .contains('Info')
+      .should('be.visible')
+      .and('have.attr', 'href')
+      .and('match', /\/info$/)
   })
 
   it('displays the language switcher', () => {

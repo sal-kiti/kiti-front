@@ -55,9 +55,7 @@ describe('LoginRedirect.vue', () => {
     mount(LoginRedirect)
     await flushPromises()
 
-    expect(locationReplace).toHaveBeenCalledWith(
-      'http://localhost/auth/login/?next=%2Fevents%2F42',
-    )
+    expect(locationReplace).toHaveBeenCalledWith('http://localhost/auth/login/?next=%2Fevents%2F42')
   })
 
   it('normalizes absolute bases without a trailing slash', async () => {
