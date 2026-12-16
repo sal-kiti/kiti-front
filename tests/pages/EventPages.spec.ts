@@ -14,10 +14,11 @@ import EventListPage from '../../src/pages/EventList.vue'
 import EventDetailPage from '../../src/pages/EventDetail.vue'
 
 describe('event page wrappers', () => {
-  it('renders EventList inside q-page', () => {
+  it('renders EventList inside q-page with a page heading', () => {
     const wrapper = mountWithDefaults(EventListPage)
 
     expect(wrapper.findComponent({ name: 'QPage' }).exists()).toBe(true)
+    expect(wrapper.find('h1').text()).toBe('Events')
     expect(wrapper.find('[data-testid="event-list"]').exists()).toBe(true)
   })
 

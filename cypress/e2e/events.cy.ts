@@ -50,7 +50,7 @@ describe('Events', () => {
       requestTimeout: 20000,
     })
     cy.get('nav').contains('Menu').click()
-    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.get('.q-menu [aria-label="FI Suomi"]').click()
     cy.wait(['@signedInUser', '@localizedEvent', '@localizedCompetitions', '@localizedContacts'], {
       requestTimeout: 20000,
     }).then((requests) => {
@@ -309,7 +309,7 @@ describe('Events', () => {
     cy.contains('Second Person').should('be.visible')
     cy.contains('Chief judge').should('be.visible')
     cy.get('nav').contains('Menu').click()
-    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.get('.q-menu [aria-label="FI Suomi"]').click()
     cy.contains('Vastuuhenkilöt').should('be.visible')
     cy.contains('Päätuomari').should('be.visible')
   })
@@ -610,7 +610,7 @@ describe('Events', () => {
     })
     cy.get('tbody tr').first().should('contain.text', 'Approved: No')
     cy.get('nav').contains('Menu').click()
-    cy.get('.q-menu [aria-label="Suomi"]').click()
+    cy.get('.q-menu [aria-label="FI Suomi"]').click()
     cy.contains('Menneet').should('be.visible')
     cy.contains('Näytä anotut tapahtumat').should('be.visible')
   })
