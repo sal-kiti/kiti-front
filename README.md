@@ -59,7 +59,7 @@ in the SJAL profile and requires a backend that provides the Divari API.
 
 ## Continuous integration
 
-GitHub Actions runs linting, type checking, Vitest with coverage, a production build, and Cypress
+GitHub Actions runs linting, a formatting check, type checking, Vitest with coverage, a production build, and Cypress
 on pushes and pull requests.
 
 Run locally:
