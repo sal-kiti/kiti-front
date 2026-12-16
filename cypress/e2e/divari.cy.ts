@@ -48,6 +48,7 @@ sjal('Divari competition creation and import', () => {
 
     cy.appVisit('/divari/competition/add')
     cy.contains('h1', 'Add Divari competition')
+    cy.checkAccessibility()
     cy.get('[role="combobox"]').click()
     cy.contains('[role="option"]', 'Test club').click()
     cy.get('input[type="date"]').type('2025-03-01')
@@ -95,6 +96,7 @@ sjal('Divari competition creation and import', () => {
       'contain',
       'The results were saved, but season results could not be recalculated.',
     )
+    cy.checkAccessibility()
 
     cy.intercept('POST', '**/api/divari/calculate', { season: 3, calculated: 'true' }).as('retry')
     cy.contains('button', 'Recalculate').click()
@@ -115,5 +117,6 @@ sjal('Divari competition creation and import', () => {
       'You do not have permission to create a Divari competition.',
     )
     cy.get('input[type="date"]').should('have.value', '2025-03-01')
+    cy.checkAccessibility()
   })
 })
