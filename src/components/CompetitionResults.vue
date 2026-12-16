@@ -711,12 +711,6 @@ onUnmounted(() => {
 .details-link :deep(.q-btn__content) {
   text-decoration: underline;
 }
-.results-table {
-  overflow-x: auto;
-}
-.results-table + .results-table {
-  margin-top: 2rem;
-}
 .result-actions {
   white-space: nowrap;
 }
@@ -739,17 +733,6 @@ onUnmounted(() => {
   .from-xl {
     display: none;
   }
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-th,
-td {
-  padding: 0.5rem;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid currentColor;
 }
 ul {
   margin: 0;

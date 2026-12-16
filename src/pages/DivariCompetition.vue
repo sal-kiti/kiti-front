@@ -65,24 +65,26 @@ onMounted(load)
         class="q-mb-md"
       />
       <p v-if="results.length === 0">{{ t('divari.no_results') }}</p>
-      <q-markup-table v-else flat bordered>
-        <thead>
-          <tr>
-            <th scope="col">{{ t('athlete', 1) }}</th>
-            <th scope="col">{{ t('divari.bow_type') }}</th>
-            <th scope="col">{{ t('divari.target_type') }}</th>
-            <th scope="col">{{ t('divari.result') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in results" :key="item.id">
-            <td>{{ item.athlete }}</td>
-            <td>{{ item.bow_type ? t(`divari.bow_types.${item.bow_type}`) : '' }}</td>
-            <td>{{ item.target_type }}</td>
-            <td>{{ item.result }}</td>
-          </tr>
-        </tbody>
-      </q-markup-table>
+      <div v-else class="results-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('athlete', 1) }}</th>
+              <th scope="col">{{ t('divari.bow_type') }}</th>
+              <th scope="col">{{ t('divari.target_type') }}</th>
+              <th scope="col">{{ t('divari.result') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in results" :key="item.id">
+              <td>{{ item.athlete }}</td>
+              <td>{{ item.bow_type ? t(`divari.bow_types.${item.bow_type}`) : '' }}</td>
+              <td>{{ item.target_type }}</td>
+              <td>{{ item.result }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </template>
   </q-page>
 </template>

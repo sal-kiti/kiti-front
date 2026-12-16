@@ -111,3 +111,25 @@ body.body--dark {
     color: #fff;
   }
 }
+
+// Result list tables, shared by competition and Divari results.
+.results-table {
+  overflow-x: auto;
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding: 0.5rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid currentColor;
+  }
+}
+
+.results-table + .results-table {
+  margin-top: 2rem;
+}

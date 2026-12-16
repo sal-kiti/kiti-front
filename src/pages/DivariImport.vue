@@ -212,33 +212,35 @@ onMounted(load)
         </template>
       </q-banner>
 
-      <q-markup-table v-if="statuses.length" flat bordered class="q-mt-md">
-        <thead>
-          <tr>
-            <th scope="col">{{ t('athlete', 1) }}</th>
-            <th scope="col">{{ t('divari.bow_type') }}</th>
-            <th scope="col">{{ t('divari.target_type') }}</th>
-            <th scope="col">{{ t('divari.result') }}</th>
-            <th scope="col">{{ t('divari.import_status') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(status, index) in statuses" :key="index">
-            <td>{{ status.athlete }}</td>
-            <td>{{ status.bow }}</td>
-            <td>{{ status.target }}</td>
-            <td>{{ status.result }}</td>
-            <td>
-              <span :class="{ 'text-negative text-weight-bold': status.state === 'failed' }">
-                {{ t(`divari.import_state.${status.state}`) }}
-              </span>
-              <ul v-if="status.messages.length" class="q-my-none q-pl-md">
-                <li v-for="message in status.messages" :key="message">{{ message }}</li>
-              </ul>
-            </td>
-          </tr>
-        </tbody>
-      </q-markup-table>
+      <div v-if="statuses.length" class="results-table q-mt-md">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('athlete', 1) }}</th>
+              <th scope="col">{{ t('divari.bow_type') }}</th>
+              <th scope="col">{{ t('divari.target_type') }}</th>
+              <th scope="col">{{ t('divari.result') }}</th>
+              <th scope="col">{{ t('divari.import_status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(status, index) in statuses" :key="index">
+              <td>{{ status.athlete }}</td>
+              <td>{{ status.bow }}</td>
+              <td>{{ status.target }}</td>
+              <td>{{ status.result }}</td>
+              <td>
+                <span :class="{ 'text-negative text-weight-bold': status.state === 'failed' }">
+                  {{ t(`divari.import_state.${status.state}`) }}
+                </span>
+                <ul v-if="status.messages.length" class="q-my-none q-pl-md">
+                  <li v-for="message in status.messages" :key="message">{{ message }}</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <q-btn
         v-if="finished"
         outline

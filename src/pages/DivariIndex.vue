@@ -189,20 +189,22 @@ onMounted(async () => {
           <p v-if="results.length === 0" class="q-mt-md">{{ t('divari.no_results') }}</p>
           <section v-for="[division, divisionResults] in divisions" :key="division" class="q-mt-md">
             <h2 class="text-h6">{{ t('divari.division') }} {{ division }}</h2>
-            <q-markup-table flat bordered>
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('divari.team') }}</th>
-                  <th scope="col">{{ t('divari.result') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in divisionResults" :key="item.id">
-                  <td>{{ item.team.organization }} {{ item.team.number }}</td>
-                  <td>{{ item.result }}</td>
-                </tr>
-              </tbody>
-            </q-markup-table>
+            <div class="results-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t('divari.team') }}</th>
+                    <th scope="col">{{ t('divari.result') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="item in divisionResults" :key="item.id">
+                    <td>{{ item.team.organization }} {{ item.team.number }}</td>
+                    <td>{{ item.result }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
         </template>
       </div>
