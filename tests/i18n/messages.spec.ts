@@ -1,0 +1,64 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import en from '@/i18n/en'
+import fi from '@/i18n/fi'
+
+const locales = { en, fi }
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) return entry.name === 'i18n' ? [] : sourceFiles(path)
+    return /\.(vue|ts)$/.test(entry.name) ? [path] : []
+  })
+}
+
+function hasMessage(messages: unknown, key: string): boolean {
+  let node = messages
+  for (const part of key.split('.')) {
+    if (!node || typeof node !== 'object') return false
+    node = (node as Record<string, unknown>)[part]
+  }
+  return typeof node === 'string'
+}
+
+/** Literal keys passed to t, $t, tc or $tc; keys built at runtime are not checked. */
+function literalKeys(file: string): string[] {
+  const pattern = /(?:\$t|\bt|\$tc|\btc)\(\s*'([\w]+(?:\.[\w]+)*)'/g
+  return [...readFileSync(file, 'utf8').matchAll(pattern)].map((match) => match[1]!)
+}
+
+describe('translation messages', () => {
+  it('define every literal key used in the source in both languages', () => {
+    const missing = sourceFiles('src').flatMap((file) =>
+      literalKeys(file).flatMap((key) =>
+        Object.entries(locales)
+          .filter(([, messages]) => !hasMessage(messages, key))
+          .map(([locale]) => `${locale}: ${key} (${file})`),
+      ),
+    )
+    expect([...new Set(missing)]).toEqual([])
+  })
+
+  it('define the bow type and import state names built at runtime', () => {
+    const keys = [
+      ...[
+        'recurve',
+        'compound',
+        'barebow',
+        'longbow',
+        'junrecurve',
+        'juncompound',
+        'junbarebow',
+      ].map((type) => `divari.bow_types.${type}`),
+      ...['imported', 'updated', 'failed'].map((state) => `divari.import_state.${state}`),
+    ]
+    for (const [locale, messages] of Object.entries(locales)) {
+      expect(
+        keys.filter((key) => !hasMessage(messages, key)),
+        locale,
+      ).toEqual([])
+    }
+  })
+})
