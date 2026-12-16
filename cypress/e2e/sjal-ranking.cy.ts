@@ -23,12 +23,14 @@ sjal('SJAL rankings', () => {
     for (const division of ['y', 'n', 'yt', 'nt', 'yv', 'nv', 'ylb', 'nlb', 'ytr', 'ntr']) {
       cy.get(`a[href*="division=${division}&rolling=true"]`, { timeout: 30000 }).should('exist')
     }
+    cy.checkAccessibility()
     cy.contains('a', 'Full ranking: NTR').click()
     cy.location('search').should('contain', 'division=ntr')
     cy.contains('button', /^NTR$/)
       .should('have.attr', 'aria-pressed', 'true')
       .and('have.class', 'bg-primary')
     cy.contains('Aino Archer').should('be.visible')
+    cy.checkAccessibility()
     cy.reload()
     cy.contains('Aino Archer').should('be.visible')
     cy.contains('button', /^NTR$/).should('have.attr', 'aria-pressed', 'true')
@@ -60,5 +62,6 @@ sjal('SJAL rankings', () => {
     cy.contains('button', 'Barebow')
       .should('have.attr', 'aria-pressed', 'true')
       .and('have.class', 'bg-primary')
+    cy.checkAccessibility()
   })
 })

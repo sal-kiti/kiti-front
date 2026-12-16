@@ -27,6 +27,7 @@ describe('E2E fixture organization profile', () => {
     cy.get('h1').should('have.text', 'Testiprofiilin etusivu')
     cy.title().should('eq', 'Testikoti | Testi-Kiti')
     cy.get('html').should('have.attr', 'lang', 'fi')
+    cy.checkAccessibility()
     cy.viewport(390, 844)
     cy.get('.q-toolbar').then(($toolbar) => {
       expect($toolbar[0]!.scrollWidth).to.be.at.most($toolbar[0]!.clientWidth)
