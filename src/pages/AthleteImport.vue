@@ -101,7 +101,7 @@
 
 <script setup lang="ts">
 import axios from 'axios'
-import * as XLSX from 'xlsx'
+import { downloadSpreadsheet } from '@/utils/spreadsheet'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createAthlete, searchResultImportAthletes, updateAthlete } from '@/services/kiti/athletes'
@@ -243,17 +243,16 @@ async function importFile() {
 }
 
 function downloadReport() {
-  const sheet = XLSX.utils.json_to_sheet(
+  return downloadSpreadsheet(
     rows.value.map((row) => ({
       ...row.data,
       status: t(`athlete_import.status_${row.status}`),
       warning: row.warnings.map(message).join('; '),
       error: row.errors.map(message).join('; '),
     })),
+    'debug',
+    'debug.xlsx',
   )
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, sheet, 'debug')
-  XLSX.writeFile(workbook, 'debug.xlsx')
 }
 
 onMounted(() => {

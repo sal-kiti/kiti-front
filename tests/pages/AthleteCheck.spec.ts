@@ -60,7 +60,9 @@ describe('AthleteCheck', () => {
 
     const download = wrapper.findAll('button').find((b) => b.text() === 'tools.download_excel')!
     await download.trigger('click')
-    expect(writeFile).toHaveBeenCalledWith(expect.anything(), 'athlete_check.xlsx')
+    await vi.waitFor(() =>
+      expect(writeFile).toHaveBeenCalledWith(expect.anything(), 'athlete_check.xlsx'),
+    )
   })
 
   it('marks a failed lookup and continues', async () => {

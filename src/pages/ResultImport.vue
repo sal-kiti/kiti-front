@@ -233,7 +233,7 @@
 
 <script setup lang="ts">
 import axios from 'axios'
-import * as XLSX from 'xlsx'
+import { downloadSpreadsheet } from '@/utils/spreadsheet'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -985,10 +985,7 @@ function downloadDebugExcel() {
     warning: row.warnings.join('; '),
     error: row.errors.join('; '),
   }))
-  const sheet = XLSX.utils.json_to_sheet(debugRows)
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, sheet, 'debug')
-  XLSX.writeFile(workbook, 'debug.xlsx')
+  return downloadSpreadsheet(debugRows, 'debug', 'debug.xlsx')
 }
 </script>
 

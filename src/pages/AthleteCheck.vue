@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import * as XLSX from 'xlsx'
+import { downloadSpreadsheet } from '@/utils/spreadsheet'
 import { searchResultImportAthletes } from '@/services/kiti/athletes'
 import {
   applyAthleteMatches,
@@ -126,7 +126,7 @@ async function run() {
 }
 
 function downloadExcel() {
-  const sheet = XLSX.utils.json_to_sheet(
+  return downloadSpreadsheet(
     rows.value.map((row) => ({
       status: t(`tools.status_${row.status}`),
       sport_id: row.sportId,
@@ -137,10 +137,9 @@ function downloadExcel() {
       warning: row.warning ? t(row.warning) : '',
       error: row.error ? t(row.error) : '',
     })),
+    'info',
+    'athlete_check.xlsx',
   )
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, sheet, 'info')
-  XLSX.writeFile(workbook, 'athlete_check.xlsx')
 }
 
 onBeforeUnmount(() => generation++)
