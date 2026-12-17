@@ -31,7 +31,7 @@
 - Use the shared Axios client for API requests. Preserve Django session credentials, CSRF handling, authentication redirects, and permission behavior; check both the backend and legacy frontend when behavior is unclear. Do not assume all authorization errors are handled globally.
 - Handle DRF pagination, field naming, and validation responses consistently in the service layer without inventing fields or changing backend contracts.
 - Preserve the configured deployment base path: Quasar uses `VITE_APP_PUBLIC_PATH` for the public and router base, and Cypress uses it through `cy.appVisit`. Verify navigation and assets under a non-root path when changes affect them.
-- Add user-facing strings to both English and Finnish messages and preserve language-switching behavior.
+- Add user-facing strings to both English and Finnish messages and preserve language-switching behavior. All messages live under `src/i18n/` (shared, `features/` and `profiles/`) because they are compiled at build time and the runtime message compiler is not bundled.
 
 ## Quality and Testing
 

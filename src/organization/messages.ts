@@ -6,17 +6,34 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function mergeNode(base: Record<string, unknown>, overrides: Record<string, unknown>) {
+/**
+ * A message precompiled at build time by `@intlify/unplugin-vue-i18n`: a Vue I18n message AST
+ * whose root has type 0 and a body, with full or minified keys. Tests use the source strings.
+ */
+function isCompiledMessage(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  return (value.t ?? value.type) === 0 && ('b' in value || 'body' in value)
+}
+
+function isMessage(value: unknown): boolean {
+  return typeof value === 'string' || isCompiledMessage(value)
+}
+
+/** Applies overrides to messages of one language; a message may only replace a message. */
+export function mergeMessageOverrides(
+  base: Record<string, unknown>,
+  overrides: Record<string, unknown>,
+): Record<string, unknown> {
   const merged = { ...base }
 
   for (const [key, value] of Object.entries(overrides)) {
     if (value === undefined) continue
 
     const original = base[key]
-    if (isRecord(original) && isRecord(value)) {
-      merged[key] = mergeNode(original, value)
-    } else if (typeof original === 'string' && typeof value === 'string') {
+    if (isMessage(original) && isMessage(value)) {
       merged[key] = value
+    } else if (isRecord(original) && isRecord(value) && !isMessage(original) && !isMessage(value)) {
+      merged[key] = mergeMessageOverrides(original, value)
     } else {
       throw new TypeError(`Invalid translation override at "${key}".`)
     }
@@ -43,7 +60,7 @@ function createLanguageMessages(profile: OrganizationProfile, language: MessageL
     (messages, feature) => addFeatureMessages(messages, feature, language),
     baseMessages[language] as Record<string, unknown>,
   )
-  return mergeNode(withFeatures, profile.translationOverrides[language] ?? {})
+  return mergeMessageOverrides(withFeatures, profile.translationOverrides[language] ?? {})
 }
 
 /**
