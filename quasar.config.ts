@@ -99,8 +99,10 @@ export default defineConfig((ctx) => {
 
             ssr: ctx.modeName === 'ssr',
 
-            // you need to set i18n resource including paths !
-            include: [fileURLToPath(new URL('./src/i18n', import.meta.url))],
+            // Messages are compiled at build time, so the message compiler is left out of the
+            // bundle. Every message, including profile overrides, must live under src/i18n.
+            include: [fileURLToPath(new URL('./src/i18n/**', import.meta.url))],
+            dropMessageCompiler: true,
           },
         ],
 

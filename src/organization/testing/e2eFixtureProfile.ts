@@ -1,4 +1,5 @@
 import { defineOrganizationProfile } from '@/organization/profile'
+import translationOverrides from '@/i18n/profiles/e2eFixture'
 
 export default defineOrganizationProfile({
   id: 'e2e-fixture',
@@ -9,24 +10,5 @@ export default defineOrganizationProfile({
     logo: null,
     logoAltTextKey: 'federation_name',
   },
-  translationOverrides: {
-    en: {
-      app_title: 'Fixture Kiti',
-      federation_name: 'Fixture Federation',
-      home: {
-        title: 'Fixture Home',
-        heading: 'Fixture home page',
-        description: 'A test-only organization profile.',
-      },
-    },
-    fi: {
-      app_title: 'Testi-Kiti',
-      federation_name: 'Testiliitto',
-      home: {
-        title: 'Testikoti',
-        heading: 'Testiprofiilin etusivu',
-        description: 'Vain testeissä käytettävä organisaatioprofiili.',
-      },
-    },
-  },
+  translationOverrides,
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createProfileMessages } from '@/organization/messages'
+import { createProfileMessages, mergeMessageOverrides } from '@/organization/messages'
 import type { OrganizationProfile } from '@/organization/profile'
 import salProfile from '@/organization/profiles/sal'
 import sjalProfile from '@/organization/profiles/sjal'
@@ -70,5 +70,20 @@ describe('profile translation overrides', () => {
     const profile = profileWithOverrides({ en: { home: 'not a section' } as never })
 
     expect(() => createProfileMessages(profile)).toThrow('Invalid translation override at "home".')
+  })
+
+  it('overrides messages precompiled at build time', () => {
+    const compiled = (text: string) => ({ t: 0, b: { t: 2, i: [{ t: 3 }], s: text } })
+    const base = { app_title: compiled('Kiti'), home: { heading: compiled('Home') } }
+
+    expect(
+      mergeMessageOverrides(base, { app_title: compiled('Fixture'), home: { heading: 'Text' } }),
+    ).toEqual({ app_title: compiled('Fixture'), home: { heading: 'Text' } })
+    expect(() => mergeMessageOverrides(base, { home: compiled('Home') })).toThrow(
+      'Invalid translation override at "home".',
+    )
+    expect(() => mergeMessageOverrides(base, { app_title: { nested: 'x' } })).toThrow(
+      'Invalid translation override at "app_title".',
+    )
   })
 })
