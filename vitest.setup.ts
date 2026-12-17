@@ -6,19 +6,19 @@ import { mockLocale, mockT } from './tests/support/i18n'
 
 installQuasarPlugin()
 
-if (typeof globalThis.ResizeObserver === 'undefined') {
+if (globalThis.ResizeObserver === undefined) {
   vi.stubGlobal(
     'ResizeObserver',
     class ResizeObserver {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
     },
   )
 }
 
 config.global.directives = {
-  ...(config.global.directives ?? {}),
+  ...config.global.directives,
   closePopup: {},
 }
 
