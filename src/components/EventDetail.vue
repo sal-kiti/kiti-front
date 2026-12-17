@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { matReportProblem } from '@quasar/extras/material-icons'
 import axios from 'axios'
 import { Notify } from 'quasar'
 import { computed, onUnmounted, ref, watch } from 'vue'
@@ -125,7 +126,7 @@ function showUnknownLoadError() {
     color: 'negative',
     position: 'top',
     message: t('error_loading'),
-    icon: 'report_problem',
+    icon: matReportProblem,
   })
   error.value = 'error_loading'
 }
@@ -242,14 +243,14 @@ async function handleEventUpdate(updated: EventPatch) {
         color: 'negative',
         position: 'top',
         message: t('error_update_no_permission'),
-        icon: 'report_problem',
+        icon: matReportProblem,
       })
     } else {
       Notify.create({
         color: 'negative',
         position: 'top',
         message: t('error_loading'),
-        icon: 'report_problem',
+        icon: matReportProblem,
       })
     }
   } finally {

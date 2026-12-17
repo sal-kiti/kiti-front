@@ -8,8 +8,8 @@
   <div class="row">
     <div v-if="props.event.safety_plan !== undefined" class="col-xs-6 col-md-3 q-mb-md">
       <div class="info-title">{{ $t('safety_plan') }}</div>
-      <q-icon v-if="props.event.safety_plan" name="check" color="positive" size="2rem" />
-      <q-icon v-else name="warning_amber" color="negative" size="2rem" />
+      <q-icon v-if="props.event.safety_plan" :name="matCheck" color="positive" size="2rem" />
+      <q-icon v-else :name="matWarningAmber" color="negative" size="2rem" />
       <span>{{ $t(props.event.safety_plan ? 'yes' : 'no') }}</span>
     </div>
     <div v-if="props.event.approved !== undefined" class="col-xs-6 col-md-3 q-mb-md">
@@ -18,9 +18,9 @@
         v-if="app.editMode && props.canUpdate"
         v-model="approveModel"
         :disable="props.saving"
-        checked-icon="check"
+        :checked-icon="matCheck"
         color="green"
-        unchecked-icon="clear"
+        :unchecked-icon="matClear"
         :aria-label="$t('approved')"
       />
       <q-checkbox
@@ -38,9 +38,9 @@
         v-if="app.editMode && props.canUpdate"
         v-model="publishModel"
         :disable="props.saving"
-        checked-icon="visibility"
+        :checked-icon="matVisibility"
         color="green"
-        unchecked-icon="clear"
+        :unchecked-icon="matClear"
         :aria-label="$t('published')"
       />
       <q-checkbox
@@ -58,9 +58,9 @@
         v-if="app.editMode && props.canUpdate"
         v-model="lockModel"
         :disable="props.saving"
-        checked-icon="lock"
+        :checked-icon="matLock"
         color="black"
-        unchecked-icon="lock_open"
+        :unchecked-icon="matLockOpen"
         :aria-label="$t('locked')"
       />
       <q-checkbox
@@ -76,6 +76,14 @@
 </template>
 
 <script setup lang="ts">
+import {
+  matCheck,
+  matClear,
+  matLock,
+  matLockOpen,
+  matVisibility,
+  matWarningAmber,
+} from '@quasar/extras/material-icons'
 import { computed, ref } from 'vue'
 import type { components } from '@/services/kiti/schema'
 import type { EventPatch } from '@/services/kiti/events'

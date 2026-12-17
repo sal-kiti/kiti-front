@@ -2,6 +2,13 @@ import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { AxiosError } from 'axios'
 import { reactive } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  matCheck,
+  matClear,
+  matLock,
+  matLockOpen,
+  matVisibility,
+} from '@quasar/extras/material-icons'
 import { fakeCompetition } from '../fixtures/competitions'
 import { mountWithDefaults } from '../support/mount'
 import { createMockRoute } from '../support/router'
@@ -246,10 +253,10 @@ describe('CompetitionDetail', () => {
         item.props('color'),
       ]),
     ).toEqual([
-      ['lock', 'lock_open', 'black'],
-      ['check', 'clear', 'green'],
-      ['visibility', 'clear', 'green'],
-      ['check', 'clear', 'green'],
+      [matLock, matLockOpen, 'black'],
+      [matCheck, matClear, 'green'],
+      [matVisibility, matClear, 'green'],
+      [matCheck, matClear, 'green'],
     ])
   })
 
