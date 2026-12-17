@@ -4,19 +4,24 @@ import type { Router } from 'vue-router'
 import {
   prefersReducedData,
   prefetchableFeatureRoutes,
-  prefetchRouteComponents,
+  prefetchPages,
   whenPageRendered,
 } from '@/features/prefetch'
 import { authenticatedUser, unauthenticatedUser } from '../fixtures/users'
 import { buildFeature, buildFeatureRoute, lazyPage } from '../fixtures/features'
 
-const m = vi.hoisted(() => ({ getCurrentUser: vi.fn(), features: [] as unknown[] }))
+const m = vi.hoisted(() => ({
+  getCurrentUser: vi.fn(),
+  features: [] as unknown[],
+  menuPage: vi.fn(() => Promise.resolve({ default: {} })),
+}))
 vi.mock('@/services/kiti/users', () => ({ getCurrentUser: m.getCurrentUser }))
+vi.mock('@/router/routes', () => ({ menuPages: { events: m.menuPage } }))
 vi.mock('@/organization/active', () => ({
   getActiveOrganizationProfile: () => ({ features: m.features }),
 }))
 
-import prefetchBoot, { prefetchFeatures } from '@/boot/prefetch'
+import prefetchBoot, { prefetchPagesAfterRender } from '@/boot/prefetch'
 import { useAppStore } from '@/stores/app'
 
 const publicPage = buildFeatureRoute({ name: 'public', component: lazyPage() })
@@ -38,7 +43,7 @@ function setSaveData(saveData: boolean | undefined) {
   })
 }
 
-describe('feature prefetching', () => {
+describe('page prefetching', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -56,14 +61,12 @@ describe('feature prefetching', () => {
     expect(prefetchableFeatureRoutes([feature], true)).toEqual([publicPage, protectedPage])
   })
 
-  it('loads every component and tolerates a failed download', async () => {
-    const failing = buildFeatureRoute({
-      component: vi.fn(() => Promise.reject(new Error('offline'))),
-    })
+  it('loads every page and tolerates a failed download', async () => {
+    const failing = vi.fn(() => Promise.reject(new Error('offline')))
 
-    await expect(prefetchRouteComponents([publicPage, failing])).resolves.toBeUndefined()
+    await expect(prefetchPages([publicPage.component, failing])).resolves.toBeUndefined()
     expect(publicPage.component).toHaveBeenCalledOnce()
-    expect(failing.component).toHaveBeenCalledOnce()
+    expect(failing).toHaveBeenCalledOnce()
   })
 
   it('waits for the first route and an idle period', async () => {
@@ -107,7 +110,8 @@ describe('feature prefetching', () => {
     const app = useAppStore()
     void app.loadUserInfo()
 
-    await prefetchFeatures(readyRouter(), app)
+    await prefetchPagesAfterRender(readyRouter(), app)
+    expect(m.menuPage).toHaveBeenCalledOnce()
     expect(publicPage.component).toHaveBeenCalledOnce()
     expect(protectedPage.component).toHaveBeenCalledTimes(calls)
   })
@@ -116,8 +120,9 @@ describe('feature prefetching', () => {
     setSaveData(true)
     const router = readyRouter()
 
-    await prefetchFeatures(router, useAppStore())
+    await prefetchPagesAfterRender(router, useAppStore())
     expect(router.isReady).not.toHaveBeenCalled()
+    expect(m.menuPage).not.toHaveBeenCalled()
     expect(publicPage.component).not.toHaveBeenCalled()
   })
 
