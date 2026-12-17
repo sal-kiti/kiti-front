@@ -8,7 +8,7 @@ const { getCurrentUser } = vi.hoisted(() => ({ getCurrentUser: vi.fn() }))
 vi.mock('@/services/kiti/users', () => ({ getCurrentUser }))
 vi.mock('@/boot/i18n', () => ({ i18n: { global: { locale: { value: 'en' } } } }))
 
-import { installAuthGuard, installUserLanguageRefresh } from '@/boot/auth'
+import authBoot, { installAuthGuard, installUserLanguageRefresh } from '@/boot/auth'
 import { useAppStore } from '@/stores/app'
 import routes from '@/router/routes'
 
@@ -97,5 +97,33 @@ describe('authentication guard', () => {
     } else {
       expect(router.currentRoute.value.query.year).toBe('2022')
     }
+  })
+
+  it('lets a protected navigation wait for a pending user lookup', async () => {
+    let resolveUser!: (user: typeof authenticatedUser) => void
+    getCurrentUser.mockReturnValue(new Promise((resolve) => (resolveUser = resolve)))
+    const app = useAppStore()
+    void app.loadUserInfo()
+    const router = createTestRouter()
+    installAuthGuard(router, app)
+
+    await router.push('/')
+    const navigation = router.push('/private')
+    await Promise.resolve()
+    expect(router.currentRoute.value.path).toBe('/')
+    resolveUser(authenticatedUser)
+    await navigation
+    expect(router.currentRoute.value.path).toBe('/private')
+  })
+
+  it('starts the user lookup at boot without delaying public pages', async () => {
+    getCurrentUser.mockReturnValue(new Promise(() => {}))
+    const router = createTestRouter()
+
+    const boot = authBoot({ router } as unknown as Parameters<typeof authBoot>[0])
+    expect(boot).toBeUndefined()
+    expect(getCurrentUser).toHaveBeenCalledOnce()
+    await router.push('/')
+    expect(router.currentRoute.value.path).toBe('/')
   })
 })

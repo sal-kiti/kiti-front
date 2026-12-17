@@ -1,7 +1,9 @@
-import type { FeatureContribution } from '@/features/registry'
+import { defineFeature } from '@/features/registry'
+import messages from '@/i18n/features/sjalRanking'
 
-export const sjalRankingFeature: FeatureContribution = {
+export const sjalRankingFeature = defineFeature({
   id: 'sjal-ranking',
+  messages,
   routes: [
     {
       path: 'statistics/ranking',
@@ -15,4 +17,4 @@ export const sjalRankingFeature: FeatureContribution = {
     titleKey: 'sjal.ranking',
     visibility: 'public',
   },
-}
+})

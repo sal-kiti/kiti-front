@@ -1,156 +1,136 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { defineOrganizationProfile } from '@/organization/profile'
+import { getActiveOrganizationProfile } from '@/organization/active'
 import {
-  resolveOrganizationProfile,
-  salProfile,
-  type OrganizationProfile,
-} from '@/organization/profile'
+  organizationProfileModules,
+  resolveOrganizationProfileModule,
+  testProfileBuildGuard,
+} from '@/organization/profileSelection'
+import salProfile from '@/organization/profiles/sal'
+import sjalProfile from '@/organization/profiles/sjal'
+import e2eFixtureProfile from '@/organization/testing/e2eFixtureProfile'
+import { buildFeature, buildProfile } from '../fixtures/features'
 
-const fixtureProfile: OrganizationProfile = {
-  id: 'fixture',
-  homePageId: 'fixture',
-  enabledFeatureIds: [],
-  branding: {
-    nameKey: 'federation_name',
-    logo: '/fixture-logo.svg',
-    logoAltTextKey: 'federation_name',
-    destination: 'https://fixture.example.test/',
-  },
-  translationOverrides: {
-    en: { app_title: 'Fixture Kiti', home: { heading: 'Fixture home' } },
-    fi: { app_title: 'Fixture Kiti FI' },
-  },
-}
+// Home pages import modules that create the real i18n instance.
+vi.unmock('vue-i18n')
 
-describe('organization profile resolution', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-    vi.resetModules()
-    vi.restoreAllMocks()
+const production = { enableTestProfile: false }
+
+describe('organization profile selection', () => {
+  it('bundles the SAL profile when no profile is configured', () => {
+    expect(resolveOrganizationProfileModule(undefined, production)).toBe(
+      'src/organization/profiles/sal.ts',
+    )
   })
 
-  it('defaults to the registered SAL profile when no ID is configured', () => {
-    expect(resolveOrganizationProfile(undefined)).toEqual({
-      status: 'ready',
-      profile: salProfile,
-    })
-  })
-
-  it('registers the SJAL profile with Divari enabled', async () => {
-    vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'sjal')
-    vi.resetModules()
-    const profile = await import('@/organization/profile')
-
-    expect(profile.getActiveOrganizationProfile()).toMatchObject({
-      id: 'sjal',
-      homePageId: 'sjal',
-      enabledFeatureIds: ['divari', 'sjal-ranking'],
-      branding: { destination: '/' },
-      translationOverrides: {
-        en: { app_title: 'Tilasto' },
-        fi: { app_title: 'Tilasto' },
-      },
-    })
-  })
-
-  it('selects a registered fixture profile', () => {
-    expect(
-      resolveOrganizationProfile(
-        'fixture',
-        { sal: salProfile, fixture: fixtureProfile },
-        { default: {}, fixture: {} },
-      ),
-    ).toEqual({ status: 'ready', profile: fixtureProfile })
-  })
-
-  it('rejects a profile that refers to an unregistered home page', () => {
-    expect(
-      resolveOrganizationProfile('fixture', { fixture: fixtureProfile }, { default: {} }),
-    ).toEqual({
-      status: 'invalid',
-      requestedId: 'fixture',
-      reason: 'unknown-home-page',
-    })
-  })
-
-  it('rejects an unknown or duplicate enabled feature ID', () => {
-    expect(
-      resolveOrganizationProfile(
-        'fixture',
-        { fixture: { ...fixtureProfile, enabledFeatureIds: ['missing'] } },
-        { fixture: {} },
-      ),
-    ).toMatchObject({ status: 'invalid', reason: 'unknown-feature' })
-
-    expect(
-      resolveOrganizationProfile(
-        'fixture',
-        { fixture: { ...fixtureProfile, enabledFeatureIds: ['pohjolan-malja', 'pohjolan-malja'] } },
-        { fixture: {} },
-      ),
-    ).toMatchObject({ status: 'invalid', reason: 'unknown-feature' })
-  })
-
-  it.each(['', 'SAL', ' two words ', 'not/a/profile'])(
-    'rejects malformed profile IDs: %j',
-    (profileId) => {
-      expect(resolveOrganizationProfile(profileId)).toEqual({
-        status: 'invalid',
-        requestedId: profileId,
-        reason: 'malformed',
-      })
+  it.each(Object.entries(organizationProfileModules))(
+    'bundles the registered %s profile module',
+    (profileId, module) => {
+      expect(resolveOrganizationProfileModule(profileId, production)).toBe(module)
     },
   )
 
-  it('reports an unknown profile instead of falling back to SAL', () => {
-    expect(resolveOrganizationProfile('unknown')).toEqual({
-      status: 'invalid',
-      requestedId: 'unknown',
-      reason: 'unknown',
-    })
-  })
+  it.each(['', 'SAL', ' two words ', 'not/a/profile'])(
+    'fails the build for a malformed profile ID: %j',
+    (profileId) => {
+      expect(() => resolveOrganizationProfileModule(profileId, production)).toThrow(
+        `Malformed organization profile "${profileId}".`,
+      )
+    },
+  )
 
-  it('reports a missing default profile', () => {
-    expect(resolveOrganizationProfile(undefined, {})).toEqual({
-      status: 'invalid',
-      requestedId: 'sal',
-      reason: 'missing-default',
-    })
-  })
-
-  it('returns the active profile for a configured registered ID', async () => {
-    vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'sal')
-    vi.resetModules()
-    const profile = await import('@/organization/profile')
-
-    expect(profile.getActiveOrganizationProfile().id).toBe('sal')
-  })
-
-  it('registers the E2E fixture profile only when its development flag is enabled', async () => {
-    vi.stubEnv('VITE_APP_ENABLE_TEST_PROFILE', 'true')
-    vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'e2e-fixture')
-    vi.resetModules()
-    const profile = await import('@/organization/profile')
-    const homePages = await import('@/organization/homePages')
-
-    expect(profile.organizationProfileResolution).toMatchObject({
-      status: 'ready',
-      profile: { id: 'e2e-fixture', enabledFeatureIds: [] },
-    })
-    expect(homePages.resolveHomePageLoader('e2e-fixture')).toBeDefined()
-  })
-
-  it('throws instead of falling back when the active profile is invalid', async () => {
-    const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.stubEnv('VITE_APP_ORGANIZATION_PROFILE', 'unknown')
-    vi.resetModules()
-    const profile = await import('@/organization/profile')
-
-    expect(profile.getActiveOrganizationProfile).toThrow(
-      'Invalid organization profile "unknown" (unknown).',
+  it('fails the build for an unknown profile instead of falling back to SAL', () => {
+    expect(() => resolveOrganizationProfileModule('unknown', production)).toThrow(
+      'Unknown organization profile "unknown". Registered profiles: sal, sjal.',
     )
-    expect(logError).toHaveBeenCalledWith('Invalid organization profile configuration.', {
-      id: 'unknown',
-      reason: 'unknown',
+  })
+
+  it('keeps the test-only fixture profile unavailable without its flag', () => {
+    expect(() => resolveOrganizationProfileModule('e2e-fixture', production)).toThrow(
+      'Unknown organization profile "e2e-fixture"',
+    )
+  })
+
+  it('selects the fixture profile when its flag is enabled', () => {
+    expect(resolveOrganizationProfileModule('e2e-fixture', { enableTestProfile: true })).toBe(
+      'src/organization/testing/e2eFixtureProfile.ts',
+    )
+  })
+})
+
+describe('test profile build guard', () => {
+  const resolve = (profileModule: string, command: 'build' | 'serve') => () =>
+    testProfileBuildGuard(profileModule).configResolved({ command })
+
+  it('fails a production build that would bundle a test-only profile', () => {
+    expect(resolve('src/organization/testing/e2eFixtureProfile.ts', 'build')).toThrow(
+      'The test-only profile "src/organization/testing/e2eFixtureProfile.ts" cannot be built for production.',
+    )
+  })
+
+  it('allows the test-only profile on the development server', () => {
+    expect(resolve('src/organization/testing/e2eFixtureProfile.ts', 'serve')).not.toThrow()
+  })
+
+  it.each(Object.values(organizationProfileModules))('allows building %s', (profileModule) => {
+    expect(resolve(profileModule, 'build')).not.toThrow()
+  })
+})
+
+describe('organization profiles', () => {
+  it('provides the build-selected profile', () => {
+    expect(getActiveOrganizationProfile()).toBe(salProfile)
+  })
+
+  it('freezes a profile and rejects a feature enabled twice', () => {
+    const profile = defineOrganizationProfile(buildProfile({ id: 'fixture' }))
+    expect(Object.isFrozen(profile)).toBe(true)
+    expect(Object.isFrozen(profile.features)).toBe(true)
+    expect(Object.isFrozen(profile.branding)).toBe(true)
+
+    const feature = buildFeature()
+    expect(() =>
+      defineOrganizationProfile(buildProfile({ id: 'fixture', features: [feature, feature] })),
+    ).toThrow('Organization profile "fixture" enables a feature more than once.')
+  })
+
+  it('defines SAL with its own features and federation link', () => {
+    expect(salProfile.features.map((feature) => feature.id)).toEqual([
+      'pohjolan-malja',
+      'pelias',
+      'sius-import',
+    ])
+    expect(salProfile).toMatchObject({
+      id: 'sal',
+      branding: { destination: 'https://www.ampumaurheiluliitto.fi/' },
+      translationOverrides: {},
+    })
+  })
+
+  it('defines SJAL with Divari, rankings and its own wording', () => {
+    expect(sjalProfile.features.map((feature) => feature.id)).toEqual(['divari', 'sjal-ranking'])
+    expect(sjalProfile).toMatchObject({
+      id: 'sjal',
+      branding: { destination: '/' },
+      translationOverrides: { en: { app_title: 'Tilasto' }, fi: { app_title: 'Tilasto' } },
+    })
+  })
+
+  it.each([
+    ['SAL', salProfile, 'IndexPage'],
+    ['SJAL', sjalProfile, 'SjalHomePage'],
+    ['fixture', e2eFixtureProfile, 'E2eFixtureHomePage'],
+  ])('loads the %s home page', async (_name, profile, file) => {
+    const { default: page } = await profile.homePage()
+    expect((page as { __file?: string }).__file).toContain(`${file}.vue`)
+  })
+
+  it('defines the fixture profile without features or logo', () => {
+    expect(e2eFixtureProfile).toMatchObject({
+      id: 'e2e-fixture',
+      features: [],
+      branding: { logo: null },
+      translationOverrides: { en: { app_title: 'Fixture Kiti' } },
     })
   })
 })

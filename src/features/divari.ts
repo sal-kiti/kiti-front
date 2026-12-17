@@ -1,8 +1,10 @@
-import type { FeatureContribution } from '@/features/registry'
+import { defineFeature } from '@/features/registry'
+import messages from '@/i18n/features/divari'
 
-export const divariFeature: FeatureContribution = Object.freeze({
+export const divariFeature = defineFeature({
   id: 'divari',
-  routes: Object.freeze([
+  messages,
+  routes: [
     {
       path: 'divari',
       name: 'divari',
@@ -27,10 +29,6 @@ export const divariFeature: FeatureContribution = Object.freeze({
       component: () => import('@/pages/DivariImport.vue'),
       meta: { titleKey: 'divari.import', requiresAuth: true },
     },
-  ]),
-  navigationLink: Object.freeze({
-    routeName: 'divari',
-    titleKey: 'divari.title',
-    visibility: 'public',
-  }),
+  ],
+  navigationLink: { routeName: 'divari', titleKey: 'divari.title', visibility: 'public' },
 })

@@ -1,19 +1,18 @@
-import type { RouteRecordRaw } from 'vue-router'
-import type { FeatureContribution } from '@/features/registry'
+import { defineFeature } from '@/features/registry'
 
-export const pohjolanMaljaRoute: RouteRecordRaw = {
-  path: 'statistics/malja',
-  name: 'statistics-malja',
-  component: () => import('@/pages/StatisticsPohjolanMalja.vue'),
-  meta: { titleKey: 'stats.pohjolan_malja', requiresAuth: true },
-}
-
-export const pohjolanMaljaFeature: FeatureContribution = Object.freeze({
+export const pohjolanMaljaFeature = defineFeature({
   id: 'pohjolan-malja',
-  routes: Object.freeze([pohjolanMaljaRoute]),
-  statisticsLink: Object.freeze({
+  routes: [
+    {
+      path: 'statistics/malja',
+      name: 'statistics-malja',
+      component: () => import('@/pages/StatisticsPohjolanMalja.vue'),
+      meta: { titleKey: 'stats.pohjolan_malja', requiresAuth: true },
+    },
+  ],
+  statisticsLink: {
     routeName: 'statistics-malja',
     titleKey: 'stats.pohjolan_malja',
     visibility: 'staff',
-  }),
+  },
 })

@@ -4,11 +4,20 @@
 import { defineConfig } from '#q-app'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
+import {
+  resolveOrganizationProfileModule,
+  testProfileBuildGuard,
+} from './src/organization/profileSelection'
 
 export default defineConfig((ctx) => {
   const env = loadEnv(ctx.dev ? 'development' : 'production', process.cwd(), '')
   const rawPublicPath = env.VITE_APP_PUBLIC_PATH || '/'
   const publicPath = rawPublicPath.endsWith('/') ? rawPublicPath : rawPublicPath + '/'
+  // Only the selected profile, its features and its assets are bundled.
+  const organizationProfileModule = resolveOrganizationProfileModule(
+    env.VITE_APP_ORGANIZATION_PROFILE,
+    { enableTestProfile: env.VITE_APP_ENABLE_TEST_PROFILE === 'true' },
+  )
 
   return {
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
@@ -17,7 +26,7 @@ export default defineConfig((ctx) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['i18n', 'axios', 'auth'],
+    boot: ['i18n', 'axios', 'auth', 'prefetch'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -62,6 +71,11 @@ export default defineConfig((ctx) => {
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
       vueRouterBase: publicPath,
       publicPath,
+      alias: {
+        '#organization-profile': fileURLToPath(
+          new URL(`./${organizationProfileModule}`, import.meta.url),
+        ),
+      },
       // analyze: true,
       // env: {},
       // rawDefine: {}
@@ -73,6 +87,7 @@ export default defineConfig((ctx) => {
       // viteVuePluginOptions: {},
 
       vitePlugins: [
+        testProfileBuildGuard(organizationProfileModule),
         [
           '@intlify/unplugin-vue-i18n/vite',
           {

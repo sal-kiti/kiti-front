@@ -33,16 +33,19 @@ Django explicitly allow and serve the frontend return origin. A same-origin reve
 route those paths to the SPA, not Django's placeholder root page.
 
 Set `VITE_APP_ORGANIZATION_PROFILE` to a registered organization profile when building the
-frontend. It defaults to `sal` when unset; an unknown or malformed value displays a configuration
-error instead of silently using another organization's branding. Profile selection is build-time
-configuration, so deployments need a separate build for each organization.
+frontend. It defaults to `sal` when unset; an unknown or malformed value fails the build and the
+development server instead of silently using another organization's branding. Profile selection is
+build-time configuration, so deployments need a separate build for each organization.
+The `sal` profile enables Pohjolan malja, Pelias import and the SIUS result file format.
 The `sjal` profile enables Divari and SJAL ranking views, with legacy-compatible branding. Its
 home page uses the SJAL rolling ranking API; the ranking page also supports historical seasons.
-Profiles are statically defined in `src/organization/profile.ts`. They may provide typed English
-and Finnish message overrides and select a home page from the static registry in
-`src/organization/homePages.ts`; unknown home-page IDs fail profile validation, and arbitrary
-component paths are not loaded from configuration. Profiles also list enabled feature IDs; feature
-routes and statistics links are supplied by the static registry in `src/features/registry.ts`.
+Each profile is a module in `src/organization/profiles/`, registered in
+`src/organization/profileSelection.ts` and bundled through the `#organization-profile` alias, so
+other profiles' home pages, logos, features and feature translations are not part of the build.
+Profiles provide branding, a home page, typed English and Finnish message overrides and their
+enabled features. Features (`src/features/`) contribute lazily loaded routes, links (statistics page, main menu,
+Info page), result import file formats and their own translations (`src/i18n/features/`). The enabled features' pages are downloaded after the first page
+has rendered, unless the browser asks to save data.
 For controlled browser tests only, `npm run test:e2e:profile` enables a separate fixture profile in
 the development server. That profile is unavailable in production builds and must not be used for
 deployment.

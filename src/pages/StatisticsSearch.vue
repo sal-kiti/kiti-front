@@ -149,8 +149,8 @@ import MultiSelectField from '@/components/MultiSelectField.vue'
 import StatisticsResults from '@/components/StatisticsResults.vue'
 import StatisticsLinkSave from '@/components/StatisticsLinkSave.vue'
 import { useAppStore } from '@/stores/app'
-import { getActiveOrganizationProfile } from '@/organization/profile'
-import { getStatisticsFeatureLinks } from '@/features/registry'
+import { getActiveOrganizationProfile } from '@/organization/active'
+import { getFeatureLinks, isFeatureLinkVisible } from '@/features/registry'
 import { useReferenceList } from '@/composables/useReferenceList'
 import { getCompetitionLevels, getSports } from '@/services/kiti/competitions'
 import {
@@ -173,11 +173,11 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const app = useAppStore()
-const visibleFeatureLinks = computed(() => {
-  return getStatisticsFeatureLinks(getActiveOrganizationProfile()).filter(
-    (link) => link.visibility === 'public' || (app.userStatus === 'ready' && app.user.is_staff),
-  )
-})
+const visibleFeatureLinks = computed(() =>
+  getFeatureLinks(getActiveOrganizationProfile(), 'statisticsLink').filter((link) =>
+    isFeatureLinkVisible(link, app),
+  ),
+)
 const canSave = computed(() => app.userStatus === 'ready' && app.user.is_staff && app.editMode)
 const sport = ref<number | null>(null)
 const form = reactive(emptyForm())

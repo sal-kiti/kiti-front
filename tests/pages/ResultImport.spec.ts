@@ -8,6 +8,8 @@ import { createMockRoute } from '../support/router'
 import { mountWithDefaults } from '../support/mount'
 import { resetStoreMock, setMockEditMode, setMockUser } from '../support/stores'
 import { authenticatedUser } from '../fixtures/users'
+import type { FeatureContribution } from '@/features/registry'
+import { siusImportFeature } from '@/features/siusImport'
 
 const route = reactive(createMockRoute({ params: { id: '1' } }))
 const mocks = vi.hoisted(() => ({
@@ -21,7 +23,10 @@ const mocks = vi.hoisted(() => ({
   updateResult: vi.fn(),
 }))
 
+const profile = vi.hoisted(() => ({ features: [] as FeatureContribution[] }))
+
 vi.mock('vue-router', () => ({ useRoute: () => route }))
+vi.mock('@/organization/active', () => ({ getActiveOrganizationProfile: () => profile }))
 vi.mock('@/services/kiti/competitions', () => ({
   getCompetition: mocks.getCompetition,
   getAllReferenceItems: mocks.getAllReferenceItems,
@@ -38,6 +43,8 @@ vi.mock('@/services/kiti/results', () => ({
 }))
 
 import ResultImport from '@/pages/ResultImport.vue'
+// Preloaded so that the SIUS format's on-demand parser is available within flushPromises.
+import '@/utils/siusImport'
 
 enableAutoUnmount(afterEach)
 
@@ -76,12 +83,30 @@ const athlete = {
   info: [],
 } as components['schemas']['AthleteLimited']
 
+async function importSiusFile(
+  wrapper: ReturnType<typeof mountPage>,
+  defaultCategory: string,
+  file = new File([',Rank,Bib No,Name,Nation,Total\n,1,123,Example Ada,ORG,90'], 'sius.csv', {
+    type: 'text/csv',
+  }),
+) {
+  const sius = wrapper
+    .findAllComponents({ name: 'QRadio' })
+    .find((radio) => radio.props('val') === 'sius')
+  await sius?.vm.$emit('update:modelValue', 'sius')
+  await wrapper.get('#import-default-category').setValue(defaultCategory)
+  await wrapper.findComponent({ name: 'QFile' }).vm.$emit('update:modelValue', file)
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
+}
+
 function mountPage() {
   return mountWithDefaults(ResultImport)
 }
 
 describe('ResultImport', () => {
   beforeEach(() => {
+    profile.features = [siusImportFeature]
     vi.resetAllMocks()
     resetStoreMock()
     route.params = { id: '1' }
@@ -500,19 +525,7 @@ describe('ResultImport', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const sius = wrapper
-      .findAllComponents({ name: 'QRadio' })
-      .find((radio) => radio.props('val') === 'sius')
-    await sius?.vm.$emit('update:modelValue', 'sius')
-    await wrapper.get('#sius-category').setValue('2')
-    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
-      'update:modelValue',
-      new File([',Rank,Bib No,Name,Nation,Total\n,1,123,Example Ada,ORG,90'], 'sius.csv', {
-        type: 'text/csv',
-      }),
-    )
-    await wrapper.get('form').trigger('submit')
-    await flushPromises()
+    await importSiusFile(wrapper, '2')
 
     expect(mocks.createImportedResult).toHaveBeenCalledWith(
       expect.objectContaining({ category: 2, athlete: 4 }),
@@ -529,19 +542,7 @@ describe('ResultImport', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    const sius = wrapper
-      .findAllComponents({ name: 'QRadio' })
-      .find((radio) => radio.props('val') === 'sius')
-    await sius?.vm.$emit('update:modelValue', 'sius')
-    await wrapper.get('#sius-category').setValue('5')
-    await wrapper.findComponent({ name: 'QFile' }).vm.$emit(
-      'update:modelValue',
-      new File([',Rank,Bib No,Name,Nation,Total\n,1,123,Example Ada,ORG,90'], 'sius.csv', {
-        type: 'text/csv',
-      }),
-    )
-    await wrapper.get('form').trigger('submit')
-    await flushPromises()
+    await importSiusFile(wrapper, '5')
 
     expect(mocks.createImportedResult).toHaveBeenCalledWith(
       expect.objectContaining({ category: 5, team: true, team_members: [] }),
@@ -630,6 +631,27 @@ describe('ResultImport', () => {
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toContain('result_import.invalid_file')
     expect(mocks.createImportedResult).not.toHaveBeenCalled()
+  })
+
+  it('rejects a SIUS import that is not a CSV file', async () => {
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    const wrapper = mountPage()
+    await flushPromises()
+    await importSiusFile(wrapper, '2', new File(['invalid'], 'results.xlsx'))
+    expect(wrapper.get('[role="alert"]').text()).toContain('sius.invalid_file')
+    expect(mocks.createImportedResult).not.toHaveBeenCalled()
+  })
+
+  it('offers only the spreadsheet import when no feature adds a format', async () => {
+    profile.features = []
+    setMockUser(authenticatedUser)
+    setMockEditMode(true)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.findAllComponents({ name: 'QRadio' })).toHaveLength(0)
+    expect(wrapper.find('#import-default-category').exists()).toBe(false)
   })
 
   it('allows retry after the competition reference data fails to load', async () => {

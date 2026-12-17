@@ -28,7 +28,16 @@ vi.mock('@/services/kiti/info', () => ({
   getCompetitionType: m.getCompetitionType,
 }))
 vi.mock('@/services/kiti/athletes', () => ({ getAthletes: m.getAthletes }))
-const { app } = vi.hoisted(() => ({ app: { isAuthenticated: false, isStaff: false } }))
+const { app } = vi.hoisted(() => ({
+  app: {
+    isAuthenticated: false,
+    isStaff: false,
+    userStatus: 'ready',
+    get user() {
+      return { is_authenticated: this.isAuthenticated, is_staff: this.isStaff }
+    },
+  },
+}))
 vi.mock('@/stores/app', () => ({ useAppStore: () => app }))
 import InfoIndex from '@/pages/InfoIndex.vue'
 import InfoSport from '@/pages/InfoSport.vue'
@@ -44,6 +53,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/athletes/:id', name: 'athlete-details', component: {} },
   { path: '/info/organizations', component: InfoOrganizations },
   { path: '/info/types/:id', name: 'info-competition-type', component: InfoCompetitionType },
+  { path: '/pelias/import', name: 'result-import-pelias', component: {} },
 ]
 
 async function mountPage(component: object, path: string) {

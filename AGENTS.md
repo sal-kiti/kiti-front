@@ -16,7 +16,7 @@
 ## Current Frontend
 
 - `src/router/routes.ts` defines the shared routes; `src/pages/` and `src/components/` contain their views. `src/layouts/MainLayout.vue` contains the shared navigation.
-- Organization profiles live in `src/organization/` (`profile.ts`, `homePages.ts`, `messages.ts`) and are selected at build time by `VITE_APP_ORGANIZATION_PROFILE`; an unset selector means SAL. Organization-specific features register their routes and links in `src/features/registry.ts`. Do not hard-code organization-specific behavior in shared pages.
+- Organization profiles live in `src/organization/profiles/` and are selected at build time by `VITE_APP_ORGANIZATION_PROFILE` (`src/organization/profileSelection.ts`); an unset selector means SAL, and only the selected profile is bundled. Organization-specific features are defined with `defineFeature` in `src/features/`, keep their translations in `src/i18n/features/`, and are enabled by listing them in a profile. Do not hard-code organization-specific behavior in shared pages or import profile-specific code from shared modules.
 - `src/services/kiti/events.ts` and `src/services/kiti/users.ts` contain existing API calls; `src/stores/app.ts` holds shared user and edit-mode state. Extend these rather than duplicating their responsibilities.
 - `src/boot/axios.ts` supplies the shared API client. `src/boot/auth.ts` loads the current user, and the login/logout pages redirect to the configured external authentication URL.
 - `src/i18n/` contains English and Finnish messages. `src/boot/i18n.ts` configures language selection.

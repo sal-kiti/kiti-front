@@ -1,24 +1,19 @@
 import type { RouteRecordRaw } from 'vue-router'
-import { organizationProfileResolution } from '@/organization/profile'
+import MainLayout from '@/layouts/MainLayout.vue'
+import { getActiveOrganizationProfile } from '@/organization/active'
 import { createHomePageRoute } from '@/organization/homePages'
 import { composeFeatureRoutes } from '@/features/registry'
 import { legacyRoutes } from './legacy'
 
-const homePageRoute = createHomePageRoute(
-  organizationProfileResolution.status === 'ready'
-    ? organizationProfileResolution.profile.homePageId
-    : 'default',
-)
-if (!homePageRoute) {
-  throw new Error('Configured home page has no registered route.')
-}
+const profile = getActiveOrganizationProfile()
 
 const coreRoutes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: () => import('@/layouts/MainLayout.vue'),
+    // Every page uses the layout, so it is part of the entry chunk instead of a later request.
+    component: MainLayout,
     children: [
-      homePageRoute,
+      createHomePageRoute(profile.homePage),
       {
         path: 'events',
         component: () => import('@/pages/EventList.vue'),
@@ -59,12 +54,6 @@ const coreRoutes: RouteRecordRaw[] = [
         name: 'result-import',
         component: () => import('@/pages/ResultImport.vue'),
         meta: { titleKey: 'result_import.title', requiresAuth: true },
-      },
-      {
-        path: 'pelias/import',
-        name: 'result-import-pelias',
-        component: () => import('@/pages/PeliasImport.vue'),
-        meta: { titleKey: 'pelias.title', requiresAuth: true },
       },
       {
         path: 'results/:id/edit',
@@ -174,9 +163,4 @@ const coreRoutes: RouteRecordRaw[] = [
   },
 ]
 
-const routes =
-  organizationProfileResolution.status === 'ready'
-    ? composeFeatureRoutes(coreRoutes, organizationProfileResolution.profile)
-    : coreRoutes
-
-export default routes
+export default composeFeatureRoutes(coreRoutes, profile)

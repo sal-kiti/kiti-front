@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import routes from '@/router/routes'
-import { resolveHomePageLoader } from '@/organization/homePages'
+import salProfile from '@/organization/profiles/sal'
+import MainLayout from '@/layouts/MainLayout.vue'
 import { installLegacyRouteCompatibility, legacyHashPath } from '@/router/legacy'
 
 vi.unmock('vue-i18n')
@@ -14,11 +15,17 @@ describe('application routes', () => {
     expect(router.resolve('/').meta.titleKey).toBe('home.title')
   })
 
-  it('uses the selected profile home page loader for the root route', () => {
+  it('uses the shared layout and the selected profile home page for the root route', () => {
     const rootRoute = routes.find((route) => route.path === '/')
     const homeRoute = rootRoute?.children?.find((route) => route.path === '')
 
-    expect(homeRoute?.component).toBe(resolveHomePageLoader('default'))
+    expect(rootRoute?.component).toBe(MainLayout)
+    expect(homeRoute?.component).toBe(salProfile.homePage)
+  })
+
+  it('leaves disabled profile features out of the routes', () => {
+    expect(router.resolve('/divari').meta.titleKey).toBe('error_404')
+    expect(router.resolve('/statistics/ranking').meta.titleKey).toBe('error_404')
   })
 
   it('resolves event routes and their accessible page titles under a public base path', () => {

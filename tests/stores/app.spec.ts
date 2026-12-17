@@ -61,4 +61,25 @@ describe('current user loading', () => {
     expect(store.user).toEqual(unauthenticatedUser)
     expect(store.userStatus).toBe('ready')
   })
+
+  it('settles after the latest lookup, including one started while waiting', async () => {
+    let resolveFirst!: (value: typeof authenticatedUser) => void
+    let resolveSecond!: (value: typeof unauthenticatedUser) => void
+    getCurrentUser
+      .mockReturnValueOnce(new Promise((resolve) => (resolveFirst = resolve)))
+      .mockReturnValueOnce(new Promise((resolve) => (resolveSecond = resolve)))
+    const store = useAppStore()
+    void store.loadUserInfo()
+    let settled = false
+    const waiting = store.whenUserSettled().then(() => (settled = true))
+
+    void store.loadUserInfo()
+    resolveFirst(authenticatedUser)
+    await Promise.resolve()
+    expect(settled).toBe(false)
+    resolveSecond(unauthenticatedUser)
+    await waiting
+    expect(store.userStatus).toBe('ready')
+    expect(store.user).toEqual(unauthenticatedUser)
+  })
 })
