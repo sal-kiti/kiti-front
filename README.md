@@ -44,8 +44,8 @@ Each profile is a module in `src/organization/profiles/`, registered in
 other profiles' home pages, logos, features and feature translations are not part of the build.
 Profiles provide branding, a home page, typed English and Finnish message overrides and their
 enabled features. Features (`src/features/`) contribute lazily loaded routes, links (statistics page, main menu,
-Info page), result import file formats and their own translations (`src/i18n/features/`). The enabled features' pages are downloaded after the first page
-has rendered, unless the browser asks to save data.
+Info page), result import file formats and their own translations (`src/i18n/features/`). The main menu's pages and the enabled features' pages are
+downloaded after the first page has rendered, unless the browser asks to save data.
 For controlled browser tests only, `npm run test:e2e:profile` enables a separate fixture profile in
 the development server. That profile is unavailable in production builds and must not be used for
 deployment.

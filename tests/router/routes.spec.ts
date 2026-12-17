@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import routes from '@/router/routes'
+import routes, { menuPages } from '@/router/routes'
 import salProfile from '@/organization/profiles/sal'
 import MainLayout from '@/layouts/MainLayout.vue'
 import { installLegacyRouteCompatibility, legacyHashPath } from '@/router/legacy'
@@ -21,6 +21,16 @@ describe('application routes', () => {
 
     expect(rootRoute?.component).toBe(MainLayout)
     expect(homeRoute?.component).toBe(salProfile.homePage)
+  })
+
+  it('uses the prefetchable menu page loaders for the main menu routes', () => {
+    const component = (path: string) => router.resolve(path).matched.at(-1)?.components?.default
+
+    expect(component('/events')).toBe(menuPages.events)
+    expect(component('/competitions')).toBe(menuPages.competitions)
+    expect(component('/statistics')).toBe(menuPages.statistics)
+    expect(component('/records')).toBe(menuPages.records)
+    expect(component('/athletes')).toBe(menuPages.athletes)
   })
 
   it('leaves disabled profile features out of the routes', () => {

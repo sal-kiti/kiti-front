@@ -3,9 +3,19 @@ import MainLayout from '@/layouts/MainLayout.vue'
 import { getActiveOrganizationProfile } from '@/organization/active'
 import { createHomePageRoute } from '@/organization/homePages'
 import { composeFeatureRoutes } from '@/features/registry'
+import type { PageLoader } from '@/features/prefetch'
 import { legacyRoutes } from './legacy'
 
 const profile = getActiveOrganizationProfile()
+
+/** The main menu's pages, which are prefetched once the first page has rendered. */
+export const menuPages = {
+  events: () => import('@/pages/EventList.vue'),
+  competitions: () => import('@/pages/CompetitionSearch.vue'),
+  statistics: () => import('@/pages/StatisticsSearch.vue'),
+  records: () => import('@/pages/RecordSearch.vue'),
+  athletes: () => import('@/pages/AthleteSearch.vue'),
+} satisfies Record<string, PageLoader>
 
 const coreRoutes: RouteRecordRaw[] = [
   {
@@ -16,7 +26,7 @@ const coreRoutes: RouteRecordRaw[] = [
       createHomePageRoute(profile.homePage),
       {
         path: 'events',
-        component: () => import('@/pages/EventList.vue'),
+        component: menuPages.events,
         meta: { titleKey: 'event.title', titleCount: 2 },
       },
       {
@@ -46,7 +56,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         path: 'competitions',
         name: 'competition-search',
-        component: () => import('@/pages/CompetitionSearch.vue'),
+        component: menuPages.competitions,
         meta: { titleKey: 'competition.title', titleCount: 2 },
       },
       {
@@ -76,7 +86,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         path: 'statistics',
         name: 'statistics',
-        component: () => import('@/pages/StatisticsSearch.vue'),
+        component: menuPages.statistics,
         meta: { titleKey: 'statistics' },
       },
       {
@@ -88,7 +98,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         path: 'records',
         name: 'record-search',
-        component: () => import('@/pages/RecordSearch.vue'),
+        component: menuPages.records,
         meta: { titleKey: 'record', titleCount: 2 },
       },
       {
@@ -136,7 +146,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         path: 'athletes',
         name: 'athlete-search',
-        component: () => import('@/pages/AthleteSearch.vue'),
+        component: menuPages.athletes,
         meta: { titleKey: 'athlete', titleCount: 2 },
       },
       {

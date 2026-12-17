@@ -33,7 +33,9 @@ export function prefetchableFeatureRoutes(
     .filter((route) => isAuthenticated || route.meta.requiresAuth !== true)
 }
 
-/** Downloads route components in advance; a failure is left for navigation to report. */
-export async function prefetchRouteComponents(routes: readonly FeatureRoute[]): Promise<void> {
-  await Promise.allSettled(routes.map((route) => route.component()))
+export type PageLoader = FeatureRoute['component']
+
+/** Downloads pages in advance; a failure is left for navigation to report. */
+export async function prefetchPages(pages: readonly PageLoader[]): Promise<void> {
+  await Promise.allSettled(pages.map((load) => load()))
 }
