@@ -9,7 +9,13 @@ describe('Main Layout', () => {
   })
 
   it('displays the logo', () => {
-    cy.get('img.logo-img').should('be.visible').and('have.attr', 'src').and('include', 'logo.png')
+    // Production builds add a content hash to the file name, so check the loaded image instead.
+    cy.get('img.logo-img')
+      .should('be.visible')
+      .and('have.attr', 'alt', 'Finnish Shooting Sport Federation')
+      .and(($img) => {
+        expect(($img[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(0)
+      })
   })
 
   it('displays the app title', () => {
