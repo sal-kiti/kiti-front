@@ -111,7 +111,9 @@ describe('AthleteImport', () => {
       .findAll('button')
       .find((b) => b.text() === 'athlete_import.report')!
       .trigger('click')
-    expect(m.writeFile).toHaveBeenCalledWith(expect.anything(), 'debug.xlsx')
+    await vi.waitFor(() =>
+      expect(m.writeFile).toHaveBeenCalledWith(expect.anything(), 'debug.xlsx'),
+    )
   })
 
   it('uses a labelled semantic section for the horizontally scrollable results', async () => {

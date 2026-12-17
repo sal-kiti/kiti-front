@@ -1,4 +1,5 @@
-import { cellValue, readFirstSheetRows, type ResultImportRow } from '@/utils/resultImport'
+import { cellValue, type ResultImportRow } from '@/utils/resultImport'
+import { readFirstSheetRows } from '@/utils/spreadsheet'
 
 const siusHeaders: Record<string, string[]> = {
   rank: ['Rank', 'Sija'],

@@ -43,7 +43,9 @@ vi.mock('@/services/kiti/results', () => ({
 }))
 
 import ResultImport from '@/pages/ResultImport.vue'
-// Preloaded so that the SIUS format's on-demand parser is available within flushPromises.
+// Preloaded so that the on-demand spreadsheet library and SIUS parser are available within
+// flushPromises.
+import 'xlsx'
 import '@/utils/siusImport'
 
 enableAutoUnmount(afterEach)
