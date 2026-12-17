@@ -60,11 +60,7 @@
                     scope="col"
                     :class="columnClass(column)"
                     :aria-sort="
-                      sortState(group.name, block.id, block.sortKey).key === column.name
-                        ? sortState(group.name, block.id, block.sortKey).descending
-                          ? 'descending'
-                          : 'ascending'
-                        : 'none'
+                      columnSort(sortState(group.name, block.id, block.sortKey), column.name)
                     "
                   >
                     <button
@@ -75,11 +71,9 @@
                       {{ columnLabel(column) }}
                       <q-icon
                         :name="
-                          sortState(group.name, block.id, block.sortKey).key === column.name
-                            ? sortState(group.name, block.id, block.sortKey).descending
-                              ? 'arrow_downward'
-                              : 'arrow_upward'
-                            : 'unfold_more'
+                          sortIcon(
+                            columnSort(sortState(group.name, block.id, block.sortKey), column.name),
+                          )
                         "
                         aria-hidden="true"
                       />
@@ -224,6 +218,7 @@
 </template>
 
 <script setup lang="ts">
+import { sortIcon, type SortDirection } from '@/utils/sortIcons'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -420,6 +415,11 @@ const sortStates = ref<Record<string, SortState>>({})
 
 function sortKey(groupName: string, blockId: number) {
   return `${groupName}:${blockId}`
+}
+
+function columnSort(state: SortState, columnName: string): SortDirection {
+  if (state.key !== columnName) return 'none'
+  return state.descending ? 'descending' : 'ascending'
 }
 
 function sortState(groupName: string, blockId: number, defaultKey: string): SortState {

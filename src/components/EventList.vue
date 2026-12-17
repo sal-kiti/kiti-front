@@ -96,7 +96,7 @@
         :aria-label="$t('search')"
       >
         <template #append>
-          <q-icon name="search" />
+          <q-icon :name="matSearch" />
         </template>
       </q-input>
     </template>
@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { matSearch } from '@quasar/extras/material-icons'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'

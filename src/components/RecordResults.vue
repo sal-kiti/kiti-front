@@ -35,25 +35,25 @@
               <th scope="col" :aria-sort="sortAria('category')">
                 <button type="button" class="sort-button" @click="sortBy('category')">
                   {{ $t('stats.category') }}
-                  <q-icon :name="sortIcon('category')" aria-hidden="true" />
+                  <q-icon :name="sortIcon(sortAria('category'))" aria-hidden="true" />
                 </button>
               </th>
               <th scope="col" :aria-sort="sortAria('result')">
                 <button type="button" class="sort-button" @click="sortBy('result')">
                   {{ $t('stats.result') }}
-                  <q-icon :name="sortIcon('result')" aria-hidden="true" />
+                  <q-icon :name="sortIcon(sortAria('result'))" aria-hidden="true" />
                 </button>
               </th>
               <th scope="col" :aria-sort="sortAria('approved')">
                 <button type="button" class="sort-button" @click="sortBy('approved')">
                   {{ $t('record_page.status') }}
-                  <q-icon :name="sortIcon('approved')" aria-hidden="true" />
+                  <q-icon :name="sortIcon(sortAria('approved'))" aria-hidden="true" />
                 </button>
               </th>
               <th v-if="!query.level" scope="col" :aria-sort="sortAria('level')">
                 <button type="button" class="sort-button" @click="sortBy('level')">
                   {{ $t('record_page.level') }}
-                  <q-icon :name="sortIcon('level')" aria-hidden="true" />
+                  <q-icon :name="sortIcon(sortAria('level'))" aria-hidden="true" />
                 </button>
               </th>
               <th scope="col">{{ $t('stats.athlete') }}</th>
@@ -62,7 +62,7 @@
               <th scope="col" class="gt-md" :aria-sort="sortAria('date')">
                 <button type="button" class="sort-button" @click="sortBy('date')">
                   {{ $t('date') }}
-                  <q-icon :name="sortIcon('date')" aria-hidden="true" />
+                  <q-icon :name="sortIcon(sortAria('date'))" aria-hidden="true" />
                 </button>
               </th>
             </tr>
@@ -223,6 +223,7 @@
 </template>
 
 <script setup lang="ts">
+import { sortIcon, type SortDirection } from '@/utils/sortIcons'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -273,13 +274,8 @@ function sortBy(key: SortKey) {
   sortDirection.value = 'ascending'
 }
 
-function sortAria(key: SortKey) {
+function sortAria(key: SortKey): SortDirection {
   return sortKey.value === key ? sortDirection.value : 'none'
-}
-
-function sortIcon(key: SortKey) {
-  if (sortKey.value !== key) return 'unfold_more'
-  return sortDirection.value === 'ascending' ? 'arrow_upward' : 'arrow_downward'
 }
 
 function textSortValue(row: RecordRow, key: Exclude<SortKey, 'approved' | 'result'>) {

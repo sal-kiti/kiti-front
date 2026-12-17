@@ -86,17 +86,17 @@
         <q-space />
         <q-toggle
           v-model="isDark"
-          checked-icon="dark_mode"
+          :checked-icon="matDarkMode"
           color="yellow"
-          unchecked-icon="light_mode"
+          :unchecked-icon="matLightMode"
           :aria-label="$t('dark_mode')"
         />
         <q-toggle
           v-if="app.userStatus === 'ready' && app.user.is_authenticated"
           v-model="app.editMode"
-          checked-icon="edit"
+          :checked-icon="matEdit"
           color="green"
-          unchecked-icon="edit_off"
+          :unchecked-icon="matEditOff"
           :aria-label="$t('edit_mode')"
         />
         <LanguageSwitcher custom-class="gt-xs" />
@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { matDarkMode, matEdit, matEditOff, matLightMode } from '@quasar/extras/material-icons'
 import { computed, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'

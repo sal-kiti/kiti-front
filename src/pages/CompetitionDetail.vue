@@ -110,8 +110,8 @@
                 v-if="canEditStatus"
                 :model-value="competition.locked"
                 :disable="saving"
-                checked-icon="lock"
-                unchecked-icon="lock_open"
+                :checked-icon="matLock"
+                :unchecked-icon="matLockOpen"
                 color="black"
                 :aria-label="$t('locked')"
                 @update:model-value="updateStatus('locked', $event)"
@@ -126,8 +126,8 @@
                 v-if="canEditStatus"
                 :model-value="competition.approved"
                 :disable="saving"
-                checked-icon="check"
-                unchecked-icon="clear"
+                :checked-icon="matCheck"
+                :unchecked-icon="matClear"
                 color="green"
                 :aria-label="$t('approved')"
                 @update:model-value="updateStatus('approved', $event)"
@@ -142,8 +142,8 @@
                 v-if="canEditStatus"
                 :model-value="competition.public"
                 :disable="saving"
-                checked-icon="visibility"
-                unchecked-icon="clear"
+                :checked-icon="matVisibility"
+                :unchecked-icon="matClear"
                 color="green"
                 :aria-label="$t('published')"
                 @update:model-value="updateStatus('public', $event)"
@@ -161,8 +161,8 @@
               v-if="canEditStatus"
               :model-value="competition.trial"
               :disable="saving"
-              checked-icon="check"
-              unchecked-icon="clear"
+              :checked-icon="matCheck"
+              :unchecked-icon="matClear"
               color="green"
               :aria-label="$t('competition.trial')"
               @update:model-value="updateStatus('trial', $event)"
@@ -186,6 +186,13 @@
 </template>
 
 <script setup lang="ts">
+import {
+  matCheck,
+  matClear,
+  matLock,
+  matLockOpen,
+  matVisibility,
+} from '@quasar/extras/material-icons'
 import axios from 'axios'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
