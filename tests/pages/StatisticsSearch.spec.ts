@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
+import type { FeatureContribution } from '@/features/registry'
+import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
+import { sjalRankingFeature } from '@/features/sjalRanking'
 
 const m = vi.hoisted(() => ({
   getSports: vi.fn(),
@@ -27,11 +30,11 @@ vi.mock('@/components/StatisticsLinkSave.vue', () => ({
   default: { template: '<div class="save-link" />' },
 }))
 const { app, activeProfile } = vi.hoisted(() => ({
-  app: { userStatus: 'ready', user: { is_staff: false }, editMode: false },
-  activeProfile: { enabledFeatureIds: ['pohjolan-malja'] },
+  app: { userStatus: 'ready', user: { is_authenticated: true, is_staff: false }, editMode: false },
+  activeProfile: { features: [] as FeatureContribution[] },
 }))
 vi.mock('@/stores/app', () => ({ useAppStore: () => app }))
-vi.mock('@/organization/profile', () => ({ getActiveOrganizationProfile: () => activeProfile }))
+vi.mock('@/organization/active', () => ({ getActiveOrganizationProfile: () => activeProfile }))
 import StatisticsSearch from '@/pages/StatisticsSearch.vue'
 
 async function mountPage(path: string) {
@@ -57,7 +60,7 @@ describe('StatisticsSearch', () => {
     app.userStatus = 'ready'
     app.user.is_staff = false
     app.editMode = false
-    activeProfile.enabledFeatureIds = ['pohjolan-malja']
+    activeProfile.features = [pohjolanMaljaFeature]
     mockLocale.value = 'en'
     m.getSports.mockResolvedValue([
       { id: 1, name: 'Rifle' },
@@ -85,7 +88,7 @@ describe('StatisticsSearch', () => {
   })
 
   it('shows public SJAL ranking while user status is still loading', async () => {
-    activeProfile.enabledFeatureIds = ['sjal-ranking']
+    activeProfile.features = [sjalRankingFeature]
     app.userStatus = 'loading'
     const { wrapper } = await mountPage('/statistics')
     expect(wrapper.find('a[href="/statistics/ranking"]').exists()).toBe(true)
@@ -102,7 +105,7 @@ describe('StatisticsSearch', () => {
   )
 
   it('does not show feature links disabled by the organization profile', async () => {
-    activeProfile.enabledFeatureIds = []
+    activeProfile.features = []
     app.user.is_staff = true
     const { wrapper } = await mountPage('/statistics')
 

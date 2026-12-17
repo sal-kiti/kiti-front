@@ -44,17 +44,23 @@
             :disable="importing"
           />
           <div
-            v-if="!sourceRows"
+            v-if="!sourceRows && importFormats.length"
             class="file-types"
             role="radiogroup"
             :aria-label="$t('result_import.file_type')"
           >
             <q-radio v-model="fileType" val="excel" :label="$t('result_import.excel_csv')" />
-            <q-radio v-model="fileType" val="sius" label="SIUS CSV" />
+            <q-radio
+              v-for="format in importFormats"
+              :key="format.id"
+              v-model="fileType"
+              :val="format.id"
+              :label="$t(format.labelKey)"
+            />
           </div>
-          <label v-if="fileType === 'sius'" for="sius-category">
+          <label v-if="selectedFormat?.requiresDefaultCategory" for="import-default-category">
             {{ $t('result_import.default_category') }}
-            <select id="sius-category" v-model="defaultCategory" :disabled="importing">
+            <select id="import-default-category" v-model="defaultCategory" :disabled="importing">
               <option value="">{{ $t('result_import.select_category') }}</option>
               <option v-for="category in categories" :key="category.id" :value="category.id">
                 {{ category.abbreviation }}
@@ -72,7 +78,9 @@
             color="primary"
             :label="$t('result_import.submit')"
             :disable="
-              importing || (!sourceRows && (!file || (fileType === 'sius' && !defaultCategory)))
+              importing ||
+              (!sourceRows &&
+                (!file || (selectedFormat?.requiresDefaultCategory && !defaultCategory)))
             "
           />
         </form>
@@ -243,7 +251,9 @@ import {
 } from '@/services/kiti/results'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
-import { readSiusFile, readSpreadsheetFile, type ResultImportRow } from '@/utils/resultImport'
+import { readSpreadsheetFile, type ResultImportRow } from '@/utils/resultImport'
+import { getResultImportFormats } from '@/features/registry'
+import { getActiveOrganizationProfile } from '@/organization/active'
 
 type Competition = Awaited<ReturnType<typeof getCompetition>>
 type Category = components['schemas']['Category']
@@ -282,7 +292,10 @@ const organizations = ref<Organization[]>([])
 const resultTypes = ref<CompetitionResultType[]>([])
 const existingResults = ref<ExistingResult[]>([])
 const file = ref<File | null>(null)
-const fileType = ref<'excel' | 'sius'>('excel')
+/** Formats the organization's features add to the default spreadsheet import. */
+const importFormats = getResultImportFormats(getActiveOrganizationProfile())
+const fileType = ref('excel')
+const selectedFormat = computed(() => importFormats.find((format) => format.id === fileType.value))
 const defaultCategory = ref<number | ''>('')
 const dryRun = ref(props.sourceDryRun ?? false)
 const publish = ref(false)
@@ -815,7 +828,7 @@ async function buildResult(line: ImportLine, request: number): Promise<ResultImp
   let team = isTeamLine(line)
   const selectedCategory = importCategory(line, team)
   if (!selectedCategory) return null
-  if (!line.data.category && fileType.value === 'sius') {
+  if (!line.data.category && selectedFormat.value?.requiresDefaultCategory) {
     team = Boolean(selectedCategory.team)
   }
   const payload = createResultPayload(currentCompetition.id, selectedCategory.id, team)
@@ -829,7 +842,7 @@ async function buildResult(line: ImportLine, request: number): Promise<ResultImp
 }
 
 function findCategory(categoryName: string | undefined, weaponType: string | undefined) {
-  if (!categoryName && fileType.value === 'sius' && defaultCategory.value) {
+  if (!categoryName && selectedFormat.value?.requiresDefaultCategory && defaultCategory.value) {
     return categories.value.filter((item) => item.id === defaultCategory.value)
   }
   if (!categoryName) return []
@@ -911,16 +924,13 @@ async function readImportRows() {
   const selectedFile = file.value
   if (!selectedFile) return
   const filename = selectedFile.name.toLowerCase()
-  const validFile =
-    fileType.value === 'sius'
-      ? filename.endsWith('.csv')
-      : ['.csv', '.xls', '.xlsx', '.ods'].some((extension) => filename.endsWith(extension))
-  if (!validFile) {
-    fileError.value =
-      fileType.value === 'sius' ? 'result_import.invalid_sius_file' : 'result_import.invalid_file'
+  const format = selectedFormat.value
+  const extensions = format?.extensions ?? ['.csv', '.xls', '.xlsx', '.ods']
+  if (!extensions.some((extension) => filename.endsWith(extension))) {
+    fileError.value = format?.invalidFileKey ?? 'result_import.invalid_file'
     return
   }
-  if (fileType.value === 'sius') return readSiusFile(selectedFile)
+  if (format) return format.read(selectedFile)
   return readSpreadsheetFile(
     selectedFile,
     resultTypes.value.map((type) => type.abbreviation),

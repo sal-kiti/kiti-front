@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as XLSX from 'xlsx'
-import {
-  parseSiusRows,
-  parseSpreadsheetRows,
-  readSiusFile,
-  readSpreadsheetFile,
-} from '@/utils/resultImport'
+import { parseSpreadsheetRows, readSpreadsheetFile } from '@/utils/resultImport'
+import { parseSiusRows, readSiusFile } from '@/utils/siusImport'
 
 describe('result import parsers', () => {
   it('normalizes spreadsheet headers and maps dynamic result types', () => {

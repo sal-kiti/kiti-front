@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { createProfileMessages } from '@/organization/messages'
-import { salProfile, type OrganizationProfile } from '@/organization/profile'
+import type { OrganizationProfile } from '@/organization/profile'
+import salProfile from '@/organization/profiles/sal'
+import sjalProfile from '@/organization/profiles/sjal'
+import { buildFeature, buildProfile } from '../fixtures/features'
 import baseMessages from '@/i18n'
 
 function profileWithOverrides(
   translationOverrides: OrganizationProfile['translationOverrides'],
 ): OrganizationProfile {
-  return {
-    ...salProfile,
-    translationOverrides,
-  }
+  return buildProfile({ translationOverrides })
 }
 
 describe('profile translation overrides', () => {
-  it('keeps SAL messages unchanged by default', () => {
-    expect(createProfileMessages(salProfile)).toEqual(baseMessages)
+  it('keeps the shared messages unchanged without features or overrides', () => {
+    expect(createProfileMessages(buildProfile({ features: [] }))).toEqual(baseMessages)
   })
 
   it('deeply overrides selected strings while preserving other messages', () => {
@@ -41,5 +41,34 @@ describe('profile translation overrides', () => {
     expect(customized.en.home.heading).toBe('Customized')
     expect(unchanged.en.home.heading).toBe(baseMessages.en.home.heading)
     expect(baseMessages.en.home.heading).not.toBe('Customized')
+  })
+
+  it('adds the translations of enabled features only', () => {
+    const sal = createProfileMessages(salProfile) as Record<string, Record<string, unknown>>
+    const sjal = createProfileMessages(sjalProfile) as Record<string, Record<string, unknown>>
+
+    expect(sal.en).toHaveProperty('pelias.title')
+    expect(sal.fi).toHaveProperty('sius.invalid_file')
+    expect(sjal.en).not.toHaveProperty('pelias')
+    expect(sjal.en).not.toHaveProperty('sius')
+    expect(sal.en).not.toHaveProperty('divari')
+    expect(sal.fi).not.toHaveProperty('sjal')
+    expect(sjal.en).toHaveProperty('divari.title', 'Divari')
+    expect(sjal.fi).toHaveProperty('sjal.ranking')
+    expect(sjal.fi).toHaveProperty('app_title', 'Tilasto')
+  })
+
+  it('rejects a feature translation namespace that replaces a shared one', () => {
+    const feature = buildFeature({ messages: { en: { home: {} }, fi: {} } })
+
+    expect(() => createProfileMessages(buildProfile({ features: [feature] }))).toThrow(
+      'Feature "fixture" redefines the translation "home".',
+    )
+  })
+
+  it('rejects an override that changes the type of a message', () => {
+    const profile = profileWithOverrides({ en: { home: 'not a section' } as never })
+
+    expect(() => createProfileMessages(profile)).toThrow('Invalid translation override at "home".')
   })
 })

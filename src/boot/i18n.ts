@@ -3,11 +3,8 @@ import { createI18n } from 'vue-i18n'
 import { Lang } from 'quasar'
 
 import type baseMessages from '@/i18n'
-import {
-  organizationProfileResolution,
-  salProfile,
-  type MessageSchema,
-} from '@/organization/profile'
+import type { MessageSchema } from '@/organization/profile'
+import { getActiveOrganizationProfile } from '@/organization/active'
 import { createProfileMessages } from '@/organization/messages'
 
 export type MessageLanguages = keyof typeof baseMessages
@@ -15,11 +12,7 @@ export type MessageLanguages = keyof typeof baseMessages
 import langEn from 'quasar/lang/en-GB'
 import langFi from 'quasar/lang/fi'
 
-const messages = createProfileMessages(
-  organizationProfileResolution.status === 'ready'
-    ? organizationProfileResolution.profile
-    : salProfile,
-)
+const messages = createProfileMessages(getActiveOrganizationProfile())
 
 // See https://vue-i18n.intlify.dev/guide/advanced/typescript.html#global-resource-schema-type-definition
 /* eslint-disable @typescript-eslint/no-empty-object-type */

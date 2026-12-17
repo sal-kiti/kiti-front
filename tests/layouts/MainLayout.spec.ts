@@ -5,6 +5,8 @@ import { buildGuestUser, buildUser } from '../fixtures/builders'
 import type { UserInfo } from '@/stores/app'
 import { mountWithDefaults } from '../support/mount'
 import { languageSwitcherStub, routerLinkStub, routerViewStub } from '../support/quasar-stubs'
+import type { FeatureContribution } from '@/features/registry'
+import { divariFeature } from '@/features/divari'
 
 const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore, mockOrganizationProfile } =
   vi.hoisted(() => ({
@@ -12,6 +14,7 @@ const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore, mockOrganizat
     mockCookiesGet: vi.fn(),
     mockCookiesSet: vi.fn(),
     mockOrganizationProfile: {
+      features: [] as FeatureContribution[],
       branding: {
         nameKey: 'federation_name',
         logo: '/assets/logo.png' as string | null,
@@ -58,7 +61,7 @@ vi.mock('../../src/stores/app', () => ({
   useAppStore: () => mockAppStore,
 }))
 
-vi.mock('@/organization/profile', () => ({
+vi.mock('@/organization/active', () => ({
   getActiveOrganizationProfile: () => mockOrganizationProfile,
 }))
 
@@ -98,6 +101,7 @@ describe('MainLayout.vue', () => {
       logoAltTextKey: 'federation_name',
       destination: 'https://www.ampumaurheiluliitto.fi/',
     }
+    mockOrganizationProfile.features = []
     mockCookiesGet.mockReturnValue(undefined)
     mockAppStore.user = buildGuestUser()
     mockAppStore.editMode = false
@@ -141,6 +145,13 @@ describe('MainLayout.vue', () => {
 
     expect(wrapper.get('.header-logo').text()).toBe('federation_name')
     expect(wrapper.find('a[href="https://example.test/"]').exists()).toBe(false)
+  })
+
+  it('adds the navigation links of enabled features', () => {
+    mockOrganizationProfile.features = [divariFeature]
+    const wrapper = mountComponent()
+
+    expect(wrapper.text()).toContain('divari.title')
   })
 
   it('renders all main navigation labels', () => {

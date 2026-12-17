@@ -37,20 +37,34 @@ export const useAppStore = defineStore('app', () => {
     user.value = info
   }
 
+  let pendingUserLoad: Promise<void> = Promise.resolve()
+
   /** Resets to an anonymous user on failure and records the error in userStatus. */
-  async function loadUserInfo(preserveReady = false) {
+  function loadUserInfo(preserveReady = false): Promise<void> {
     const request = ++latestUserRequest
     if (!preserveReady || userStatus.value !== 'ready') userStatus.value = 'loading'
-    try {
-      const data = await getCurrentUser()
-      if (request !== latestUserRequest) return
-      setUserInfo(data)
-      userStatus.value = 'ready'
-    } catch (error) {
-      if (request !== latestUserRequest) return
-      setUserInfo(anonymousUser())
-      userStatus.value = 'error'
-      console.error('Failed to load current user:', error)
+    pendingUserLoad = getCurrentUser().then(
+      (data) => {
+        if (request !== latestUserRequest) return
+        setUserInfo(data)
+        userStatus.value = 'ready'
+      },
+      (error: unknown) => {
+        if (request !== latestUserRequest) return
+        setUserInfo(anonymousUser())
+        userStatus.value = 'error'
+        console.error('Failed to load current user:', error)
+      },
+    )
+    return pendingUserLoad
+  }
+
+  /** Resolves once the latest user lookup, including one started while waiting, has finished. */
+  async function whenUserSettled(): Promise<void> {
+    let settled: Promise<void> | undefined
+    while (settled !== pendingUserLoad) {
+      settled = pendingUserLoad
+      await settled
     }
   }
 
@@ -62,5 +76,6 @@ export const useAppStore = defineStore('app', () => {
     isStaff,
     setUserInfo,
     loadUserInfo,
+    whenUserSettled,
   }
 })

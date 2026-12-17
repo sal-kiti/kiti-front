@@ -1,68 +1,113 @@
-import type { RouteRecordRaw } from 'vue-router'
-import type { OrganizationProfile } from '@/organization/profile'
-import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
-import { divariFeature } from '@/features/divari'
-import { sjalRankingFeature } from '@/features/sjalRanking'
+import type { Component } from 'vue'
+import type { RouteMeta, RouteRecordRaw } from 'vue-router'
+import type { MessageLanguages, OrganizationProfile } from '@/organization/profile'
 
-export type StatisticsFeatureLink = Readonly<{
+import type { ResultImportRow } from '@/utils/resultImport'
+
+/** Who sees a link; visibility is not authorization, which the backend enforces. */
+export type FeatureLinkVisibility = 'public' | 'authenticated' | 'staff'
+
+export type FeatureLink = Readonly<{
   routeName: string
   titleKey: string
-  visibility: 'staff' | 'public'
+  visibility: FeatureLinkVisibility
 }>
 
-export type NavigationFeatureLink = Readonly<{
-  routeName: string
-  titleKey: string
-  visibility: 'public'
+export type InfoFeatureLink = FeatureLink & Readonly<{ descriptionKey: string; linkKey: string }>
+
+/** Where a feature can place a link: the statistics page, the main menu or the Info page. */
+type FeatureLinks = Readonly<{
+  statisticsLink: FeatureLink
+  navigationLink: FeatureLink
+  infoLink: InfoFeatureLink
 }>
+export type FeatureLinkSlot = keyof FeatureLinks
+
+/** An additional file format offered on the competition result import page. */
+export type ResultImportFormat = Readonly<{
+  id: string
+  labelKey: string
+  extensions: readonly string[]
+  invalidFileKey: string
+  requiresDefaultCategory: boolean
+  read: (file: File) => Promise<ResultImportRow[]>
+}>
+
+/** A lazily loaded feature page, so that it can be prefetched without being rendered. */
+export type FeatureRoute = Readonly<{
+  path: string
+  name: string
+  component: () => Promise<{ default: Component }>
+  meta: RouteMeta
+}>
+
+/** Top-level translation namespaces the feature adds to the shared messages. */
+export type FeatureMessages = Readonly<Record<MessageLanguages, Readonly<Record<string, unknown>>>>
 
 export type FeatureContribution = Readonly<{
   id: string
-  routes: readonly RouteRecordRaw[]
-  statisticsLink?: StatisticsFeatureLink
-  navigationLink?: NavigationFeatureLink
-}>
+  routes: readonly FeatureRoute[]
+  messages?: FeatureMessages
+  resultImportFormats?: readonly ResultImportFormat[]
+}> &
+  Partial<FeatureLinks>
 
-export const featureRegistry: Readonly<Record<string, FeatureContribution>> = Object.freeze({
-  'pohjolan-malja': pohjolanMaljaFeature,
-  divari: divariFeature,
-  'sjal-ranking': sjalRankingFeature,
-})
+const linkSlots: readonly FeatureLinkSlot[] = ['statisticsLink', 'navigationLink', 'infoLink']
 
-export function getEnabledFeatures(
-  profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
-  registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
-): readonly FeatureContribution[] {
-  return (profile.enabledFeatureIds ?? []).map((featureId) => {
-    const feature = registry[featureId]
-    if (!feature) throw new Error(`Unknown organization feature "${featureId}".`)
-    return feature
+/** Freezes a feature contribution, its routes, links and import formats. */
+export function defineFeature(feature: FeatureContribution): FeatureContribution {
+  const links = Object.fromEntries(
+    linkSlots.flatMap((slot) => {
+      const link = feature[slot]
+      return link ? [[slot, Object.freeze({ ...link })]] : []
+    }),
+  )
+  return Object.freeze({
+    ...feature,
+    ...links,
+    routes: Object.freeze(feature.routes.map((route) => Object.freeze({ ...route }))),
+    ...(feature.resultImportFormats && {
+      resultImportFormats: Object.freeze(
+        feature.resultImportFormats.map((format) => Object.freeze({ ...format })),
+      ),
+    }),
   })
 }
 
 export function getEnabledFeatureRoutes(
-  profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
-  registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
+  profile: Pick<OrganizationProfile, 'features'>,
 ): RouteRecordRaw[] {
-  return getEnabledFeatures(profile, registry).flatMap((feature) => [...feature.routes])
+  return profile.features.flatMap((feature) => [...feature.routes])
 }
 
-export function getStatisticsFeatureLinks(
-  profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
-  registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
-): readonly StatisticsFeatureLink[] {
-  return getEnabledFeatures(profile, registry).flatMap((feature) =>
-    feature.statisticsLink ? [feature.statisticsLink] : [],
-  )
+/** The links that the profile's features place in one slot, in feature order. */
+export function getFeatureLinks<Slot extends FeatureLinkSlot>(
+  profile: Pick<OrganizationProfile, 'features'>,
+  slot: Slot,
+): FeatureLinks[Slot][] {
+  return profile.features.flatMap((feature) => {
+    const link = (feature as Partial<FeatureLinks>)[slot]
+    return link ? [link] : []
+  })
 }
 
-export function getNavigationFeatureLinks(
-  profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
-  registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
-): readonly NavigationFeatureLink[] {
-  return getEnabledFeatures(profile, registry).flatMap((feature) =>
-    feature.navigationLink ? [feature.navigationLink] : [],
-  )
+/** Whether to show a link to the current user, who counts as anonymous until loaded. */
+export function isFeatureLinkVisible(
+  link: FeatureLink,
+  app: Readonly<{
+    userStatus: string
+    user: Readonly<{ is_authenticated?: boolean; is_staff?: boolean }>
+  }>,
+): boolean {
+  if (link.visibility === 'public') return true
+  if (app.userStatus !== 'ready' || app.user.is_authenticated !== true) return false
+  return link.visibility === 'authenticated' || app.user.is_staff === true
+}
+
+export function getResultImportFormats(
+  profile: Pick<OrganizationProfile, 'features'>,
+): ResultImportFormat[] {
+  return profile.features.flatMap((feature) => [...(feature.resultImportFormats ?? [])])
 }
 
 function collectRoutes(
@@ -85,10 +130,9 @@ function collectRoutes(
 
 export function composeFeatureRoutes(
   routes: RouteRecordRaw[],
-  profile: Pick<OrganizationProfile, 'enabledFeatureIds'>,
-  registry: Readonly<Record<string, FeatureContribution>> = featureRegistry,
+  profile: Pick<OrganizationProfile, 'features'>,
 ): RouteRecordRaw[] {
-  const featureRoutes = getEnabledFeatureRoutes(profile, registry)
+  const featureRoutes = getEnabledFeatureRoutes(profile)
   const rootIndex = routes.findIndex((route) => route.path === '/' && route.children)
   if (rootIndex === -1) throw new Error('Cannot register features without a root route.')
 

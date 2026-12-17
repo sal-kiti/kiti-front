@@ -1,10 +1,26 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import en from '@/i18n/en'
-import fi from '@/i18n/fi'
+import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
+import { divariFeature } from '@/features/divari'
+import { sjalRankingFeature } from '@/features/sjalRanking'
+import { peliasFeature } from '@/features/pelias'
+import { siusImportFeature } from '@/features/siusImport'
+import { createProfileMessages } from '@/organization/messages'
+import { buildProfile } from '../fixtures/features'
 
-const locales = { en, fi }
+// Every feature enabled, so that feature pages are checked against their own translations.
+const locales = createProfileMessages(
+  buildProfile({
+    features: [
+      pohjolanMaljaFeature,
+      divariFeature,
+      sjalRankingFeature,
+      peliasFeature,
+      siusImportFeature,
+    ],
+  }),
+)
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
