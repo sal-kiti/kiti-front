@@ -116,8 +116,12 @@ describe('organization profiles', () => {
     expect(isSectionEnabled(sjalProfile, 'records')).toBe(false)
   })
 
-  it('defines SJAL with Divari, rankings and its own wording', () => {
-    expect(sjalProfile.features.map((feature) => feature.id)).toEqual(['divari', 'sjal-ranking'])
+  it('defines SJAL with Divari, rankings, division statistics and its own wording', () => {
+    expect(sjalProfile.features.map((feature) => feature.id)).toEqual([
+      'divari',
+      'sjal-ranking',
+      'statistics-divisions',
+    ])
     expect(sjalProfile).toMatchObject({
       id: 'sjal',
       branding: { destination: 'https://www.sjal.fi/' },

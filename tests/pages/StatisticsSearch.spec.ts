@@ -6,11 +6,13 @@ import { mockLocale } from '../support/i18n'
 import type { FeatureContribution } from '@/features/registry'
 import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
 import { sjalRankingFeature } from '@/features/sjalRanking'
+import { statisticsDivisionsFeature } from '@/features/statisticsDivisions'
 
 const m = vi.hoisted(() => ({
   getSports: vi.fn(),
   getCompetitionLevels: vi.fn(),
   getCategories: vi.fn(),
+  getDivisions: vi.fn(),
   getOrganizations: vi.fn(),
   getStatisticsCompetitionTypes: vi.fn(),
 }))
@@ -20,6 +22,7 @@ vi.mock('@/services/kiti/competitions', () => ({
 }))
 vi.mock('@/services/kiti/statistics', () => ({
   getCategories: m.getCategories,
+  getDivisions: m.getDivisions,
   getOrganizations: m.getOrganizations,
   getStatisticsCompetitionTypes: m.getStatisticsCompetitionTypes,
 }))
@@ -200,5 +203,63 @@ describe('StatisticsSearch', () => {
     await router.push('/statistics')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+  })
+
+  describe('with the division filter', () => {
+    beforeEach(() => {
+      activeProfile.features = [statisticsDivisionsFeature]
+      m.getDivisions.mockResolvedValue([
+        { id: 1, name: 'Recurve' },
+        { id: 2, name: 'Compound' },
+      ])
+      m.getCategories.mockResolvedValue([
+        { id: 4, name: 'Recurve women', division: 1 },
+        { id: 5, name: 'Compound men', division: 2 },
+      ])
+    })
+    const options = (wrapper: Awaited<ReturnType<typeof mountPage>>['wrapper'], id: string) =>
+      wrapper.findAll(`select#${id} option`).map((option) => option.text())
+
+    it('narrows the categories to the selected divisions and searches with them', async () => {
+      const { wrapper, router } = await mountPage('/statistics?sport=1&category=4,5')
+      expect(m.getDivisions).toHaveBeenCalledWith(1)
+      expect(wrapper.get('label[for="stats-division"]').text()).toBe(
+        'statistics_divisions.division',
+      )
+      expect(options(wrapper, 'stats-division')).toEqual(['Recurve', 'Compound'])
+      expect(options(wrapper, 'stats-category')).toEqual(['Recurve women', 'Compound men'])
+
+      await wrapper.get('select#stats-division').setValue(['1'])
+      expect(options(wrapper, 'stats-category')).toEqual(['Recurve women'])
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+
+      expect(router.currentRoute.value.query).toMatchObject({
+        sport: '1',
+        division: '1',
+        category: '4',
+        load: '1',
+      })
+      expect(wrapper.find('.results').text()).toContain('"division":[1]')
+    })
+
+    it('shows the division lists loading error with the other reference data', async () => {
+      m.getDivisions.mockRejectedValueOnce(new Error('offline'))
+      const { wrapper } = await mountPage('/statistics?sport=1')
+      expect(wrapper.get('[role="alert"]').text()).toContain('stats.reference_error')
+
+      await wrapper.get('[role="alert"] button').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+      expect(options(wrapper, 'stats-division')).toEqual(['Recurve', 'Compound'])
+    })
+  })
+
+  it('has no division filter unless a feature adds it, and ignores one in the link', async () => {
+    const { wrapper } = await mountPage('/statistics?sport=1&division=1&load=1')
+
+    expect(wrapper.find('select#stats-division').exists()).toBe(false)
+    expect(m.getDivisions).not.toHaveBeenCalled()
+    expect(wrapper.find('.results').text()).not.toContain('division')
   })
 })

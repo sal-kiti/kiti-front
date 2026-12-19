@@ -12,6 +12,7 @@ describe('statistics query utilities', () => {
   it('parses legacy-compatible query values and drops invalid ones', () => {
     const form = parseForm({
       category: '1,2,x,0',
+      division: '9,y',
       level: ['3', '4'],
       type: ['5', '7,8'],
       organization: ['6', '7'],
@@ -27,6 +28,7 @@ describe('statistics query utilities', () => {
     })
     expect(form).toEqual({
       category: ['1', '2'],
+      division: ['9'],
       level: ['3', '4'],
       type: ['5', '7', '8'],
       organization: ['6', '7'],
@@ -72,6 +74,7 @@ describe('statistics query utilities', () => {
     const form = {
       ...emptyForm(),
       category: ['1'],
+      division: ['6', '7'],
       level: ['2', '3'],
       type: ['4'],
       organization: ['5'],
@@ -89,6 +92,7 @@ describe('statistics query utilities', () => {
     expect(query).toEqual({
       sport: '9',
       category: '1',
+      division: '6,7',
       level: '2,3',
       type: '4',
       organization: '5',
@@ -111,6 +115,7 @@ describe('statistics query utilities', () => {
       sport: 9,
       limit: 100,
       category: [1],
+      division: [6, 7],
       level: [2, 3],
       type: [4],
       organization: [5],

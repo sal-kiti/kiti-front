@@ -15,5 +15,8 @@ export default {
       heading: 'SJAL Tilastopalvelu',
       description: 'Suomen Jousiampujain Liiton kilpailutulokset ja tilastot.',
     },
+    statistics_divisions: {
+      division: 'Jousityyppi',
+    },
   },
 }
