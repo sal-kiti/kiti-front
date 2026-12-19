@@ -126,4 +126,12 @@ describe('AthleteDetail', () => {
     expect(getAthlete).toHaveBeenLastCalledWith(6)
     expect(wrapper.exists()).toBe(true)
   })
+
+  it('leaves out the club of an athlete without an organization', async () => {
+    getAthlete.mockResolvedValue({ ...athlete, organization_info: null })
+    const { wrapper } = await mountPage('5')
+
+    expect(wrapper.find('h1').text()).toContain('Ada')
+    expect(wrapper.text()).not.toContain('stats.club')
+  })
 })

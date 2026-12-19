@@ -78,7 +78,8 @@
                   </ul>
                 </template>
               </td>
-              <td v-if="grouped">{{ row.athlete?.organization_info.abbreviation }}</td>
+              <!-- The schema marks it required, but athletes may have no organization. -->
+              <td v-if="grouped">{{ row.athlete?.organization_info?.abbreviation }}</td>
               <template v-else>
                 <td class="gt-sm">{{ row.organization }}</td>
                 <td>{{ row.category }}</td>

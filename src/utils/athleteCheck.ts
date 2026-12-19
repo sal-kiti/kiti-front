@@ -68,7 +68,8 @@ export function applyAthleteMatches(
     status: 'updated',
     firstName: athlete.first_name,
     lastName: athlete.last_name,
-    organization: athlete.organization_info.abbreviation,
+    // The schema marks it required, but athletes may have no organization.
+    organization: athlete.organization_info?.abbreviation ?? '',
     licence,
     warning: date && !licence ? 'tools.licence_missing' : '',
   }

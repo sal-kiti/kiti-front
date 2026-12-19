@@ -200,6 +200,33 @@ describe('CompetitionResults', () => {
     expect(wrapper.get('[role="alert"]').text()).toContain('results.action_error')
   })
 
+  it('approves all results of member club athletes, leaving athletes without an organization', async () => {
+    setMockUser(staffUser)
+    setMockEditMode(true)
+    const athlete = (id: number, organization_info: { external: boolean } | null) =>
+      ({
+        id,
+        first_name: 'Ada',
+        last_name: 'Example',
+        organization_info,
+      }) as unknown as NonNullable<CompetitionResult['athlete']>
+    getResults.mockResolvedValue([
+      { ...result, approved: false, public: true, athlete: athlete(7, { external: false }) },
+      { ...result, id: 2, approved: false, public: true, athlete: athlete(8, null) },
+    ])
+    const wrapper = mountWithDefaults(CompetitionResults, {
+      props: { competitionId: 1, canUpdate: true, competitionLocked: false },
+    })
+    await flushPromises()
+
+    await wrapper
+      .findAllComponents({ name: 'QBtn' })
+      .find((button) => button.props('label') === 'results.approve_all')!
+      .trigger('click')
+    await flushPromises()
+    expect(patchStatus).toHaveBeenCalledExactlyOnceWith(1, { approved: true })
+  })
+
   it('offers result editing only to authorized users in edit mode when unlocked', async () => {
     setMockUser(staffUser)
     setMockEditMode(true)

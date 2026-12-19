@@ -41,6 +41,15 @@ describe('athlete check utilities', () => {
     })
   })
 
+  it('leaves the organization empty for an athlete without one', () => {
+    const unaffiliated = { ...athlete, organization_info: null } as unknown as Athlete
+    expect(applyAthleteMatches(newCheckRow('1'), [unaffiliated], null)).toMatchObject({
+      status: 'updated',
+      firstName: 'Ada',
+      organization: '',
+    })
+  })
+
   it('finds the licence valid on the date or warns when missing', () => {
     expect(applyAthleteMatches(newCheckRow('1'), [athlete], '2026-06-01')).toMatchObject({
       licence: 'A',

@@ -146,6 +146,21 @@ describe('StatisticsResults', () => {
     expect(wrapper.find('a[href^="/competitions"]').exists()).toBe(false)
   })
 
+  it('shows grouped results for an athlete without an organization', async () => {
+    const unaffiliated = { ...athlete, id: 2, first_name: 'Bea', organization_info: null }
+    getStatistics.mockResolvedValue(
+      pageOf([
+        { id: 1, athlete, result: '300' },
+        { id: 2, athlete: unaffiliated, result: '270' },
+      ] as unknown as StatisticsResult[]),
+    )
+    const wrapper = mountResults({ sport: 1, limit: 2, group_results: 3 })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Bea Example')
+    expect(wrapper.text()).toContain('(90,000)')
+  })
+
   it('opens competitions and athletes through their links', async () => {
     const push = vi.spyOn(router, 'push').mockResolvedValue(undefined)
     getStatistics.mockResolvedValue(pageOf([row(1, '100')]))

@@ -75,7 +75,8 @@
                     {{ athlete.first_name }} {{ athlete.last_name }}
                   </router-link>
                 </td>
-                <td>{{ athlete.organization_info.name }}</td>
+                <!-- The schema marks it required, but athletes may have no organization. -->
+                <td>{{ athlete.organization_info?.name }}</td>
               </tr>
             </tbody>
           </table>
