@@ -118,4 +118,15 @@ describe('AthleteSearch', () => {
     expect(router.currentRoute.value.query).toEqual({})
     expect(wrapper.find('table').exists()).toBe(false)
   })
+
+  it('lists athletes without an organization', async () => {
+    getAthletes.mockResolvedValue({
+      ...page(2),
+      results: [athlete, { ...athlete, id: 8, first_name: 'Bea', organization_info: null }],
+    })
+    const { wrapper } = await mountPage('/athletes?search=example&load=1')
+
+    expect(wrapper.find('a[href="/athletes/8"]').text()).toBe('Bea Example')
+    expect(wrapper.findAll('tbody tr')[1]!.findAll('td')[2]!.text()).toBe('')
+  })
 })

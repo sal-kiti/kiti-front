@@ -36,7 +36,8 @@
           <dt>{{ $t('athlete_page.sport_id') }}</dt>
           <dd>{{ athlete.sport_id }}</dd>
         </div>
-        <div>
+        <!-- The schema marks it required, but athletes may have no organization. -->
+        <div v-if="athlete.organization_info">
           <dt>{{ $t('stats.club') }}</dt>
           <dd>{{ athlete.organization_info.name }}</dd>
         </div>

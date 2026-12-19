@@ -319,7 +319,9 @@ const approvalCandidates = computed(() =>
     (result) =>
       result.approved === false &&
       result.public === true &&
-      result.athlete?.organization_info.external === false,
+      // The schema marks it required, but athletes may have no organization. Without one it is
+      // unknown whether the athlete is external, so the result is left to be approved on its own.
+      result.athlete?.organization_info?.external === false,
   ),
 )
 const publishCandidates = computed(() =>
