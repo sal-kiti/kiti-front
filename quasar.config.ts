@@ -117,6 +117,9 @@ export default defineConfig((ctx) => {
           },
           { server: false },
         ],
+
+        // Precompressed .br files next to the originals, for servers that serve them statically.
+        ['vite-plugin-compression2', { algorithms: ['brotliCompress'], threshold: 1024 }],
       ],
       viteVuePluginOptions: {
         include: [/\.(vue|md)$/],
