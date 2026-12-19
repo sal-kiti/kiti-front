@@ -41,6 +41,9 @@ export type FeatureRoute = Readonly<{
   meta: RouteMeta
 }>
 
+/** An optional filter that a feature adds to the statistics search. */
+export type StatisticsFilter = 'division'
+
 /** Top-level translation namespaces the feature adds to the shared messages. */
 export type FeatureMessages = Readonly<Record<MessageLanguages, Readonly<Record<string, unknown>>>>
 
@@ -49,6 +52,7 @@ export type FeatureContribution = Readonly<{
   routes: readonly FeatureRoute[]
   messages?: FeatureMessages
   resultImportFormats?: readonly ResultImportFormat[]
+  statisticsFilters?: readonly StatisticsFilter[]
 }> &
   Partial<FeatureLinks>
 
@@ -66,6 +70,9 @@ export function defineFeature(feature: FeatureContribution): FeatureContribution
     ...feature,
     ...links,
     routes: Object.freeze(feature.routes.map((route) => Object.freeze({ ...route }))),
+    ...(feature.statisticsFilters && {
+      statisticsFilters: Object.freeze([...feature.statisticsFilters]),
+    }),
     ...(feature.resultImportFormats && {
       resultImportFormats: Object.freeze(
         feature.resultImportFormats.map((format) => Object.freeze({ ...format })),
@@ -102,6 +109,14 @@ export function isFeatureLinkVisible(
   if (link.visibility === 'public') return true
   if (app.userStatus !== 'ready' || app.user.is_authenticated !== true) return false
   return link.visibility === 'authenticated' || app.user.is_staff === true
+}
+
+/** Whether an enabled feature adds the filter to the statistics search. */
+export function hasStatisticsFilter(
+  profile: Pick<OrganizationProfile, 'features'>,
+  filter: StatisticsFilter,
+): boolean {
+  return profile.features.some((feature) => feature.statisticsFilters?.includes(filter))
 }
 
 export function getResultImportFormats(

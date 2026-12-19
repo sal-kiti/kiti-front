@@ -6,6 +6,7 @@ export const defaultMaxResults = 25
 
 export interface StatisticsForm {
   category: string[]
+  division: string[]
   level: string[]
   type: string[]
   organization: string[]
@@ -23,6 +24,7 @@ export interface StatisticsForm {
 export function emptyForm(): StatisticsForm {
   return {
     category: [],
+    division: [],
     level: [],
     type: [],
     organization: [],
@@ -70,6 +72,7 @@ export function parseForm(query: LocationQuery): StatisticsForm {
   const group = single(query.group_results)
   return {
     category: ids(query.category),
+    division: ids(query.division),
     level: ids(query.level),
     type: ids(query.type),
     organization: ids(query.organization),
@@ -95,6 +98,7 @@ export function formToQuery(sport: number, form: StatisticsForm): LocationQueryR
   return {
     sport: String(sport),
     ...(form.category.length ? { category: form.category.join(',') } : {}),
+    ...(form.division.length ? { division: form.division.join(',') } : {}),
     ...(form.level.length ? { level: form.level.join(',') } : {}),
     ...(form.type.length ? { type: form.type.join(',') } : {}),
     ...(form.organization.length ? { organization: form.organization.join(',') } : {}),
@@ -116,6 +120,7 @@ export function formToSearch(sport: number, form: StatisticsForm): StatisticsQue
     sport,
     limit: Number(form.maxResults),
     ...(form.category.length ? { category: form.category.map(Number) } : {}),
+    ...(form.division.length ? { division: form.division.map(Number) } : {}),
     ...(form.level.length ? { level: form.level.map(Number) } : {}),
     ...(form.type.length ? { type: form.type.map(Number) } : {}),
     ...(form.organization.length ? { organization: form.organization.map(Number) } : {}),

@@ -58,6 +58,12 @@ describe('profile translation overrides', () => {
     expect(sjal.fi).toHaveProperty('app_title', 'Tilasto')
   })
 
+  it('lets a profile reword the translations of its features', () => {
+    const sjal = createProfileMessages(sjalProfile) as Record<string, Record<string, unknown>>
+    expect(sjal.fi).toHaveProperty('statistics_divisions.division', 'Jousityyppi')
+    expect(sjal.en).toHaveProperty('statistics_divisions.division', 'Division')
+  })
+
   it('rejects a feature translation namespace that replaces a shared one', () => {
     const feature = buildFeature({ messages: { en: { home: {} }, fi: {} } })
 

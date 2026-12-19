@@ -55,6 +55,7 @@ import {
 import { getManagedOrganizations } from '@/services/kiti/info'
 import {
   getCategories,
+  getDivisions,
   getOrganizations,
   getStatistics,
   getStatisticsCompetitionTypes,
@@ -379,6 +380,7 @@ describe('Kiti services', () => {
       getStatistics({
         sport: 1,
         category: [2, 3],
+        division: [7, 8],
         level: [4],
         type: [5],
         organization: [6],
@@ -396,6 +398,7 @@ describe('Kiti services', () => {
         page: 3,
         'fields!': 'partial',
         category: '2,3',
+        division: '7,8',
         level: '4',
         type: '5',
         organization: '6',
@@ -414,6 +417,10 @@ describe('Kiti services', () => {
     get.mockResolvedValue({ data: { count: 1, results: [{ id: 1 }] } })
     await getCategories(7)
     expect(get).toHaveBeenLastCalledWith('categories/', {
+      params: { sport: 7, limit: 500, offset: 0 },
+    })
+    await getDivisions(7)
+    expect(get).toHaveBeenLastCalledWith('divisions/', {
       params: { sport: 7, limit: 500, offset: 0 },
     })
     await getStatisticsCompetitionTypes(7)

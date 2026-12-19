@@ -5,6 +5,7 @@ import {
   getEnabledFeatureRoutes,
   getFeatureLinks,
   getResultImportFormats,
+  hasStatisticsFilter,
   isFeatureLinkVisible,
   type FeatureLink,
 } from '@/features/registry'
@@ -13,6 +14,7 @@ import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
 import { divariFeature } from '@/features/divari'
 import { peliasFeature } from '@/features/pelias'
 import { siusImportFeature } from '@/features/siusImport'
+import { statisticsDivisionsFeature } from '@/features/statisticsDivisions'
 import { authenticatedUser, staffUser, unauthenticatedUser } from '../fixtures/users'
 import { buildFeature, buildFeatureRoute } from '../fixtures/features'
 
@@ -120,6 +122,13 @@ describe('feature registry', () => {
     expect(Object.isFrozen(divariFeature.navigationLink)).toBe(true)
     expect(Object.isFrozen(peliasFeature.infoLink)).toBe(true)
     expect(Object.isFrozen(siusImportFeature.resultImportFormats?.[0])).toBe(true)
+    expect(Object.isFrozen(statisticsDivisionsFeature.statisticsFilters)).toBe(true)
+  })
+
+  it('adds the division filter to the statistics search only when enabled', () => {
+    expect(hasStatisticsFilter({ features: [statisticsDivisionsFeature] }, 'division')).toBe(true)
+    expect(hasStatisticsFilter({ features: [pohjolanMaljaFeature] }, 'division')).toBe(false)
+    expect(statisticsDivisionsFeature.routes).toEqual([])
   })
 
   it('contributes the Pelias import route and its Info page link', () => {

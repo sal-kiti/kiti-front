@@ -48,10 +48,19 @@
     </p>
     <form v-else class="search-form" @submit.prevent="submit">
       <MultiSelectField
+        v-if="divisionFilter"
+        id="stats-division"
+        :model-value="form.division"
+        :label="$t('statistics_divisions.division')"
+        :options="divisions.items.value"
+        :disabled="divisions.loading.value"
+        @update:model-value="selectDivisions"
+      />
+      <MultiSelectField
         id="stats-category"
         v-model="form.category"
         :label="$t('stats.category')"
-        :options="categories.items.value"
+        :options="categoryOptions"
         :disabled="categories.loading.value"
       />
       <MultiSelectField
@@ -150,12 +159,13 @@ import StatisticsResults from '@/components/StatisticsResults.vue'
 import StatisticsLinkSave from '@/components/StatisticsLinkSave.vue'
 import { useAppStore } from '@/stores/app'
 import { getActiveOrganizationProfile } from '@/organization/active'
-import { getFeatureLinks, isFeatureLinkVisible } from '@/features/registry'
+import { getFeatureLinks, hasStatisticsFilter, isFeatureLinkVisible } from '@/features/registry'
 import { useReferenceList } from '@/composables/useReferenceList'
 import { useSingleSport } from '@/composables/useSingleSport'
 import { getCompetitionLevels, getSports } from '@/services/kiti/competitions'
 import {
   getCategories,
+  getDivisions,
   getOrganizations,
   getStatisticsCompetitionTypes,
   type StatisticsQuery,
@@ -196,9 +206,19 @@ const levels = useReferenceList(getCompetitionLevels)
 const organizations = useReferenceList(getOrganizations)
 const categories = useReferenceList(() => getCategories(sport.value!))
 const types = useReferenceList(() => getStatisticsCompetitionTypes(sport.value!))
+const divisionFilter = hasStatisticsFilter(getActiveOrganizationProfile(), 'division')
+const divisions = useReferenceList(() => getDivisions(sport.value!))
+/** The sport's own lists; divisions only when an enabled feature adds the division filter. */
+const sportLists = [categories, types, ...(divisionFilter ? [divisions] : [])]
 const referenceError = computed(
   () =>
-    levels.error.value || organizations.error.value || categories.error.value || types.error.value,
+    levels.error.value || organizations.error.value || sportLists.some((list) => list.error.value),
+)
+/** With divisions selected, only their categories are offered. */
+const categoryOptions = computed(() =>
+  form.division.length === 0
+    ? categories.items.value
+    : categories.items.value.filter((item) => form.division.includes(String(item.division))),
 )
 const groupOptions = computed(() => [
   { label: t('stats.not_grouped'), value: '' },
@@ -208,11 +228,21 @@ const groupOptions = computed(() => [
   })),
 ])
 
+function loadSportLists() {
+  for (const list of sportLists) void list.load()
+}
+
 function loadSportData() {
   void levels.load()
   if (showExtras.value) void organizations.load()
-  void categories.load()
-  void types.load()
+  loadSportLists()
+}
+
+/** Selected categories outside the chosen divisions are dropped, as they would match nothing. */
+function selectDivisions(value: string[]) {
+  form.division = value
+  const offered = new Set(categoryOptions.value.map((item) => String(item.id)))
+  form.category = form.category.filter((id) => offered.has(id))
 }
 
 function selectSport(id: number) {
@@ -239,14 +269,13 @@ watch(
     const previous = sport.value
     sport.value = parseSport(query)
     Object.assign(form, emptyForm(), sport.value === null ? {} : parseForm(query))
+    if (!divisionFilter) form.division = []
     showExtras.value = hasExtraValues(form)
     if (sport.value !== previous) {
       if (sport.value === null) {
-        categories.clear()
-        types.clear()
+        for (const list of sportLists) list.clear()
       } else {
-        void categories.load()
-        void types.load()
+        loadSportLists()
       }
     }
     searchQuery.value = sport.value !== null && query.load ? formToSearch(sport.value, form) : null
@@ -269,10 +298,7 @@ watch(locale, () => {
   void sports.load()
   void levels.load()
   if (showExtras.value) void organizations.load()
-  if (sport.value !== null) {
-    void categories.load()
-    void types.load()
-  }
+  if (sport.value !== null) loadSportLists()
 })
 </script>
 

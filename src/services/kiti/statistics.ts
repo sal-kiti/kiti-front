@@ -35,6 +35,7 @@ export async function deleteStatisticsLink(id: number) {
 export interface StatisticsQuery {
   sport: number
   category?: number[]
+  division?: number[]
   level?: number[]
   type?: number[]
   organization?: number[]
@@ -68,11 +69,13 @@ export interface StatisticsPage {
 }
 
 function statisticsParams(query: StatisticsQuery) {
-  const { category, level, type, organization, approved, trial, external, ...rest } = query
+  const { category, division, level, type, organization, approved, trial, external, ...rest } =
+    query
   return {
     ...rest,
     'fields!': 'partial',
     ...(category?.length ? { category: category.join(',') } : {}),
+    ...(division?.length ? { division: division.join(',') } : {}),
     ...(level?.length ? { level: level.join(',') } : {}),
     ...(type?.length ? { type: type.join(',') } : {}),
     ...(organization?.length ? { organization: organization.join(',') } : {}),
@@ -113,6 +116,10 @@ export async function getSavedStatistics(link: string, page: number) {
 
 export function getCategories(sport: number) {
   return getAllReferenceItems<components['schemas']['Category']>('categories/', { sport })
+}
+
+export function getDivisions(sport: number) {
+  return getAllReferenceItems<components['schemas']['Division']>('divisions/', { sport })
 }
 
 export function getStatisticsCompetitionTypes(sport: number) {
