@@ -50,7 +50,8 @@
               :label="`${athlete.first_name} ${athlete.last_name} (${athlete.sport_id})`"
               @click="selectAthlete(athlete)"
             />
-            {{ athlete.organization_info.name }}
+            <!-- The schema marks it required, but athletes may have no organization. -->
+            {{ athlete.organization_info?.name }}
             <span
               v-for="merit in athlete.info?.filter((item) => item.type === 'merit')"
               :key="merit.id"
