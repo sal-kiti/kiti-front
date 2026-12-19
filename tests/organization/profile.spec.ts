@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineOrganizationProfile } from '@/organization/profile'
+import { defineOrganizationProfile, isSectionEnabled } from '@/organization/profile'
 import { getActiveOrganizationProfile } from '@/organization/active'
 import {
   organizationProfileModules,
@@ -88,6 +88,9 @@ describe('organization profiles', () => {
     expect(Object.isFrozen(profile.features)).toBe(true)
     expect(Object.isFrozen(profile.branding)).toBe(true)
 
+    const hiding = defineOrganizationProfile(buildProfile({ hiddenSections: ['records'] }))
+    expect(Object.isFrozen(hiding.hiddenSections)).toBe(true)
+
     const feature = buildFeature()
     expect(() =>
       defineOrganizationProfile(buildProfile({ id: 'fixture', features: [feature, feature] })),
@@ -105,6 +108,12 @@ describe('organization profiles', () => {
       branding: { destination: 'https://www.ampumaurheiluliitto.fi/' },
       translationOverrides: {},
     })
+  })
+
+  it('shows shared sections unless the profile hides them', () => {
+    expect(isSectionEnabled(salProfile, 'records')).toBe(true)
+    expect(isSectionEnabled(buildProfile({ hiddenSections: [] }), 'records')).toBe(true)
+    expect(isSectionEnabled(sjalProfile, 'records')).toBe(false)
   })
 
   it('defines SJAL with Divari, rankings and its own wording', () => {

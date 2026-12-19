@@ -37,13 +37,15 @@ frontend. It defaults to `sal` when unset; an unknown or malformed value fails t
 development server instead of silently using another organization's branding. Profile selection is
 build-time configuration, so deployments need a separate build for each organization.
 The `sal` profile enables Pohjolan malja, Pelias import and the SIUS result file format.
-The `sjal` profile enables Divari and SJAL ranking views, with legacy-compatible branding. Its
-home page uses the SJAL rolling ranking API; the ranking page also supports historical seasons.
+The `sjal` profile enables Divari and SJAL ranking views, with legacy-compatible branding, and
+hides the unused Records section. Its home page uses the SJAL rolling ranking API; the ranking
+page also supports historical seasons.
 Each profile is a module in `src/organization/profiles/`, registered in
 `src/organization/profileSelection.ts` and bundled through the `#organization-profile` alias, so
 other profiles' home pages, logos, features and feature translations are not part of the build.
-Profiles provide branding, a home page, typed English and Finnish message overrides and their
-enabled features. Features (`src/features/`) contribute lazily loaded routes, links (statistics page, main menu,
+Profiles provide branding, a home page, typed English and Finnish message overrides, their
+enabled features and the shared sections they hide (`hiddenSections`; its route, menu item and
+home page link). Features (`src/features/`) contribute lazily loaded routes, links (statistics page, main menu,
 Info page), result import file formats and their own translations (`src/i18n/features/`).
 Translations, including profile overrides (`src/i18n/profiles/`), are compiled at build time, so
 the message compiler is not shipped: every message must live under `src/i18n/`. The main menu's pages and the enabled features' pages are

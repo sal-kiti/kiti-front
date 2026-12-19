@@ -20,7 +20,7 @@
     "test:e2e:sjal": "VITE_APP_ORGANIZATION_PROFILE=sjal start-server-and-test dev http://localhost:9000/ cy:run:sjal",
     "cy:run": "cypress run --headless --browser chrome",
     "cy:run:profile": "cypress run --headless --browser chrome --spec cypress/e2e/profile.cy.ts",
-    "cy:run:sjal": "cypress run --headless --browser chrome --spec cypress/e2e/sjal-ranking.cy.ts,cypress/e2e/divari.cy.ts",
+    "cy:run:sjal": "cypress run --headless --browser chrome --spec cypress/e2e/sjal-ranking.cy.ts,cypress/e2e/sjal-navigation.cy.ts,cypress/e2e/divari.cy.ts",
     "cy:open": "cypress open",
     "dev": "quasar dev",
     "build": "quasar build",

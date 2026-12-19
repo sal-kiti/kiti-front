@@ -5,8 +5,12 @@ import { unauthenticatedUser } from '../fixtures/users'
 import { mountWithDefaults } from '../support/mount'
 import { useAppStore } from '@/stores/app'
 import IndexPage from '@/pages/IndexPage.vue'
+import type { OptionalSection } from '@/organization/profile'
+
+const profile = vi.hoisted(() => ({ hiddenSections: [] as OptionalSection[] }))
 
 vi.mock('@/services/kiti/users', () => ({ getCurrentUser: vi.fn() }))
+vi.mock('@/organization/active', () => ({ getActiveOrganizationProfile: () => profile }))
 
 function mountComponent() {
   const router = createRouter({
@@ -25,6 +29,7 @@ function mountComponent() {
 describe('IndexPage.vue', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    profile.hiddenSections = []
   })
 
   it('renders the public sections without authenticated-only information', () => {
@@ -52,5 +57,17 @@ describe('IndexPage.vue', () => {
 
     expect(wrapper.findAll('section')).toHaveLength(6)
     expect(wrapper.get('a[href="/new/info"]').text()).toContain('home.to_info')
+  })
+
+  it('leaves out the sections that the profile hides', () => {
+    profile.hiddenSections = ['records']
+    const app = useAppStore()
+    app.userStatus = 'ready'
+    app.setUserInfo(unauthenticatedUser)
+    const wrapper = mountComponent()
+
+    expect(wrapper.findAll('section')).toHaveLength(4)
+    expect(wrapper.find('a[href="/new/records"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('home.to_records')
   })
 })

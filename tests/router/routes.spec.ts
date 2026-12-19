@@ -33,6 +33,29 @@ describe('application routes', () => {
     expect(component('/athletes')).toBe(menuPages.athletes)
   })
 
+  it('leaves the sections that the profile hides out of the routes and menu pages', async () => {
+    vi.resetModules()
+    vi.doMock('@/organization/active', () => ({
+      getActiveOrganizationProfile: () => ({ ...salProfile, hiddenSections: ['records'] }),
+    }))
+    try {
+      const hidden = await import('@/router/routes')
+      const hiddenRouter = createRouter({ history: createMemoryHistory(), routes: hidden.default })
+
+      expect(hiddenRouter.resolve('/records').meta.titleKey).toBe('error_404')
+      expect(hiddenRouter.hasRoute('record-search')).toBe(false)
+      expect(Object.keys(hidden.menuPages)).toEqual([
+        'events',
+        'competitions',
+        'statistics',
+        'athletes',
+      ])
+    } finally {
+      vi.doUnmock('@/organization/active')
+      vi.resetModules()
+    }
+  })
+
   it('leaves disabled profile features out of the routes', () => {
     expect(router.resolve('/divari').meta.titleKey).toBe('error_404')
     expect(router.resolve('/statistics/ranking').meta.titleKey).toBe('error_404')

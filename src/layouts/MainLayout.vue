@@ -142,9 +142,11 @@ import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useQuasar, Cookies } from 'quasar'
 import { useAppStore } from '@/stores/app'
 import { getActiveOrganizationProfile } from '@/organization/active'
+import { isSectionEnabled } from '@/organization/profile'
 import { getFeatureLinks, isFeatureLinkVisible } from '@/features/registry'
 const app = useAppStore()
-const { branding } = getActiveOrganizationProfile()
+const profile = getActiveOrganizationProfile()
+const { branding } = profile
 
 const { t } = useI18n()
 const route = useRoute()
@@ -183,10 +185,10 @@ const menuItems = computed(() => [
   { label: t('event.title', 2), to: '/events' },
   { label: t('competition.title', 2), to: '/competitions' },
   { label: t('statistics'), to: '/statistics' },
-  ...getFeatureLinks(getActiveOrganizationProfile(), 'navigationLink')
+  ...getFeatureLinks(profile, 'navigationLink')
     .filter((item) => isFeatureLinkVisible(item, app))
     .map((item) => ({ label: t(item.titleKey), to: `/${item.routeName}` })),
-  { label: t('record', 2), to: '/records' },
+  ...(isSectionEnabled(profile, 'records') ? [{ label: t('record', 2), to: '/records' }] : []),
   { label: t('athlete', 2), to: '/athletes' },
   ...(app.userStatus === 'ready' && app.user.is_authenticated
     ? [{ label: t('info'), to: '/info' }]
