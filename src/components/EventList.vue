@@ -6,7 +6,7 @@
     :label="$t('event.create')"
     class="q-mb-md"
   />
-  <fieldset class="native-fieldset row items-center q-gutter-sm q-mb-md">
+  <fieldset class="native-fieldset period-selection">
     <legend class="visually-hidden">{{ $t('event.period') }}</legend>
     <q-btn
       :outline="listFuture"
@@ -270,6 +270,14 @@ function onRowClick(_event: unknown, row: Event) {
 </script>
 
 <style scoped>
+.period-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
 .event-link {
   color: inherit;
 }
