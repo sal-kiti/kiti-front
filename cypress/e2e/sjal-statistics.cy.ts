@@ -1,4 +1,4 @@
-import { unauthenticatedUser } from '../../tests/fixtures/users'
+import { staffUser, unauthenticatedUser } from '../../tests/fixtures/users'
 
 const sjal = Cypress.expose('ORGANIZATION_PROFILE') === 'sjal' ? describe : describe.skip
 
@@ -65,5 +65,31 @@ sjal('SJAL statistics', () => {
     cy.contains('a.q-btn', 'Qualifications').click()
     cy.contains('h1', 'Qualifications').should('be.visible')
     cy.location('pathname').should('match', /\/statistics\/links$/)
+  })
+
+  it('starts a new qualification from a saved one without leaving terms out', () => {
+    cy.intercept('GET', '**/api/users/current/', staffUser)
+    cy.intercept('GET', '**/api/statisticslinks/?*', {
+      count: 1,
+      results: [
+        {
+          id: 1,
+          group: 'Indoor',
+          name: 'Compound women',
+          link: '?fields!=partial&sport=1&category=5&division=2&limit=100&group_results=2&approved=1&gender=W',
+          permissions: { update: true, write: true },
+        },
+      ],
+    }).as('links')
+    cy.appVisit('/statistics/links')
+    cy.wait('@links')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+    cy.get('button[aria-label="Use as base: Compound women"]').click()
+    cy.get('[role="dialog"]').should('not.exist')
+    cy.location('search').should('include', 'gender=W').and('include', 'division=2')
+    cy.get('#stats-division').find('option:selected').should('have.text', 'Compound')
+    cy.get('#stats-category').find('option:selected').should('have.text', 'Compound men')
+    cy.contains('.q-field', 'Gender').should('contain', 'Women')
+    cy.checkAccessibility()
   })
 })

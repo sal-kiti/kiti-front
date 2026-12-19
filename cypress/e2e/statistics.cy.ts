@@ -233,4 +233,51 @@ describe('Statistics search', () => {
       cy.get('#statistics-link-highlight-2').should('have.value', '2')
     })
   })
+
+  it('lets staff start a new search from a saved link in edit mode', () => {
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
+    cy.intercept('GET', '**/api/statisticslinks/?*', {
+      count: 2,
+      results: [
+        {
+          id: 1,
+          group: 'Group',
+          name: 'Women',
+          link: '?fields!=partial&sport=1&category=4&limit=100&approved=1',
+          permissions: { update: true, write: true },
+        },
+        {
+          id: 2,
+          group: 'Group',
+          name: 'By gender',
+          link: '?sport=1&category=4&gender=W',
+          permissions: { update: true, write: true },
+        },
+      ],
+    }).as('links')
+    cy.appVisit('/statistics/links')
+    cy.wait('@staff')
+    cy.wait('@links')
+    cy.get('button[aria-label="Use as base: Women"]').should('not.exist')
+    cy.get('[role="switch"][aria-label="Edit mode"]').click()
+
+    cy.get('button[aria-label="Use as base: By gender"]').click()
+    cy.get('[role="dialog"]').should('contain', 'will be left out: gender')
+    cy.checkAccessibility()
+    cy.get('[role="dialog"]').contains('button', 'Cancel').click()
+    cy.get('[role="dialog"]').should('not.exist')
+
+    cy.get('button[aria-label="Use as base: Women"]').click()
+    cy.location('pathname').should('match', /\/statistics$/)
+    cy.location('search').should('not.include', 'load')
+    cy.get('#stats-category').find('option:selected').should('have.text', 'Women')
+    cy.contains('[role="checkbox"]', 'Approved results only').should(
+      'have.attr',
+      'aria-checked',
+      'true',
+    )
+    cy.contains('.q-field', 'Results per page').should('contain', '100')
+    cy.get('table').should('not.exist')
+    cy.checkAccessibility()
+  })
 })

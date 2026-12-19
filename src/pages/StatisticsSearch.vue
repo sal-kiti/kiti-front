@@ -193,6 +193,7 @@ import {
   parseForm,
   parseSport,
   clearDisabledFilters,
+  canCreateStatisticsLinks,
 } from '@/utils/statistics'
 
 const route = useRoute()
@@ -204,7 +205,7 @@ const visibleFeatureLinks = computed(() =>
     isFeatureLinkVisible(link, app),
   ),
 )
-const canSave = computed(() => app.userStatus === 'ready' && app.user.is_staff && app.editMode)
+const canSave = computed(() => app.editMode && canCreateStatisticsLinks(app))
 const sport = ref<number | null>(null)
 const form = reactive(emptyForm())
 const showExtras = ref(false)

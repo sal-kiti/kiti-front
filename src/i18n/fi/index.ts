@@ -207,6 +207,10 @@ export default {
     delete_confirm: 'Poistetaanko ”{name}”?',
     delete_failed: 'Tallennetun tilaston poistaminen epäonnistui. Yritä uudelleen.',
     delete_navigation_failed: 'Tilasto poistettiin, mutta luetteloa ei voitu avata.',
+    use_as_base: 'Käytä pohjana',
+    base_omitted:
+      'Tilaston ”{name}” näitä hakuehtoja ei voi käyttää uudessa haussa, joten ne jätetään pois: {terms}.',
+    base_continue: 'Jatka',
     edit_settings: 'Muokkaa',
     link_public: 'Julkinen',
     link_order: 'Järjestys',

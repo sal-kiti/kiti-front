@@ -97,6 +97,14 @@ function gender(value: string): StatisticsGender | '' {
   return value === 'M' || value === 'W' ? value : ''
 }
 
+/**
+ * True for a gender value listing both genders, such as `M,W` in some legacy saved links. The
+ * backend filters only by single listed values, so it leaves out the filter as an empty one does.
+ */
+function isEveryGender(value: string) {
+  return new Set(value.split(',')).size === 2 && value.split(',').every((item) => gender(item))
+}
+
 /** Clears the values of filters that no enabled feature adds to the search. */
 export function clearDisabledFilters(
   form: StatisticsForm,
@@ -168,4 +176,59 @@ export function hasExtraValues(form: StatisticsForm) {
     form.gender !== '' ||
     form.maxResults !== String(defaultMaxResults)
   )
+}
+
+/** Mirrors the backend, which lets staff and superusers create saved statistics links. */
+export function canCreateStatisticsLinks(
+  app: Readonly<{
+    userStatus: string
+    user: Readonly<{ is_authenticated?: boolean; is_staff?: boolean; is_superuser?: boolean }>
+  }>,
+): boolean {
+  return (
+    app.userStatus === 'ready' &&
+    app.user.is_authenticated === true &&
+    (app.user.is_staff === true || app.user.is_superuser === true)
+  )
+}
+
+/** Set by the service on every search and page, not by the form. */
+const ignoredLinkParams = new Set(['fields!', 'page'])
+/** Any non-empty value turns these on, as in `parseForm`. */
+const booleanParams = new Set(['approved', 'trial', 'external'])
+
+export type SavedLinkBase = Readonly<{
+  /** The search route query, filled in but not yet run. */
+  query: LocationQueryRaw
+  /** Parameters of the saved link that the search form cannot hold, such as `gender`. */
+  dropped: readonly string[]
+}>
+
+/**
+ * Turns a saved link's search terms into a statistics search to start a new link from. The terms
+ * go through the search form and back, and any that do not survive are listed in `dropped`. A link
+ * without a sport cannot be used.
+ */
+export function savedLinkBase(
+  link: string,
+  isFilterEnabled: (filter: StatisticsFilter) => boolean,
+): SavedLinkBase | null {
+  const params = new URLSearchParams(link.replace(/^\?/, ''))
+  const terms: LocationQuery = Object.fromEntries(params)
+  // Saved links store the result count as `limit`; the search route calls it `max_results`.
+  if (params.has('limit')) terms.max_results = params.get('limit')
+  const sport = parseSport(terms)
+  if (sport === null) return null
+  const form = parseForm(terms)
+  clearDisabledFilters(form, isFilterEnabled)
+  const query = formToQuery(sport, form)
+  delete query.load
+  const kept = (key: string) => {
+    if (ignoredLinkParams.has(key)) return true
+    if (key === 'limit') return params.get(key) === form.maxResults
+    if (key === 'gender' && isFilterEnabled('gender') && isEveryGender(params.get(key)!))
+      return true
+    return booleanParams.has(key) ? key in query : query[key] === params.get(key)
+  }
+  return { query, dropped: [...new Set(params.keys())].filter((key) => !kept(key)) }
 }
