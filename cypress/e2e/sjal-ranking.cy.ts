@@ -44,6 +44,12 @@ sjal('SJAL rankings', () => {
       .and('have.class', 'bg-primary')
   })
 
+  it('opens the ranking from the statistics page', () => {
+    cy.appVisit('/statistics')
+    cy.contains('a.q-btn', 'Ranking').click()
+    cy.location('pathname').should('match', /\/statistics\/ranking$/)
+  })
+
   it('shows the selected Divari view', () => {
     cy.intercept('GET', '**/api/divari/seasons/**', {
       count: 1,
