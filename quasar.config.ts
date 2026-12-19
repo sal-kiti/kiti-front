@@ -3,14 +3,17 @@
 
 import { defineConfig } from '#q-app'
 import { fileURLToPath } from 'node:url'
-import { loadEnv } from 'vite'
+import { loadBuildEnv, resolveEnvFile } from './src/build/env'
 import {
   resolveOrganizationProfileModule,
   testProfileBuildGuard,
 } from './src/organization/profileSelection'
 
 export default defineConfig((ctx) => {
-  const env = loadEnv(ctx.dev ? 'development' : 'production', process.cwd(), '')
+  // DOTENV_CONFIG_PATH can name the env file instead of the mode's own; environment variables
+  // override its values. The config reads the same files as Quasar, so both agree.
+  const envFile = resolveEnvFile(process.env, ctx.dev)
+  const env = loadBuildEnv(envFile, process.cwd(), process.env)
   const rawPublicPath = env.VITE_APP_PUBLIC_PATH || '/'
   const publicPath = rawPublicPath.endsWith('/') ? rawPublicPath : rawPublicPath + '/'
   // Only the selected profile, its features and its assets are bundled.
@@ -48,7 +51,7 @@ export default defineConfig((ctx) => {
     build: {
       env: {
         clientPrefix: 'VITE_APP_',
-        file: ctx.dev ? '.env.development' : '.env.production',
+        file: envFile,
       },
 
       target: {
