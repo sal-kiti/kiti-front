@@ -3,6 +3,7 @@ import {
   emptyForm,
   formToQuery,
   formToSearch,
+  clearDisabledFilters,
   hasExtraValues,
   parseForm,
   parseSport,
@@ -25,6 +26,7 @@ describe('statistics query utilities', () => {
       external: '1',
       result_gte: '1,5',
       result_lte: 'abc',
+      gender: 'W',
     })
     expect(form).toEqual({
       category: ['1', '2'],
@@ -41,7 +43,9 @@ describe('statistics query utilities', () => {
       external: true,
       resultGte: '1.5',
       resultLte: '',
+      gender: 'W',
     })
+    for (const value of ['M,W', 'U', 'w', '']) expect(parseForm({ gender: value }).gender).toBe('')
   })
 
   it('restores repeated list filters and ignores unsafe numeric IDs', () => {
@@ -87,6 +91,7 @@ describe('statistics query utilities', () => {
       external: true,
       resultGte: '10,5',
       resultLte: '20',
+      gender: 'M' as const,
     }
     const query = formToQuery(9, form)
     expect(query).toEqual({
@@ -104,6 +109,7 @@ describe('statistics query utilities', () => {
       external: '1',
       result_gte: '10.5',
       result_lte: '20',
+      gender: 'M',
       max_results: '100',
       load: '1',
     })
@@ -127,6 +133,7 @@ describe('statistics query utilities', () => {
       external: true,
       result_gte: '10.5',
       result_lte: '20',
+      gender: 'M',
     })
   })
 
@@ -146,8 +153,17 @@ describe('statistics query utilities', () => {
       { resultGte: '1' },
       { resultLte: '1' },
       { maxResults: '10' },
+      { gender: 'W' as const },
     ]) {
       expect(hasExtraValues({ ...emptyForm(), ...change })).toBe(true)
     }
+  })
+
+  it('clears the filters that no enabled feature adds', () => {
+    const form = { ...emptyForm(), division: ['1'], gender: 'W' as const, category: ['2'] }
+    clearDisabledFilters(form, (filter) => filter === 'gender')
+    expect(form).toMatchObject({ division: [], gender: 'W', category: ['2'] })
+    clearDisabledFilters(form, () => false)
+    expect(form).toMatchObject({ division: [], gender: '', category: ['2'] })
   })
 })

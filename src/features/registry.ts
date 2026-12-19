@@ -42,7 +42,7 @@ export type FeatureRoute = Readonly<{
 }>
 
 /** An optional filter that a feature adds to the statistics search. */
-export type StatisticsFilter = 'division'
+export type StatisticsFilter = 'division' | 'gender'
 
 /** Top-level translation namespaces the feature adds to the shared messages. */
 export type FeatureMessages = Readonly<Record<MessageLanguages, Readonly<Record<string, unknown>>>>

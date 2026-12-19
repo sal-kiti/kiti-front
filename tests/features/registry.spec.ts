@@ -15,6 +15,7 @@ import { divariFeature } from '@/features/divari'
 import { peliasFeature } from '@/features/pelias'
 import { siusImportFeature } from '@/features/siusImport'
 import { statisticsDivisionsFeature } from '@/features/statisticsDivisions'
+import { statisticsGenderFeature } from '@/features/statisticsGender'
 import { authenticatedUser, staffUser, unauthenticatedUser } from '../fixtures/users'
 import { buildFeature, buildFeatureRoute } from '../fixtures/features'
 
@@ -128,6 +129,8 @@ describe('feature registry', () => {
   it('adds the division filter to the statistics search only when enabled', () => {
     expect(hasStatisticsFilter({ features: [statisticsDivisionsFeature] }, 'division')).toBe(true)
     expect(hasStatisticsFilter({ features: [pohjolanMaljaFeature] }, 'division')).toBe(false)
+    expect(hasStatisticsFilter({ features: [statisticsGenderFeature] }, 'gender')).toBe(true)
+    expect(hasStatisticsFilter({ features: [statisticsGenderFeature] }, 'division')).toBe(false)
     expect(statisticsDivisionsFeature.routes).toEqual([])
   })
 

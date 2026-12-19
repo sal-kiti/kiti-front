@@ -388,6 +388,7 @@ describe('Kiti services', () => {
         trial: true,
         external: true,
         group_results: 2,
+        gender: 'W',
         page: 3,
       }),
     ).resolves.toEqual(data)
@@ -395,6 +396,7 @@ describe('Kiti services', () => {
       params: {
         sport: 1,
         group_results: 2,
+        gender: 'W',
         page: 3,
         'fields!': 'partial',
         category: '2,3',

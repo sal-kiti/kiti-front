@@ -116,11 +116,12 @@ describe('organization profiles', () => {
     expect(isSectionEnabled(sjalProfile, 'records')).toBe(false)
   })
 
-  it('defines SJAL with Divari, rankings, division statistics and its own wording', () => {
+  it('defines SJAL with Divari, rankings, statistics filters and its own wording', () => {
     expect(sjalProfile.features.map((feature) => feature.id)).toEqual([
       'divari',
       'sjal-ranking',
       'statistics-divisions',
+      'statistics-gender',
     ])
     expect(sjalProfile).toMatchObject({
       id: 'sjal',

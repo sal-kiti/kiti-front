@@ -112,6 +112,15 @@
             :label="$t('stats.max_results')"
             outlined
           />
+          <q-select
+            v-if="genderFilter"
+            v-model="form.gender"
+            :options="genderOptions"
+            :label="$t('statistics_gender.gender')"
+            emit-value
+            map-options
+            outlined
+          />
           <q-checkbox v-model="form.approved" :label="$t('stats.approved_only')" />
           <q-checkbox v-model="form.trial" :label="$t('stats.trial_only')" />
           <q-checkbox v-model="form.external" :label="$t('stats.external')" />
@@ -159,7 +168,12 @@ import StatisticsResults from '@/components/StatisticsResults.vue'
 import StatisticsLinkSave from '@/components/StatisticsLinkSave.vue'
 import { useAppStore } from '@/stores/app'
 import { getActiveOrganizationProfile } from '@/organization/active'
-import { getFeatureLinks, hasStatisticsFilter, isFeatureLinkVisible } from '@/features/registry'
+import {
+  getFeatureLinks,
+  hasStatisticsFilter,
+  isFeatureLinkVisible,
+  type StatisticsFilter,
+} from '@/features/registry'
 import { useReferenceList } from '@/composables/useReferenceList'
 import { useSingleSport } from '@/composables/useSingleSport'
 import { getCompetitionLevels, getSports } from '@/services/kiti/competitions'
@@ -178,6 +192,7 @@ import {
   maxResultOptions,
   parseForm,
   parseSport,
+  clearDisabledFilters,
 } from '@/utils/statistics'
 
 const route = useRoute()
@@ -206,7 +221,10 @@ const levels = useReferenceList(getCompetitionLevels)
 const organizations = useReferenceList(getOrganizations)
 const categories = useReferenceList(() => getCategories(sport.value!))
 const types = useReferenceList(() => getStatisticsCompetitionTypes(sport.value!))
-const divisionFilter = hasStatisticsFilter(getActiveOrganizationProfile(), 'division')
+const isFilterEnabled = (filter: StatisticsFilter) =>
+  hasStatisticsFilter(getActiveOrganizationProfile(), filter)
+const divisionFilter = isFilterEnabled('division')
+const genderFilter = isFilterEnabled('gender')
 const divisions = useReferenceList(() => getDivisions(sport.value!))
 /** The sport's own lists; divisions only when an enabled feature adds the division filter. */
 const sportLists = [categories, types, ...(divisionFilter ? [divisions] : [])]
@@ -220,6 +238,11 @@ const categoryOptions = computed(() =>
     ? categories.items.value
     : categories.items.value.filter((item) => form.division.includes(String(item.division))),
 )
+const genderOptions = computed(() => [
+  { label: t('statistics_gender.all'), value: '' },
+  { label: t('statistics_gender.men'), value: 'M' },
+  { label: t('statistics_gender.women'), value: 'W' },
+])
 const groupOptions = computed(() => [
   { label: t('stats.not_grouped'), value: '' },
   ...Array.from({ length: 10 }, (_, index) => ({
@@ -269,7 +292,7 @@ watch(
     const previous = sport.value
     sport.value = parseSport(query)
     Object.assign(form, emptyForm(), sport.value === null ? {} : parseForm(query))
-    if (!divisionFilter) form.division = []
+    clearDisabledFilters(form, isFilterEnabled)
     showExtras.value = hasExtraValues(form)
     if (sport.value !== previous) {
       if (sport.value === null) {

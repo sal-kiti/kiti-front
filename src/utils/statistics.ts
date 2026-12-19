@@ -1,5 +1,6 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
-import type { StatisticsQuery } from '@/services/kiti/statistics'
+import type { StatisticsFilter } from '@/features/registry'
+import type { StatisticsGender, StatisticsQuery } from '@/services/kiti/statistics'
 
 export const maxResultOptions = [10, 25, 50, 100]
 export const defaultMaxResults = 25
@@ -19,6 +20,7 @@ export interface StatisticsForm {
   external: boolean
   resultGte: string
   resultLte: string
+  gender: StatisticsGender | ''
 }
 
 export function emptyForm(): StatisticsForm {
@@ -37,6 +39,7 @@ export function emptyForm(): StatisticsForm {
     external: false,
     resultGte: '',
     resultLte: '',
+    gender: '',
   }
 }
 
@@ -85,7 +88,22 @@ export function parseForm(query: LocationQuery): StatisticsForm {
     external: single(query.external) !== '',
     resultGte: decimal(single(query.result_gte)),
     resultLte: decimal(single(query.result_lte)),
+    gender: gender(single(query.gender)),
   }
+}
+
+/** Only one gender can be filtered by, as in the legacy form. */
+function gender(value: string): StatisticsGender | '' {
+  return value === 'M' || value === 'W' ? value : ''
+}
+
+/** Clears the values of filters that no enabled feature adds to the search. */
+export function clearDisabledFilters(
+  form: StatisticsForm,
+  isEnabled: (filter: StatisticsFilter) => boolean,
+) {
+  if (!isEnabled('division')) form.division = []
+  if (!isEnabled('gender')) form.gender = ''
 }
 
 export function parseSport(query: LocationQuery) {
@@ -110,6 +128,7 @@ export function formToQuery(sport: number, form: StatisticsForm): LocationQueryR
     ...(form.external ? { external: '1' } : {}),
     ...(decimal(form.resultGte) ? { result_gte: decimal(form.resultGte) } : {}),
     ...(decimal(form.resultLte) ? { result_lte: decimal(form.resultLte) } : {}),
+    ...(form.gender ? { gender: form.gender } : {}),
     ...(form.maxResults !== String(defaultMaxResults) ? { max_results: form.maxResults } : {}),
     load: '1',
   }
@@ -132,6 +151,7 @@ export function formToSearch(sport: number, form: StatisticsForm): StatisticsQue
     ...(form.external ? { external: true } : {}),
     ...(decimal(form.resultGte) ? { result_gte: decimal(form.resultGte) } : {}),
     ...(decimal(form.resultLte) ? { result_lte: decimal(form.resultLte) } : {}),
+    ...(form.gender ? { gender: form.gender } : {}),
   }
 }
 
@@ -145,6 +165,7 @@ export function hasExtraValues(form: StatisticsForm) {
     form.groupResults !== '' ||
     form.resultGte !== '' ||
     form.resultLte !== '' ||
+    form.gender !== '' ||
     form.maxResults !== String(defaultMaxResults)
   )
 }

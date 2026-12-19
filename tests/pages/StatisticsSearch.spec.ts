@@ -7,6 +7,7 @@ import type { FeatureContribution } from '@/features/registry'
 import { pohjolanMaljaFeature } from '@/features/pohjolanMalja'
 import { sjalRankingFeature } from '@/features/sjalRanking'
 import { statisticsDivisionsFeature } from '@/features/statisticsDivisions'
+import { statisticsGenderFeature } from '@/features/statisticsGender'
 
 const m = vi.hoisted(() => ({
   getSports: vi.fn(),
@@ -253,6 +254,38 @@ describe('StatisticsSearch', () => {
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
       expect(options(wrapper, 'stats-division')).toEqual(['Recurve', 'Compound'])
     })
+  })
+
+  it('filters by one gender among the extra fields when a feature adds it', async () => {
+    activeProfile.features = [statisticsGenderFeature]
+    const { wrapper, router } = await mountPage('/statistics?sport=1&gender=W&load=1')
+    const genderSelect = () =>
+      wrapper
+        .findAllComponents({ name: 'QSelect' })
+        .find((select) => select.props('label') === 'statistics_gender.gender')!
+
+    expect(genderSelect().props('modelValue')).toBe('W')
+    expect(genderSelect().props('options')).toEqual([
+      { label: 'statistics_gender.all', value: '' },
+      { label: 'statistics_gender.men', value: 'M' },
+      { label: 'statistics_gender.women', value: 'W' },
+    ])
+    expect(wrapper.find('.results').text()).toContain('"gender":"W"')
+
+    genderSelect().vm.$emit('update:modelValue', 'M')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toMatchObject({ gender: 'M', load: '1' })
+    expect(wrapper.find('.results').text()).toContain('"gender":"M"')
+  })
+
+  it('has no gender filter unless a feature adds it, and ignores one in the link', async () => {
+    const { wrapper } = await mountPage('/statistics?sport=1&gender=W&group_results=2&load=1')
+
+    const labels = wrapper.findAllComponents({ name: 'QSelect' }).map((s) => s.props('label'))
+    expect(labels).toContain('stats.group_results')
+    expect(labels).not.toContain('statistics_gender.gender')
+    expect(wrapper.find('.results').text()).not.toContain('gender')
   })
 
   it('has no division filter unless a feature adds it, and ignores one in the link', async () => {

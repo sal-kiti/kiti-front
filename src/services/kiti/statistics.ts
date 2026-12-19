@@ -48,8 +48,12 @@ export interface StatisticsQuery {
   external?: boolean
   result_gte?: string
   result_lte?: string
+  /** Applied only for the values in the backend's `GENDER_IN_RESULT_LIST_FILTERING` setting. */
+  gender?: StatisticsGender
   page?: number
 }
+
+export type StatisticsGender = 'M' | 'W'
 
 // Grouped results contain only the athlete and the summed result; teams have no athlete.
 export type StatisticsResult = Pick<components['schemas']['ResultLimited'], 'id' | 'result'> &
