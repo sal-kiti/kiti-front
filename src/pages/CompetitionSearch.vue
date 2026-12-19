@@ -38,7 +38,7 @@
       {{ $t('competition.types_empty') }}
     </p>
     <form class="search-form" @submit.prevent="submitSearch">
-      <fieldset class="native-fieldset sport-selection">
+      <fieldset v-if="!sportChosenAutomatically" class="native-fieldset sport-selection">
         <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
         <q-btn
           type="button"
@@ -219,6 +219,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import EventDateRange from '@/components/EventDateRange.vue'
+import { useSingleSport } from '@/composables/useSingleSport'
 import {
   getCompetitionLevels,
   getCompetitionTypes,
@@ -246,6 +247,15 @@ const sportsLoading = ref(false)
 const sportsError = ref(false)
 const typesLoading = ref(false)
 const typesError = ref(false)
+// With one sport, "All sports" and that sport are the same, so the sport choice is hidden.
+const singleSport = useSingleSport(
+  sports,
+  () => selectedSport.value === '',
+  (sport) => changeSport(String(sport.id)),
+)
+const sportChosenAutomatically = computed(
+  () => singleSport.value !== null && selectedSport.value === String(singleSport.value.id),
+)
 const showTypes = computed(() => !!selectedSport.value || selectedTypes.value.length > 0)
 const sportOptions = computed(() => [
   ...sports.value,

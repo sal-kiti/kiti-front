@@ -49,7 +49,10 @@ describe('Statistics search', () => {
   it('searches ranked results on a mobile viewport', () => {
     cy.viewport(390, 844)
     cy.appVisit('/statistics')
-    cy.contains('button', 'Shooting').click()
+    // The only sport is selected without a choice.
+    cy.location('search').should('eq', '?sport=1')
+    cy.get('.sport-selection').should('not.exist')
+    cy.checkAccessibility()
     cy.get('#stats-category').select('Women')
     cy.contains('button', 'Search').click()
     cy.wait('@results').its('request.url').should('include', 'category=4').and('include', 'sport=1')

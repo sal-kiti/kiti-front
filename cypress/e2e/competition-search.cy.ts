@@ -31,9 +31,13 @@ describe('Competition search', () => {
   it('reloads filtered results and reference data in the selected language', () => {
     cy.viewport(390, 844)
     cy.intercept('GET', '**/api/sports/?*', (req) => {
+      const fi = req.headers['accept-language'] === 'fi'
       req.reply({
-        count: 1,
-        results: [{ id: 1, name: req.headers['accept-language'] === 'fi' ? 'Lajiryhmä' : 'Sport' }],
+        count: 2,
+        results: [
+          { id: 1, name: fi ? 'Lajiryhmä' : 'Sport' },
+          { id: 2, name: fi ? 'Muu' : 'Other' },
+        ],
       })
     }).as('localizedSports')
     cy.intercept('GET', '**/api/competitionlevels/?*', (req) => {

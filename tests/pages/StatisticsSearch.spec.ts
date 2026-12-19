@@ -187,4 +187,18 @@ describe('StatisticsSearch', () => {
     expect(wrapper.text()).toContain('competition.sports_error')
     expect(m.getSports).toHaveBeenCalledTimes(2)
   })
+
+  it('selects the only sport and hides the sport choice', async () => {
+    m.getSports.mockResolvedValue([{ id: 1, name: 'Rifle' }])
+    const { wrapper, router } = await mountPage('/statistics')
+
+    expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+    expect(wrapper.find('.sport-selection').exists()).toBe(false)
+    expect(wrapper.find('form').exists()).toBe(true)
+    expect(m.getCategories).toHaveBeenCalledWith(1)
+
+    await router.push('/statistics')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+  })
 })

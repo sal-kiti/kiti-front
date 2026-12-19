@@ -17,7 +17,7 @@
       <template #action><q-btn flat :label="$t('retry')" @click="loadSportData" /></template>
     </q-banner>
 
-    <fieldset class="native-fieldset sport-selection">
+    <fieldset v-if="!sportChosenAutomatically" class="native-fieldset sport-selection">
       <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
       <q-btn
         v-for="item in sports.items.value"
@@ -88,6 +88,7 @@ import { useAppStore } from '@/stores/app'
 import MultiSelectField from '@/components/MultiSelectField.vue'
 import RecordResults from '@/components/RecordResults.vue'
 import { useReferenceList } from '@/composables/useReferenceList'
+import { useSingleSport } from '@/composables/useSingleSport'
 import { getSports } from '@/services/kiti/competitions'
 import { getCategories, getStatisticsCompetitionTypes } from '@/services/kiti/statistics'
 import { getRecordLevels, type RecordQuery } from '@/services/kiti/records'
@@ -109,6 +110,13 @@ const form = reactive(emptyForm())
 const searchQuery = ref<RecordQuery | null>(null)
 
 const sports = useReferenceList(getSports)
+// The unapproved record list is not limited to a sport, so it is left as it is.
+const singleSport = useSingleSport(
+  sports.items,
+  () => sport.value === null && route.query.approved !== '0',
+  (item) => void router.replace({ query: { sport: String(item.id) } }),
+)
+const sportChosenAutomatically = computed(() => sport.value === singleSport.value?.id)
 const levels = useReferenceList(getRecordLevels)
 const categories = useReferenceList(() => getCategories(sport.value!))
 const types = useReferenceList(() => getStatisticsCompetitionTypes(sport.value!))

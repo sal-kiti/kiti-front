@@ -63,7 +63,10 @@ describe('CompetitionSearch', () => {
     await flushPromises()
     await wrapper.findAll('button').at(-1)!.trigger('click')
     await wrapper.get('.keyword-selection input[type="text"]').setValue('draft')
-    getSports.mockResolvedValueOnce([{ id: 1, name: 'Lajiryhmä' }])
+    getSports.mockResolvedValueOnce([
+      { id: 1, name: 'Lajiryhmä' },
+      { id: 2, name: 'Muu' },
+    ])
     getCompetitionLevels.mockResolvedValueOnce([{ id: 1, name: 'Luokitus' }])
     getCompetitionTypes.mockResolvedValueOnce([{ id: 3, name: 'Kivääri' }])
     getCompetitions.mockResolvedValueOnce({
@@ -98,12 +101,18 @@ describe('CompetitionSearch', () => {
         resolve = done
       }),
     )
-    getSports.mockResolvedValueOnce([{ id: 1, name: 'Uusi' }])
+    getSports.mockResolvedValueOnce([
+      { id: 1, name: 'Uusi' },
+      { id: 2, name: 'Muu' },
+    ])
     const wrapper = mountPage()
     getCompetitionLevels.mockRejectedValueOnce(new Error('offline'))
     mockLocale.value = 'fi'
     await flushPromises()
-    resolve([{ id: 1, name: 'Old sport' }])
+    resolve([
+      { id: 1, name: 'Old sport' },
+      { id: 2, name: 'Other' },
+    ])
     await flushPromises()
     expect(wrapper.get('.sport-selection').text()).toContain('Uusi')
     expect(wrapper.get('.sport-selection').text()).not.toContain('Old sport')
@@ -475,5 +484,30 @@ describe('CompetitionSearch', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('competition.empty')
     expect(wrapper.text()).not.toContain('Test competition')
+  })
+
+  it('selects the only sport, hides the sport choice and searches with it', async () => {
+    getSports.mockResolvedValue([{ id: 1, name: 'Shooting' }])
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.find('.sport-selection').exists()).toBe(false)
+    expect(getCompetitionTypes).toHaveBeenLastCalledWith(1)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(push).toHaveBeenLastCalledWith({
+      name: 'competition-search',
+      query: { sport: '1', load: '1' },
+    })
+  })
+
+  it('shows the sport choice when the route selects a sport that is not available', async () => {
+    route.query = { sport: '9' }
+    getSports.mockResolvedValue([{ id: 1, name: 'Shooting' }])
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.get('.sport-selection').text()).toContain('Shooting')
+    expect(wrapper.get('.sport-selection [aria-pressed="true"]').text()).toContain('(9)')
   })
 })
