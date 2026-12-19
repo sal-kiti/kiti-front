@@ -53,7 +53,7 @@ async function selectHistorical(division: string) {
 <template>
   <q-page padding>
     <h1>{{ $t('sjal.ranking') }}</h1>
-    <fieldset class="native-fieldset">
+    <fieldset class="native-fieldset ranking-selection">
       <legend>{{ $t('sjal.rolling') }}</legend>
       <q-btn
         v-for="division in rollingRankingDivisions"
@@ -67,7 +67,7 @@ async function selectHistorical(division: string) {
         @click="selectRolling(division)"
       />
     </fieldset>
-    <fieldset class="native-fieldset">
+    <fieldset class="native-fieldset ranking-selection">
       <legend>{{ $t('sjal.historical') }}</legend>
       <div :aria-label="$t('sjal.season')">
         <q-btn
@@ -100,3 +100,9 @@ async function selectHistorical(division: string) {
     <p v-else>{{ $t('sjal.select') }}</p>
   </q-page>
 </template>
+
+<style scoped>
+.ranking-selection {
+  margin-bottom: 1rem;
+}
+</style>

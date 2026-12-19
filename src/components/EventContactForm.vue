@@ -60,7 +60,7 @@
             </span>
           </li>
         </ul>
-        <div v-if="count > pageSize" class="row q-gutter-sm">
+        <div v-if="count > pageSize" class="row q-gutter-sm q-mb-md">
           <q-btn flat :label="$t('stats.previous')" :disable="page === 1" @click="changePage(-1)" />
           <span aria-live="polite" aria-atomic="true">{{
             $t('stats.page', { page, total: Math.ceil(count / pageSize) })
