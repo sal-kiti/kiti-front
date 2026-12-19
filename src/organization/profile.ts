@@ -10,10 +10,14 @@ type DeepPartial<T> = T extends string
     ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
     : never
 
+/** Shared sections that a profile can leave out when the organization does not use them. */
+export type OptionalSection = 'records'
+
 export type OrganizationProfile = Readonly<{
   id: string
   homePage: HomePageLoader
   features: readonly FeatureContribution[]
+  hiddenSections?: readonly OptionalSection[]
   branding: Readonly<{
     nameKey: 'federation_name'
     logo: string | null
@@ -33,7 +37,18 @@ export function defineOrganizationProfile(profile: OrganizationProfile): Organiz
   return Object.freeze({
     ...profile,
     features: Object.freeze([...profile.features]),
+    ...(profile.hiddenSections && {
+      hiddenSections: Object.freeze([...profile.hiddenSections]),
+    }),
     branding: Object.freeze({ ...profile.branding }),
     translationOverrides: Object.freeze({ ...profile.translationOverrides }),
   })
+}
+
+/** Whether the profile shows a shared section: its route, menu item and home page link. */
+export function isSectionEnabled(
+  profile: Pick<OrganizationProfile, 'hiddenSections'>,
+  section: OptionalSection,
+): boolean {
+  return !profile.hiddenSections?.includes(section)
 }

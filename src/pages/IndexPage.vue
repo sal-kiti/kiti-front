@@ -21,8 +21,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAppStore } from '@/stores/app'
+import { getActiveOrganizationProfile } from '@/organization/active'
+import { isSectionEnabled } from '@/organization/profile'
 
 const app = useAppStore()
+const recordsSection = {
+  title: 'record',
+  count: 2,
+  description: 'home.records_description',
+  to: '/records',
+  linkLabel: 'home.to_records',
+}
 const publicSections = [
   {
     title: 'event.title',
@@ -45,13 +54,7 @@ const publicSections = [
     to: '/statistics',
     linkLabel: 'home.to_statistics',
   },
-  {
-    title: 'record',
-    count: 2,
-    description: 'home.records_description',
-    to: '/records',
-    linkLabel: 'home.to_records',
-  },
+  ...(isSectionEnabled(getActiveOrganizationProfile(), 'records') ? [recordsSection] : []),
   {
     title: 'athlete',
     count: 2,

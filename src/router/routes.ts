@@ -2,18 +2,21 @@ import type { RouteRecordRaw } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
 import { getActiveOrganizationProfile } from '@/organization/active'
 import { createHomePageRoute } from '@/organization/homePages'
+import { isSectionEnabled } from '@/organization/profile'
 import { composeFeatureRoutes } from '@/features/registry'
 import type { PageLoader } from '@/features/prefetch'
 import { legacyRoutes } from './legacy'
 
 const profile = getActiveOrganizationProfile()
+const recordsEnabled = isSectionEnabled(profile, 'records')
+const recordSearchPage = () => import('@/pages/RecordSearch.vue')
 
 /** The main menu's pages, which are prefetched once the first page has rendered. */
 export const menuPages = {
   events: () => import('@/pages/EventList.vue'),
   competitions: () => import('@/pages/CompetitionSearch.vue'),
   statistics: () => import('@/pages/StatisticsSearch.vue'),
-  records: () => import('@/pages/RecordSearch.vue'),
+  ...(recordsEnabled && { records: recordSearchPage }),
   athletes: () => import('@/pages/AthleteSearch.vue'),
 } satisfies Record<string, PageLoader>
 
@@ -95,12 +98,16 @@ const coreRoutes: RouteRecordRaw[] = [
         component: () => import('@/pages/StatisticsLinks.vue'),
         meta: { titleKey: 'statistics' },
       },
-      {
-        path: 'records',
-        name: 'record-search',
-        component: menuPages.records,
-        meta: { titleKey: 'record', titleCount: 2 },
-      },
+      ...(recordsEnabled
+        ? [
+            {
+              path: 'records',
+              name: 'record-search',
+              component: recordSearchPage,
+              meta: { titleKey: 'record', titleCount: 2 },
+            },
+          ]
+        : []),
       {
         path: 'info',
         name: 'info',

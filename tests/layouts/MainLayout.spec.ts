@@ -6,6 +6,7 @@ import type { UserInfo } from '@/stores/app'
 import { mountWithDefaults } from '../support/mount'
 import { languageSwitcherStub, routerLinkStub, routerViewStub } from '../support/quasar-stubs'
 import type { FeatureContribution } from '@/features/registry'
+import type { OptionalSection } from '@/organization/profile'
 import { divariFeature } from '@/features/divari'
 
 const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore, mockOrganizationProfile } =
@@ -15,6 +16,7 @@ const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore, mockOrganizat
     mockCookiesSet: vi.fn(),
     mockOrganizationProfile: {
       features: [] as FeatureContribution[],
+      hiddenSections: [] as OptionalSection[],
       branding: {
         nameKey: 'federation_name',
         logo: '/assets/logo.png' as string | null,
@@ -102,6 +104,7 @@ describe('MainLayout.vue', () => {
       destination: 'https://www.ampumaurheiluliitto.fi/',
     }
     mockOrganizationProfile.features = []
+    mockOrganizationProfile.hiddenSections = []
     mockCookiesGet.mockReturnValue(undefined)
     mockAppStore.user = buildGuestUser()
     mockAppStore.editMode = false
@@ -173,6 +176,16 @@ describe('MainLayout.vue', () => {
     expect(buttons.some((button) => button.props('to') === '/records')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/info')).toBe(false)
     expect(buttons.filter((button) => button.props('disable'))).toHaveLength(0)
+  })
+
+  it('leaves the sections that the profile hides out of the navigation', () => {
+    mockOrganizationProfile.hiddenSections = ['records']
+    const wrapper = mountComponent()
+    const buttons = wrapper.findAllComponents({ name: 'QBtn' })
+
+    expect(wrapper.text()).not.toContain('Records')
+    expect(buttons.some((button) => button.props('to') === '/records')).toBe(false)
+    expect(buttons.some((button) => button.props('to') === '/athletes')).toBe(true)
   })
 
   it('shows the Info navigation item to authenticated users', () => {

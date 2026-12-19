@@ -8,6 +8,7 @@ export default defineOrganizationProfile({
   id: 'sjal',
   homePage: () => import('@/pages/SjalHomePage.vue'),
   features: [divariFeature, sjalRankingFeature],
+  hiddenSections: ['records'],
   branding: {
     nameKey: 'federation_name',
     logo,
