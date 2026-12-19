@@ -20,12 +20,14 @@
         {{ $t('competition.sports_error') }}
         <q-btn flat :label="$t('retry')" @click="loadSports" />
       </div>
-      <q-btn
-        type="submit"
-        outline
-        :disable="saving || (!search.trim() && !sport)"
-        :label="$t('search')"
-      />
+      <div class="row q-gutter-sm">
+        <q-btn
+          type="submit"
+          outline
+          :disable="saving || (!search.trim() && !sport)"
+          :label="$t('search')"
+        />
+      </div>
     </form>
     <div v-if="searched" :aria-busy="searchLoading">
       <p v-if="searchLoading" aria-live="polite" aria-atomic="true">
