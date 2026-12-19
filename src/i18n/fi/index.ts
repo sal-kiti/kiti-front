@@ -488,6 +488,7 @@ export default {
     next: 'Seuraavat vastuuhenkilöt',
     page: 'Sivu {page} / {total}',
     add: 'Lisää vastuuhenkilö',
+    close_form: 'Sulje',
     choose_type: 'Valitse rooli',
     selected_athlete: 'Valittu urheilija, Sportti ID: {id}',
     clear: 'Tyhjennä',

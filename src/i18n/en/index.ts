@@ -487,6 +487,7 @@ export default {
     next: 'Next contacts',
     page: 'Page {page} of {total}',
     add: 'Add contact',
+    close_form: 'Close',
     choose_type: 'Select a role',
     selected_athlete: 'Selected athlete, sport ID: {id}',
     clear: 'Clear',

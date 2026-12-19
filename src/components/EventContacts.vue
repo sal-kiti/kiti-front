@@ -105,13 +105,26 @@
       {{ $t('contact.permission_error') }}
       <template #action><q-btn flat :label="$t('retry')" @click="loadPermission" /></template>
     </q-banner>
-    <EventContactForm v-if="canManage" :event-id="eventId" @created="contactCreated" />
+    <template v-if="canManage">
+      <div v-if="showForm" ref="formContainer">
+        <EventContactForm :event-id="eventId" @created="contactCreated" />
+        <q-btn class="q-my-md" flat :label="$t('contact.close_form')" @click="closeForm" />
+      </div>
+      <q-btn
+        v-else
+        ref="addButton"
+        class="q-mb-md"
+        outline
+        :label="$t('contact.add')"
+        @click="openForm"
+      />
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 import axios from 'axios'
-import { computed, ref, watch, onUnmounted } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import eventsAPI from '@/services/kiti/events'
 import { getManagedOrganizations } from '@/services/kiti/info'
@@ -136,6 +149,9 @@ const permissionError = ref(false)
 const pendingDelete = ref<components['schemas']['EventContact'] | null>(null)
 const deleting = ref(false)
 const deleteError = ref('')
+const showForm = ref(false)
+const formContainer = useTemplateRef<HTMLElement>('formContainer')
+const addButton = useTemplateRef<{ $el: HTMLElement }>('addButton')
 const canManage = computed(() => {
   const event = props.event
   const user = app.user
@@ -193,6 +209,18 @@ function changePage(direction: -1 | 1) {
   void loadContacts()
 }
 
+async function openForm() {
+  showForm.value = true
+  await nextTick()
+  formContainer.value?.querySelector('input')?.focus()
+}
+
+async function closeForm() {
+  showForm.value = false
+  await nextTick()
+  addButton.value?.$el.focus()
+}
+
 function contactCreated() {
   offset.value = 0
   void loadContacts()
@@ -225,6 +253,7 @@ watch(
   () => props.eventId,
   () => {
     pendingDelete.value = null
+    showForm.value = false
     deleteError.value = ''
     offset.value = 0
     count.value = 0
@@ -234,6 +263,9 @@ watch(
   { immediate: true },
 )
 watch(locale, () => void loadContacts(), { flush: 'sync' })
+watch(canManage, (manageable) => {
+  if (!manageable) showForm.value = false
+})
 watch(
   [
     () => props.event?.id,
