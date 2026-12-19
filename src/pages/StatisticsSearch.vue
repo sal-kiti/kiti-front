@@ -1,17 +1,17 @@
 <template>
   <q-page padding>
     <h1>{{ $t('statistics') }}</h1>
-    <router-link class="internal-link" :to="{ name: 'statistics-links' }">
-      {{ $t('stats.saved_links') }}
-    </router-link>
-    <router-link
-      v-for="featureLink in visibleFeatureLinks"
-      :key="featureLink.routeName"
-      class="internal-link q-ml-md"
-      :to="{ name: featureLink.routeName }"
-    >
-      {{ $t(featureLink.titleKey) }}
-    </router-link>
+    <div class="section-links">
+      <q-btn outline no-caps :label="$t('stats.saved_links')" :to="{ name: 'statistics-links' }" />
+      <q-btn
+        v-for="featureLink in visibleFeatureLinks"
+        :key="featureLink.routeName"
+        outline
+        no-caps
+        :label="$t(featureLink.titleKey)"
+        :to="{ name: featureLink.routeName }"
+      />
+    </div>
 
     <p v-if="sports.loading.value" aria-live="polite" aria-atomic="true">
       {{ $t('competition.loading_sports') }}
@@ -270,6 +270,18 @@ watch(locale, () => {
 </script>
 
 <style scoped>
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.section-links :deep(.q-btn__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .sport-selection {
   display: flex;
   flex-wrap: wrap;

@@ -79,6 +79,18 @@ describe('StatisticsSearch', () => {
     expect(wrapper.find('.save-link').exists()).toBe(true)
   })
 
+  it('shows the saved statistics and feature sections as button links', async () => {
+    app.user.is_staff = true
+    const { wrapper } = await mountPage('/statistics')
+    const links = wrapper.findAll('.section-links a')
+
+    expect(links.map((link) => [link.attributes('href'), link.text()])).toEqual([
+      ['/statistics/links', 'stats.saved_links'],
+      ['/statistics/malja', 'stats.pohjolan_malja'],
+    ])
+    expect(links.every((link) => link.classes('q-btn'))).toBe(true)
+  })
+
   it('links to Pohjolan malja only for staff', async () => {
     const guest = await mountPage('/statistics')
     expect(guest.wrapper.find('a[href="/statistics/malja"]').exists()).toBe(false)
