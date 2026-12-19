@@ -128,4 +128,22 @@ describe('RecordSearch', () => {
     const { wrapper } = await mountPage('/records?approved=0')
     expect(wrapper.find('.results').text()).toBe('{"approved":false}')
   })
+
+  it('selects the only sport and hides the sport choice', async () => {
+    m.getSports.mockResolvedValue([{ id: 1, name: 'Rifle' }])
+    const { wrapper, router } = await mountPage('/records')
+
+    expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+    expect(wrapper.find('.sport-selection').exists()).toBe(false)
+    expect(wrapper.find('form').exists()).toBe(true)
+  })
+
+  it('keeps the unapproved record list across sports when there is only one sport', async () => {
+    m.getSports.mockResolvedValue([{ id: 1, name: 'Rifle' }])
+    const { wrapper, router } = await mountPage('/records?approved=0')
+
+    expect(router.currentRoute.value.query).toEqual({ approved: '0' })
+    expect(wrapper.find('.results').text()).toBe('{"approved":false}')
+    expect(wrapper.get('.sport-selection').text()).toContain('Rifle')
+  })
 })

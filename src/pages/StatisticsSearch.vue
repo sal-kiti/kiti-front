@@ -28,7 +28,7 @@
       <template #action><q-btn flat :label="$t('retry')" @click="loadSportData" /></template>
     </q-banner>
 
-    <fieldset class="native-fieldset sport-selection">
+    <fieldset v-if="!sportChosenAutomatically" class="native-fieldset sport-selection">
       <legend class="visually-hidden">{{ $t('competition.sport') }}</legend>
       <q-btn
         v-for="item in sports.items.value"
@@ -152,6 +152,7 @@ import { useAppStore } from '@/stores/app'
 import { getActiveOrganizationProfile } from '@/organization/active'
 import { getFeatureLinks, isFeatureLinkVisible } from '@/features/registry'
 import { useReferenceList } from '@/composables/useReferenceList'
+import { useSingleSport } from '@/composables/useSingleSport'
 import { getCompetitionLevels, getSports } from '@/services/kiti/competitions'
 import {
   getCategories,
@@ -185,6 +186,12 @@ const showExtras = ref(false)
 const searchQuery = ref<StatisticsQuery | null>(null)
 
 const sports = useReferenceList(getSports)
+const singleSport = useSingleSport(
+  sports.items,
+  () => sport.value === null,
+  (item) => void router.replace({ query: { sport: String(item.id) } }),
+)
+const sportChosenAutomatically = computed(() => sport.value === singleSport.value?.id)
 const levels = useReferenceList(getCompetitionLevels)
 const organizations = useReferenceList(getOrganizations)
 const categories = useReferenceList(() => getCategories(sport.value!))
