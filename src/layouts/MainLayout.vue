@@ -3,7 +3,8 @@
     <a class="skip-link" href="#main-content" @click.prevent="focusMainContent">{{
       $t('skip_to_content')
     }}</a>
-    <q-header elevated>
+    <!-- In dark mode the shadow shows as a blurred edge instead of a separation. -->
+    <q-header :elevated="!$q.dark.isActive">
       <q-toolbar>
         <a
           v-if="branding.logo && branding.destination"
