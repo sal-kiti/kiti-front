@@ -207,6 +207,10 @@ export default {
     delete_confirm: 'Delete “{name}”?',
     delete_failed: 'Could not delete the saved statistic. Please try again.',
     delete_navigation_failed: 'The statistic was deleted, but the list could not be opened.',
+    use_as_base: 'Use as base',
+    base_omitted:
+      'These search terms of “{name}” cannot be used in a new search and will be left out: {terms}.',
+    base_continue: 'Continue',
     edit_settings: 'Edit',
     link_public: 'Public',
     link_order: 'Order',

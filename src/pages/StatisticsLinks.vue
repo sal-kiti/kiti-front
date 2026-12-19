@@ -43,6 +43,14 @@
                 @click="edit(item)"
               />
               <q-btn
+                v-if="canUseAsBase && bases.get(item.id)"
+                flat
+                :label="$t('stats.use_as_base')"
+                :aria-label="`${$t('stats.use_as_base')}: ${item.name}`"
+                :disable="saving || deleting"
+                @click="useAsBase(item)"
+              />
+              <q-btn
                 v-if="canEdit && item.permissions.write"
                 flat
                 color="negative"
@@ -151,6 +159,28 @@
       $t(deleteError)
     }}</q-banner>
     <q-dialog
+      :model-value="!!selectedAsBase"
+      aria-labelledby="statistics-base-title"
+      @update:model-value="!$event && (selectedAsBase = null)"
+    >
+      <q-card>
+        <q-card-section id="statistics-base-title">{{
+          $t('stats.base_omitted', {
+            name: selectedAsBase?.name,
+            terms: selectedAsBase ? bases.get(selectedAsBase.id)?.dropped.join(', ') : '',
+          })
+        }}</q-card-section>
+        <q-card-actions align="right">
+          <q-btn flat :label="$t('stats.cancel')" @click="selectedAsBase = null" />
+          <q-btn
+            flat
+            :label="$t('stats.base_continue')"
+            @click="selectedAsBase && openBase(selectedAsBase)"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+    <q-dialog
       :model-value="!!selectedForDeletion"
       :persistent="deleting"
       aria-labelledby="delete-statistics-title"
@@ -194,6 +224,9 @@ import {
   type StatisticsLink,
 } from '@/services/kiti/statistics'
 import { useAppStore } from '@/stores/app'
+import { hasStatisticsFilter, type StatisticsFilter } from '@/features/registry'
+import { getActiveOrganizationProfile } from '@/organization/active'
+import { canCreateStatisticsLinks, savedLinkBase } from '@/utils/statistics'
 
 const route = useRoute()
 const router = useRouter()
@@ -214,6 +247,15 @@ const saving = ref(false)
 const updateError = ref('')
 const updatedName = ref('')
 const canEdit = computed(() => app.userStatus === 'ready' && app.user.is_staff && app.editMode)
+/** Saved search terms can start a new link for those who may save one. */
+const canUseAsBase = computed(() => app.editMode && canCreateStatisticsLinks(app))
+const isFilterEnabled = (filter: StatisticsFilter) =>
+  hasStatisticsFilter(getActiveOrganizationProfile(), filter)
+const bases = computed(
+  () =>
+    new Map(links.items.value.map((item) => [item.id, savedLinkBase(item.link, isFilterEnabled)])),
+)
+const selectedAsBase = ref<StatisticsLink | null>(null)
 const selected = computed(() =>
   links.items.value.find((item) => String(item.id) === route.params.id),
 )
@@ -227,6 +269,18 @@ const groups = computed(() => {
   }
   return grouped
 })
+
+function openBase(item: StatisticsLink) {
+  const base = bases.value.get(item.id)
+  selectedAsBase.value = null
+  if (base) void router.push({ name: 'statistics', query: base.query })
+}
+
+/** Terms the search form cannot hold are left out of the new search, after confirmation. */
+function useAsBase(item: StatisticsLink) {
+  if (bases.value.get(item.id)?.dropped.length) selectedAsBase.value = item
+  else openBase(item)
+}
 
 function edit(item: StatisticsLink) {
   editingId.value = item.id

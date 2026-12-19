@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  canCreateStatisticsLinks,
   emptyForm,
   formToQuery,
   formToSearch,
@@ -7,6 +8,7 @@ import {
   hasExtraValues,
   parseForm,
   parseSport,
+  savedLinkBase,
 } from '@/utils/statistics'
 
 describe('statistics query utilities', () => {
@@ -165,5 +167,66 @@ describe('statistics query utilities', () => {
     expect(form).toMatchObject({ division: [], gender: 'W', category: ['2'] })
     clearDisabledFilters(form, () => false)
     expect(form).toMatchObject({ division: [], gender: '', category: ['2'] })
+  })
+
+  it('lets staff and superusers create saved links, as the backend does', () => {
+    const user = { is_authenticated: true, is_staff: false, is_superuser: false }
+    expect(canCreateStatisticsLinks({ userStatus: 'ready', user })).toBe(false)
+    expect(
+      canCreateStatisticsLinks({ userStatus: 'ready', user: { ...user, is_staff: true } }),
+    ).toBe(true)
+    expect(
+      canCreateStatisticsLinks({ userStatus: 'ready', user: { ...user, is_superuser: true } }),
+    ).toBe(true)
+    expect(
+      canCreateStatisticsLinks({ userStatus: 'loading', user: { ...user, is_staff: true } }),
+    ).toBe(false)
+    expect(
+      canCreateStatisticsLinks({
+        userStatus: 'ready',
+        user: { ...user, is_authenticated: false, is_staff: true },
+      }),
+    ).toBe(false)
+  })
+
+  it('turns saved search terms into an unrun search and lists the terms it leaves out', () => {
+    const link =
+      '?fields!=partial&sport=1&category=3,4&division=2&type=5&start=2024-01-01&end=2024-12-31&limit=100&group_results=2&approved=1&gender=W&page=4'
+    const all = () => true
+    const none = () => false
+    expect(savedLinkBase(link, all)).toEqual({
+      query: {
+        sport: '1',
+        category: '3,4',
+        division: '2',
+        type: '5',
+        start: '2024-01-01',
+        end: '2024-12-31',
+        group_results: '2',
+        approved: '1',
+        gender: 'W',
+        max_results: '100',
+      },
+      dropped: [],
+    })
+    expect(savedLinkBase(link, none)?.dropped).toEqual(['division', 'gender'])
+    expect(savedLinkBase('sport=2&limit=25&result_gte=1,5', none)).toEqual({
+      query: { sport: '2', result_gte: '1.5' },
+      dropped: ['result_gte'],
+    })
+    expect(savedLinkBase('?category=3', all)).toBeNull()
+  })
+
+  it('treats a saved gender listing both genders as no gender filter, as the backend does', () => {
+    for (const gender of ['M,W', 'W,M']) {
+      expect(savedLinkBase(`?sport=1&gender=${gender}`, () => true)).toEqual({
+        query: { sport: '1' },
+        dropped: [],
+      })
+    }
+    for (const gender of ['M,M', 'M,U', 'M,W,U']) {
+      expect(savedLinkBase(`?sport=1&gender=${gender}`, () => true)?.dropped).toEqual(['gender'])
+    }
+    expect(savedLinkBase('?sport=1&gender=M,W', () => false)?.dropped).toEqual(['gender'])
   })
 })

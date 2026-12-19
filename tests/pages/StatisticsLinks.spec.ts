@@ -8,7 +8,11 @@ const { getStatisticsLinks, deleteStatisticsLink, updateStatisticsLink, app } = 
   getStatisticsLinks: vi.fn(),
   deleteStatisticsLink: vi.fn(),
   updateStatisticsLink: vi.fn(),
-  app: { userStatus: 'ready', user: { is_staff: false }, editMode: false },
+  app: {
+    userStatus: 'ready',
+    user: { is_authenticated: false, is_staff: false },
+    editMode: false,
+  },
 }))
 vi.mock('@/services/kiti/statistics', () => ({
   getStatisticsLinks,
@@ -65,6 +69,7 @@ describe('StatisticsLinks', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     mockLocale.value = 'en'
+    app.user.is_authenticated = false
     app.user.is_staff = false
     app.editMode = false
     getStatisticsLinks.mockResolvedValue(links)
@@ -333,5 +338,68 @@ describe('StatisticsLinks', () => {
     expect(form.find('[role="alert"]').text()).toContain('stats.update_failed')
     await form.findAll('button').at(-1)!.trigger('click')
     expect(wrapper.find('form').exists()).toBe(false)
+  })
+
+  describe('using saved search terms as a base', () => {
+    const baseLinks = [
+      { id: 4, group: 'G', name: 'Full', link: '?sport=1&category=3&limit=100', permissions: {} },
+      { id: 5, group: 'G', name: 'Gendered', link: '?sport=1&gender=W', permissions: {} },
+      { id: 6, group: 'G', name: 'No sport', link: '?category=3', permissions: {} },
+    ]
+    const baseButton = (wrapper: Awaited<ReturnType<typeof setup>>['wrapper'], name: string) =>
+      wrapper.find(`button[aria-label="stats.use_as_base: ${name}"]`)
+
+    beforeEach(() => {
+      getStatisticsLinks.mockResolvedValue(baseLinks)
+      app.user.is_authenticated = true
+      app.user.is_staff = true
+      app.editMode = true
+    })
+
+    it('fills in a new search from the saved terms without running it', async () => {
+      const { wrapper, router } = await setup()
+      expect(baseButton(wrapper, 'No sport').exists()).toBe(false)
+
+      await baseButton(wrapper, 'Full').trigger('click')
+      await flushPromises()
+
+      expect(router.currentRoute.value.name).toBe('statistics')
+      expect(router.currentRoute.value.query).toEqual({
+        sport: '1',
+        category: '3',
+        max_results: '100',
+      })
+    })
+
+    it('asks before leaving out terms the search form cannot hold', async () => {
+      const { wrapper, router } = await setup()
+      await baseButton(wrapper, 'Gendered').trigger('click')
+      const dialog = wrapper.get('#statistics-base-title')
+      expect(dialog.text()).toBe('stats.base_omitted')
+      expect(router.currentRoute.value.name).toBe('statistics-links')
+
+      const cancel = wrapper.findAll('button').find((button) => button.text() === 'stats.cancel')
+      await cancel!.trigger('click')
+      expect(wrapper.find('#statistics-base-title').exists()).toBe(false)
+
+      await baseButton(wrapper, 'Gendered').trigger('click')
+      const proceed = wrapper
+        .findAll('button')
+        .find((button) => button.text() === 'stats.base_continue')
+      await proceed!.trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.query).toEqual({ sport: '1' })
+    })
+
+    it.each([
+      ['outside edit mode', () => (app.editMode = false)],
+      ['without permission to create links', () => (app.user.is_staff = false)],
+      ['while the user is loading', () => (app.userStatus = 'loading')],
+    ])('is not offered %s', async (_state, change) => {
+      change()
+      const { wrapper } = await setup()
+      expect(baseButton(wrapper, 'Full').exists()).toBe(false)
+      app.userStatus = 'ready'
+    })
   })
 })
