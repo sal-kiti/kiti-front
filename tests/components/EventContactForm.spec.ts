@@ -144,4 +144,28 @@ describe('EventContactForm', () => {
     await flushPromises()
     expect(wrapper.emitted('created')).toBeUndefined()
   })
+
+  it('lists sport search results that include an athlete without an organization', async () => {
+    getAthletes.mockResolvedValue({
+      count: 2,
+      results: [athlete, { ...athlete, id: 8, first_name: 'Bea', organization_info: null }],
+    })
+    const wrapper = mountWithDefaults(EventContactForm, { props: { eventId: 42 } })
+    await flushPromises()
+    const searchForm = wrapper.findAll('form')[0]!
+    await searchForm.find('select').setValue('2')
+    await searchForm.trigger('submit')
+    await flushPromises()
+
+    expect(getAthletes).toHaveBeenCalledWith({
+      search: '',
+      limit: 20,
+      page: 1,
+      sport: 2,
+      info: 'merit',
+    })
+    expect(wrapper.text()).not.toContain('athlete_page.loading')
+    expect(wrapper.text()).toContain('Ada Example (123)')
+    expect(wrapper.text()).toContain('Bea Example (123)')
+  })
 })
