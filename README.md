@@ -22,7 +22,10 @@ serving as a reference, this project should provide an ideal environment for AI-
 Install dependencies with `npm ci` and start the app with `npm run dev`. Development defaults
 connect to Django at `http://localhost:8000`; authentication routes are proxied through the frontend
 dev server so Django's root-relative `next` paths return to the SPA. Configure the API, admin, and
-public paths in `.env.development` or `.env.production` (see `.env.example`).
+public paths in `.env.development` or `.env.production` (see `.env.example`). To use another env
+file, name it in `DOTENV_CONFIG_PATH`, for example
+`DOTENV_CONFIG_PATH=.env.local.sjal npm run build`; it replaces the mode's file, and environment
+variables override its values. The dev server, build and Cypress all read it.
 Set `VITE_APP_PELIAS_API_URL` to the Pelias API base URL to enable the Pelias results importer;
 development defaults to the legacy Pelias service.
 The login and logout paths must resolve to Django's `/auth/login/` and `/auth/logout/` routes.
