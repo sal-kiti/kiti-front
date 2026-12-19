@@ -43,4 +43,11 @@ sjal('SJAL statistics', () => {
     cy.get('body').should('have.class', 'body--dark')
     cy.checkAccessibility()
   })
+
+  it('calls saved statistics qualifications', () => {
+    cy.appVisit('/statistics')
+    cy.contains('a.q-btn', 'Qualifications').click()
+    cy.contains('h1', 'Qualifications').should('be.visible')
+    cy.location('pathname').should('match', /\/statistics\/links$/)
+  })
 })

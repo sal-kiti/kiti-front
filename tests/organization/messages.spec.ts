@@ -64,6 +64,15 @@ describe('profile translation overrides', () => {
     expect(sjal.en).toHaveProperty('statistics_divisions.division', 'Division')
   })
 
+  it('names saved statistics qualifications for SJAL', () => {
+    const sjal = createProfileMessages(sjalProfile) as Record<string, Record<string, unknown>>
+    const sal = createProfileMessages(salProfile) as Record<string, Record<string, unknown>>
+    expect(sjal.en).toHaveProperty('stats.saved_links', 'Qualifications')
+    expect(sjal.fi).toHaveProperty('stats.saved_links', 'Karsinnat')
+    expect(sal.en).toHaveProperty('stats.saved_links', 'Saved statistics')
+    expect(sjal.fi).toHaveProperty('stats.link_name', 'Nimi')
+  })
+
   it('rejects a feature translation namespace that replaces a shared one', () => {
     const feature = buildFeature({ messages: { en: { home: {} }, fi: {} } })
 
