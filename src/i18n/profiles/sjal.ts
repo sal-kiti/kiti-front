@@ -7,6 +7,9 @@ export default {
       heading: 'SJAL Statistics Service',
       description: "Finnish Archery Association's results and statistics.",
     },
+    stats: {
+      saved_links: 'Qualifications',
+    },
   },
   fi: {
     app_title: 'Tilasto',
@@ -14,6 +17,9 @@ export default {
     home: {
       heading: 'SJAL Tilastopalvelu',
       description: 'Suomen Jousiampujain Liiton kilpailutulokset ja tilastot.',
+    },
+    stats: {
+      saved_links: 'Karsinnat',
     },
     statistics_divisions: {
       division: 'Jousityyppi',
