@@ -120,7 +120,7 @@ describe('organization profiles', () => {
     expect(sjalProfile.features.map((feature) => feature.id)).toEqual(['divari', 'sjal-ranking'])
     expect(sjalProfile).toMatchObject({
       id: 'sjal',
-      branding: { destination: '/' },
+      branding: { destination: 'https://www.sjal.fi/' },
       translationOverrides: { en: { app_title: 'Tilasto' }, fi: { app_title: 'Tilasto' } },
     })
   })

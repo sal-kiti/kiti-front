@@ -13,7 +13,7 @@ export default defineOrganizationProfile({
     nameKey: 'federation_name',
     logo,
     logoAltTextKey: 'federation_name',
-    destination: '/',
+    destination: 'https://www.sjal.fi/',
   },
   translationOverrides,
 })

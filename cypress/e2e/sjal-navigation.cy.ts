@@ -14,6 +14,7 @@ sjal('SJAL navigation', () => {
     cy.wait('@currentUser')
     cy.get('nav').contains('Athletes').should('be.visible')
     cy.get('nav').contains('Records').should('not.exist')
+    cy.get('a.header-logo').should('have.attr', 'href', 'https://www.sjal.fi/')
 
     cy.appVisit('/records')
     cy.contains('Page not found').should('be.visible')
