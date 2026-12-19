@@ -40,8 +40,8 @@ frontend. It defaults to `sal` when unset; an unknown or malformed value fails t
 development server instead of silently using another organization's branding. Profile selection is
 build-time configuration, so deployments need a separate build for each organization.
 The `sal` profile enables Pohjolan malja, Pelias import and the SIUS result file format.
-The `sjal` profile enables Divari, SJAL ranking views and a division filter in statistics, with
-legacy-compatible branding, and hides the unused Records section. Its home page uses the SJAL rolling ranking API; the ranking
+The `sjal` profile enables Divari, SJAL ranking views and division and gender filters in statistics,
+with legacy-compatible branding, and hides the unused Records section. Its home page uses the SJAL rolling ranking API; the ranking
 page also supports historical seasons.
 Each profile is a module in `src/organization/profiles/`, registered in
 `src/organization/profileSelection.ts` and bundled through the `#organization-profile` alias, so

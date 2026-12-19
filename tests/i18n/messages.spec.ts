@@ -7,6 +7,7 @@ import { sjalRankingFeature } from '@/features/sjalRanking'
 import { peliasFeature } from '@/features/pelias'
 import { siusImportFeature } from '@/features/siusImport'
 import { statisticsDivisionsFeature } from '@/features/statisticsDivisions'
+import { statisticsGenderFeature } from '@/features/statisticsGender'
 import { createProfileMessages } from '@/organization/messages'
 import { buildProfile } from '../fixtures/features'
 
@@ -20,6 +21,7 @@ const locales = createProfileMessages(
       peliasFeature,
       siusImportFeature,
       statisticsDivisionsFeature,
+      statisticsGenderFeature,
     ],
   }),
 )

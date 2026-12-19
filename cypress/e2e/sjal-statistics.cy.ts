@@ -44,6 +44,22 @@ sjal('SJAL statistics', () => {
     cy.checkAccessibility()
   })
 
+  it('filters results by gender among the extra fields', () => {
+    cy.appVisit('/statistics')
+    cy.wait('@divisions')
+    cy.contains('button', 'Extra fields').click()
+    cy.contains('.q-field', 'Gender').should('contain', 'All').click()
+    cy.get('[role="listbox"]').should('be.visible')
+    cy.checkAccessibility()
+    cy.contains('[role="option"]', 'Women').click()
+    cy.contains('button', 'Search').click()
+    cy.wait('@results').its('request.query').should('include', { sport: '1', gender: 'W' })
+    cy.location('search').should('include', 'gender=W')
+    cy.contains('.q-field', 'Gender').should('contain', 'Women')
+    cy.get('[role="switch"][aria-label="Dark mode"]').click()
+    cy.checkAccessibility()
+  })
+
   it('calls saved statistics qualifications', () => {
     cy.appVisit('/statistics')
     cy.contains('a.q-btn', 'Qualifications').click()
