@@ -280,4 +280,30 @@ describe('Statistics search', () => {
     cy.get('table').should('not.exist')
     cy.checkAccessibility()
   })
+
+  it('shows categories selected from a link even below the visible rows', () => {
+    cy.intercept('GET', '**/api/categories/?*', {
+      count: 20,
+      results: Array.from({ length: 20 }, (_, index) => ({
+        id: index + 1,
+        name: `Class ${index + 1}`,
+      })),
+    })
+    cy.appVisit('/statistics?sport=1&category=17')
+    const expectVisibleSelection = (background: string) => {
+      cy.get('#stats-category option:checked').should(($option) => {
+        expect($option).to.have.length(1).and.have.text('Class 17')
+        const list = $option.parent()[0]!.getBoundingClientRect()
+        const option = $option[0]!.getBoundingClientRect()
+        expect(option.top).to.be.at.least(list.top)
+        expect(option.bottom).to.be.at.most(list.bottom)
+        expect(getComputedStyle($option[0]!).backgroundColor).to.equal(background)
+      })
+    }
+    expectVisibleSelection('rgb(21, 101, 192)')
+    cy.get('[role="switch"][aria-label="Dark mode"]').click()
+    cy.get('body').should('have.class', 'body--dark')
+    expectVisibleSelection('rgb(144, 202, 249)')
+    cy.checkAccessibility()
+  })
 })
