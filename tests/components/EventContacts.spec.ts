@@ -21,7 +21,8 @@ vi.mock('@/components/EventContactForm.vue', () => ({
   default: {
     props: ['eventId'],
     emits: ['created'],
-    template: '<button @click="$emit(\'created\')">create</button>',
+    template:
+      '<div class="contact-form-stub"><input /><button @click="$emit(\'created\')">create</button></div>',
   },
 }))
 
@@ -234,5 +235,61 @@ describe('EventContacts', () => {
     await flushPromises()
     expect(wrapper.text()).not.toContain('contact.remove')
     expect(wrapper.text()).not.toContain('create')
+  })
+
+  it('shows the contact form only after the user chooses to add a contact', async () => {
+    setMockEditMode(true)
+    setMockUser(staffUser)
+    const wrapper = mountWithDefaults(EventContacts, {
+      props: { eventId: 42, event: fakeEvent },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    const addButton = () => wrapper.findAll('button').find((b) => b.text() === 'contact.add')
+
+    expect(wrapper.find('.contact-form-stub').exists()).toBe(false)
+    await addButton()!.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.contact-form-stub').exists()).toBe(true)
+    expect(document.activeElement).toBe(wrapper.get('.contact-form-stub input').element)
+    expect(addButton()).toBeUndefined()
+
+    await wrapper.get('.contact-form-stub button').trigger('click')
+    await flushPromises()
+    expect(getContacts).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('.contact-form-stub').exists()).toBe(true)
+
+    const close = wrapper.findAll('button').find((b) => b.text() === 'contact.close_form')!
+    await close.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.contact-form-stub').exists()).toBe(false)
+    expect(document.activeElement).toBe(addButton()!.element)
+  })
+
+  it('hides an open contact form when the event changes or editing ends', async () => {
+    setMockEditMode(true)
+    setMockUser(staffUser)
+    const wrapper = mountWithDefaults(EventContacts, { props: { eventId: 42, event: fakeEvent } })
+    await flushPromises()
+    const open = async () => {
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'contact.add')!
+        .trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.contact-form-stub').exists()).toBe(true)
+    }
+
+    await open()
+    await wrapper.setProps({ eventId: 43, event: { ...fakeEvent, id: 43 } })
+    await flushPromises()
+    expect(wrapper.find('.contact-form-stub').exists()).toBe(false)
+
+    await open()
+    setMockEditMode(false)
+    await flushPromises()
+    setMockEditMode(true)
+    await flushPromises()
+    expect(wrapper.find('.contact-form-stub').exists()).toBe(false)
   })
 })
