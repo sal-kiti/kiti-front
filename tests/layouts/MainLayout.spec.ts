@@ -9,37 +9,44 @@ import type { FeatureContribution } from '@/features/registry'
 import type { OptionalSection } from '@/organization/profile'
 import { divariFeature } from '@/features/divari'
 
-const { mockDarkSet, mockCookiesGet, mockCookiesSet, mockAppStore, mockOrganizationProfile } =
-  vi.hoisted(() => ({
-    mockDarkSet: vi.fn(),
-    mockCookiesGet: vi.fn(),
-    mockCookiesSet: vi.fn(),
-    mockOrganizationProfile: {
-      features: [] as FeatureContribution[],
-      hiddenSections: [] as OptionalSection[],
-      branding: {
-        nameKey: 'federation_name',
-        logo: '/assets/logo.png' as string | null,
-        logoAltTextKey: 'federation_name',
-        destination: 'https://www.ampumaurheiluliitto.fi/' as string | undefined,
-      },
+const {
+  mockDark,
+  mockDarkSet,
+  mockCookiesGet,
+  mockCookiesSet,
+  mockAppStore,
+  mockOrganizationProfile,
+} = vi.hoisted(() => ({
+  mockDark: { isActive: false },
+  mockDarkSet: vi.fn(),
+  mockCookiesGet: vi.fn(),
+  mockCookiesSet: vi.fn(),
+  mockOrganizationProfile: {
+    features: [] as FeatureContribution[],
+    hiddenSections: [] as OptionalSection[],
+    branding: {
+      nameKey: 'federation_name',
+      logo: '/assets/logo.png' as string | null,
+      logoAltTextKey: 'federation_name',
+      destination: 'https://www.ampumaurheiluliitto.fi/' as string | undefined,
     },
-    mockAppStore: {
-      user: {
-        is_authenticated: false,
-        is_staff: false,
-        is_superuser: false,
-        first_name: '',
-        last_name: '',
-        email: '',
-        area_manager: [],
-        sport_manager: [],
-      } as UserInfo,
-      editMode: false,
-      userStatus: 'ready' as 'loading' | 'ready' | 'error',
-      loadUserInfo: vi.fn(),
-    },
-  }))
+  },
+  mockAppStore: {
+    user: {
+      is_authenticated: false,
+      is_staff: false,
+      is_superuser: false,
+      first_name: '',
+      last_name: '',
+      email: '',
+      area_manager: [],
+      sport_manager: [],
+    } as UserInfo,
+    editMode: false,
+    userStatus: 'ready' as 'loading' | 'ready' | 'error',
+    loadUserInfo: vi.fn(),
+  },
+}))
 
 vi.mock('quasar', async () => {
   const actual = await vi.importActual<typeof QuasarModule>('quasar')
@@ -48,7 +55,9 @@ vi.mock('quasar', async () => {
     ...actual,
     useQuasar: () => ({
       dark: {
-        isActive: false,
+        get isActive() {
+          return mockDark.isActive
+        },
         set: mockDarkSet,
       },
     }),
@@ -105,6 +114,7 @@ describe('MainLayout.vue', () => {
     }
     mockOrganizationProfile.features = []
     mockOrganizationProfile.hiddenSections = []
+    mockDark.isActive = false
     mockCookiesGet.mockReturnValue(undefined)
     mockAppStore.user = buildGuestUser()
     mockAppStore.editMode = false
@@ -176,6 +186,13 @@ describe('MainLayout.vue', () => {
     expect(buttons.some((button) => button.props('to') === '/records')).toBe(true)
     expect(buttons.some((button) => button.props('to') === '/info')).toBe(false)
     expect(buttons.filter((button) => button.props('disable'))).toHaveLength(0)
+  })
+
+  it('separates the header with a shadow only in light mode', () => {
+    expect(mountComponent().findComponent({ name: 'QHeader' }).props('elevated')).toBe(true)
+
+    mockDark.isActive = true
+    expect(mountComponent().findComponent({ name: 'QHeader' }).props('elevated')).toBe(false)
   })
 
   it('leaves the sections that the profile hides out of the navigation', () => {
