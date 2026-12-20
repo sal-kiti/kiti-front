@@ -100,6 +100,49 @@ describe('Athletes', () => {
       })
   })
 
+  it('shows current licences and merits with dates and reveals expired ones', () => {
+    const dated = {
+      ...athlete,
+      info: [
+        {
+          id: 1,
+          type: 'licence',
+          value: 'Licence A',
+          date_start: '2026-01-01',
+          date_end: '2026-12-31',
+        },
+        {
+          id: 2,
+          type: 'licence',
+          value: 'Licence B',
+          date_start: '2025-01-01',
+          date_end: '2025-12-31',
+        },
+        { id: 3, type: 'merit', value: 'Judge', date_start: '2024-03-01', date_end: null },
+      ],
+    }
+    cy.clock(new Date(2026, 5, 15).getTime(), ['Date'])
+    cy.intercept('GET', '**/api/athletes/7/', dated).as('athlete')
+    cy.appVisit('/athletes/7')
+    cy.wait(['@user', '@athlete'])
+    cy.contains('dd', 'Licence A (valid until 2026-12-31)').should('be.visible')
+    cy.contains('dd', 'Judge').should('have.text', 'Judge')
+    cy.contains('Licence B').should('not.exist')
+    cy.contains('button', 'Show all licences (2)')
+      .should('have.attr', 'aria-expanded', 'false')
+      .click()
+    cy.contains('dd', 'Licence B (valid until 2025-12-31)').should('be.visible')
+    cy.contains('button', 'Show current licences only').should('have.attr', 'aria-expanded', 'true')
+    cy.checkAccessibility()
+
+    cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
+    cy.intercept('GET', '**/api/eventcontacts/?*', { count: 0, results: [] })
+    cy.reload()
+    cy.wait(['@staff', '@athlete'])
+    cy.contains('dd', 'Licence A (valid 2026-01-01 – 2026-12-31)').should('be.visible')
+    cy.contains('dd', 'Judge (valid from 2024-03-01)').should('be.visible')
+  })
+
   it('shows backend admin links to staff in edit mode on search and profile', () => {
     cy.intercept('GET', '**/api/users/current/', staffUser).as('staff')
     cy.intercept('GET', '**/api/eventcontacts/?*', { count: 0, results: [] })

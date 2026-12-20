@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { AthleteResult } from '@/services/kiti/athletes'
-import { activeRecords, formatAthleteResult, personalBests, sortByDate } from '@/utils/athletes'
+import {
+  activeRecords,
+  formatAthleteResult,
+  informationValidity,
+  isCurrentInformation,
+  localIsoDate,
+  personalBests,
+  sortByDate,
+} from '@/utils/athletes'
 
 const make = (
   id: number,
@@ -73,5 +81,41 @@ describe('athlete utilities', () => {
         competitionId: 10,
       }),
     ])
+  })
+})
+
+describe('athlete information validity', () => {
+  it('formats the local date', () => {
+    expect(localIsoDate(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05')
+  })
+
+  it('treats information as current on its start and end dates and with open ends', () => {
+    const today = '2026-06-15'
+    expect(isCurrentInformation({ date_start: '2026-06-15', date_end: '2026-06-15' }, today)).toBe(
+      true,
+    )
+    expect(isCurrentInformation({ date_start: null, date_end: null }, today)).toBe(true)
+    expect(isCurrentInformation({}, today)).toBe(true)
+    expect(isCurrentInformation({ date_end: '2026-06-14' }, today)).toBe(false)
+    expect(isCurrentInformation({ date_start: '2026-06-16' }, today)).toBe(false)
+  })
+
+  it('shows start and end dates to staff and only the end date to others', () => {
+    const both = { date_start: '2026-01-01', date_end: '2026-12-31' }
+    expect(informationValidity(both, true)).toEqual({
+      key: 'athlete_page.valid_between',
+      start: '2026-01-01',
+      end: '2026-12-31',
+    })
+    expect(informationValidity(both, false)).toEqual({
+      key: 'athlete_page.valid_until',
+      date: '2026-12-31',
+    })
+    expect(informationValidity({ date_start: '2026-01-01', date_end: null }, true)).toEqual({
+      key: 'athlete_page.valid_from',
+      date: '2026-01-01',
+    })
+    expect(informationValidity({ date_start: '2026-01-01', date_end: null }, false)).toBeNull()
+    expect(informationValidity({ date_start: null, date_end: null }, true)).toBeNull()
   })
 })

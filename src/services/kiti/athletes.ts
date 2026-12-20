@@ -10,6 +10,7 @@ type CreateAthlete = Pick<
 
 export type Athlete = components['schemas']['AthleteLimited']
 export type AthleteResult = components['schemas']['ResultLimited']
+export type AthleteInformation = components['schemas']['AthleteInformation']
 
 export interface AthleteQuery {
   search: string

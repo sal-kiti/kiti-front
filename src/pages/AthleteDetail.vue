@@ -41,14 +41,8 @@
           <dt>{{ $t('stats.club') }}</dt>
           <dd>{{ athlete.organization_info.name }}</dd>
         </div>
-        <div v-if="licences.length">
-          <dt>{{ $t('athlete_page.licences') }}</dt>
-          <dd v-for="info in licences" :key="info.id">{{ info.value }}</dd>
-        </div>
-        <div v-if="merits.length">
-          <dt>{{ $t('athlete_page.merits') }}</dt>
-          <dd v-for="info in merits" :key="info.id">{{ info.value }}</dd>
-        </div>
+        <AthleteInformationList type="licence" :items="licences" :show-start="isStaff" />
+        <AthleteInformationList type="merit" :items="merits" :show-start="isStaff" />
       </dl>
       <AthleteResults :athlete-id="athlete.id" />
       <AthleteEventContacts
@@ -67,6 +61,7 @@ import { useI18n } from 'vue-i18n'
 import AthleteResults from '@/components/AthleteResults.vue'
 import AthleteEventContacts from '@/components/AthleteEventContacts.vue'
 import AthleteAdminLink from '@/components/AthleteAdminLink.vue'
+import AthleteInformationList from '@/components/AthleteInformationList.vue'
 import { getAthlete, type Athlete } from '@/services/kiti/athletes'
 import { useAppStore } from '@/stores/app'
 
@@ -80,6 +75,7 @@ let generation = 0
 
 const licences = computed(() => athlete.value?.info.filter((info) => info.type === 'licence') ?? [])
 const merits = computed(() => athlete.value?.info.filter((info) => info.type === 'merit') ?? [])
+const isStaff = computed(() => app.userStatus === 'ready' && app.user.is_staff === true)
 
 async function load() {
   const request = ++generation
