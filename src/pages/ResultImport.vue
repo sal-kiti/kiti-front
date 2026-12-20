@@ -131,7 +131,6 @@
                     <q-btn
                       flat
                       no-caps
-                      color="primary"
                       :label="$t(row.status)"
                       :aria-label="
                         $t('result_import.open_row', { row: index + 1, status: $t(row.status) })
@@ -207,12 +206,7 @@
                 </table>
               </q-card-section>
               <q-card-actions align="right">
-                <q-btn
-                  flat
-                  color="primary"
-                  :label="$t('results.close')"
-                  @click="selectedRow = null"
-                />
+                <q-btn flat :label="$t('results.close')" @click="selectedRow = null" />
               </q-card-actions>
             </q-card>
           </q-dialog>
