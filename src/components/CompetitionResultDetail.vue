@@ -27,7 +27,7 @@
         </table>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn flat color="primary" :label="$t('results.close')" @click="emit('close')" />
+        <q-btn flat :label="$t('results.close')" @click="emit('close')" />
       </q-card-actions>
     </q-card>
   </q-dialog>

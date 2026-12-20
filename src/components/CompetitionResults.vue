@@ -130,7 +130,6 @@
                       flat
                       dense
                       no-caps
-                      color="primary"
                       class="details-link"
                       :label="$t('results.details')"
                       :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
@@ -154,7 +153,7 @@
                       flat
                       dense
                       no-caps
-                      color="primary"
+                      class="details-link"
                       :label="$t('results.details')"
                       :aria-label="`${$t('results.details')}: ${resultTitle(result, $t('results.team'))}`"
                       @click.stop="selected = result"
