@@ -58,8 +58,8 @@
               </th>
               <th scope="col">{{ $t('stats.athlete') }}</th>
               <th scope="col" class="gt-sm">{{ $t('stats.club') }}</th>
-              <th scope="col" class="gt-md">{{ $t('competition.title', 1) }}</th>
-              <th scope="col" class="gt-md" :aria-sort="sortAria('date')">
+              <th scope="col" class="gt-sm">{{ $t('competition.title', 1) }}</th>
+              <th scope="col" class="gt-sm" :aria-sort="sortAria('date')">
                 <button type="button" class="sort-button" @click="sortBy('date')">
                   {{ $t('date') }}
                   <q-icon :name="sortIcon(sortAria('date'))" aria-hidden="true" />
@@ -170,7 +170,7 @@
                 </template>
               </td>
               <td class="gt-sm">{{ row.result.organization }}</td>
-              <td class="gt-md">
+              <td class="gt-sm">
                 <router-link
                   class="internal-link"
                   :to="{ name: 'competition-details', params: { id: row.result.competition.id } }"
@@ -179,7 +179,7 @@
                   {{ row.result.competition.name }}
                 </router-link>
               </td>
-              <td class="gt-md">{{ row.date_start }}</td>
+              <td class="gt-sm">{{ row.date_start }}</td>
             </tr>
           </tbody>
         </table>

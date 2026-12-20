@@ -34,8 +34,8 @@
               <template v-if="!grouped">
                 <th scope="col">{{ $t('competition.type') }}</th>
                 <th scope="col" class="gt-sm">{{ $t('competition.level') }}</th>
-                <th scope="col" class="gt-md">{{ $t('competition.title', 1) }}</th>
-                <th scope="col" class="gt-md">{{ $t('date') }}</th>
+                <th scope="col" class="gt-sm">{{ $t('competition.title', 1) }}</th>
+                <th scope="col" class="gt-sm">{{ $t('date') }}</th>
               </template>
             </tr>
           </thead>
@@ -100,7 +100,7 @@
               <template v-if="!grouped && row.competition">
                 <td>{{ row.competition.type_info.abbreviation }}</td>
                 <td class="gt-sm">{{ row.competition.level_info.abbreviation }}</td>
-                <td class="gt-md">
+                <td class="gt-sm">
                   <router-link
                     class="internal-link"
                     :to="{ name: 'competition-details', params: { id: row.competition.id } }"
@@ -109,7 +109,7 @@
                     {{ row.competition.name }}
                   </router-link>
                 </td>
-                <td class="gt-md">
+                <td class="gt-sm">
                   <EventDateRange
                     :start="row.competition.date_start"
                     :end="row.competition.date_end"

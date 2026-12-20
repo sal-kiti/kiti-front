@@ -159,8 +159,8 @@ const columns = computed<QTableColumn[]>(() => [
     label: t('location'),
     field: 'location',
     align: 'left',
-    classes: 'gt-md wrap-text align-top',
-    headerClasses: 'gt-md',
+    classes: 'gt-sm wrap-text align-top',
+    headerClasses: 'gt-sm',
     style: 'width: 300px;',
   },
   ...(includeApplied.value

@@ -65,7 +65,10 @@ describe('Statistics search', () => {
     cy.appVisit('/statistics?sport=1&load=1')
     cy.wait('@results')
     cy.contains('table', 'Test competition')
+    // Competition and date columns are shown from 1024 px, as in the legacy table (992 px).
+    cy.contains('th', 'Date').should('be.visible')
     cy.contains('a', 'Test competition')
+      .should('be.visible')
       .should('have.attr', 'href')
       .and('include', 'competitions/1')
   })

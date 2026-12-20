@@ -631,6 +631,24 @@ describe('Events', () => {
     cy.contains('Näytä anotut tapahtumat').should('be.visible')
   })
 
+  it('shows the event location on laptop widths without horizontal overflow', () => {
+    cy.intercept('GET', '**/api/events/?*', {
+      count: 1,
+      next: null,
+      previous: null,
+      results: [fakeEvent],
+    }).as('events')
+    cy.viewport(1280, 800)
+    cy.appVisit('/events')
+    cy.wait('@events')
+    // Legacy showed the location from 768 px; Quasar's nearest breakpoint is 1024 px.
+    cy.contains('th', 'Location').should('be.visible')
+    cy.contains('td', fakeEvent.location).should('be.visible')
+    cy.document().its('documentElement.scrollWidth').should('be.at.most', 1280)
+    cy.viewport(1000, 800)
+    cy.contains('th', 'Location').should('not.be.visible')
+  })
+
   it('places intact dates above event names on narrow screens', () => {
     cy.viewport(320, 800)
     cy.intercept('GET', '**/api/events/?*', {
