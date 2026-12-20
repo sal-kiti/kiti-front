@@ -12,6 +12,14 @@ import {
 } from '@/utils/statistics'
 
 describe('statistics query utilities', () => {
+  it('drops impossible calendar dates', () => {
+    expect(parseForm({ start: '2024-02-30', end: '2023-02-29' })).toMatchObject({
+      start: '',
+      end: '',
+    })
+    expect(parseForm({ start: '2024-02-29' }).start).toBe('2024-02-29')
+  })
+
   it('parses legacy-compatible query values and drops invalid ones', () => {
     const form = parseForm({
       category: '1,2,x,0',

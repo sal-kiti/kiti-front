@@ -241,6 +241,23 @@ describe('CompetitionSearch', () => {
     })
   })
 
+  it('reads legacy date prefixes and drops malformed dates instead of sending them', async () => {
+    route.query = { load: '1', start: '2024-01-01T00:00', end: '2024-02-30', future: '1' }
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenCalledWith({ limit: 25, page: 1, start: '2024-01-01' })
+    const dates = wrapper.findAll('input[type="date"]')
+    expect(dates.map((input) => (input.element as HTMLInputElement).value)).toEqual([
+      '2024-01-01',
+      '',
+    ])
+
+    route.query = { load: '1', start: 'abc', end: ['2024-12-31', 'x'] }
+    await flushPromises()
+    expect(getCompetitions).toHaveBeenLastCalledWith(expect.objectContaining({ end: '2024-12-31' }))
+    expect(getCompetitions.mock.lastCall![0]).not.toHaveProperty('start')
+  })
+
   it('restores multiple saved levels and retains submitted levels when paging', async () => {
     route.query = { load: '1', level: '1,2', future: '1' }
     getCompetitions.mockResolvedValue({ count: 26, results: [fakeCompetition] })
