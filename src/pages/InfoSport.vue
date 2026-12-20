@@ -98,11 +98,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in types.items.value" :key="item.id">
+              <tr v-for="item in types.items.value" :key="item.id" class="clickable-row">
                 <td>{{ item.abbreviation }}</td>
                 <td>
                   <router-link
-                    class="internal-link"
+                    class="internal-link row-link"
                     :to="{ name: 'info-competition-type', params: { id: item.id } }"
                   >
                     {{ item.name }}

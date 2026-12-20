@@ -53,6 +53,27 @@ describe('Athletes', () => {
     cy.get('td.type-name').should('not.be.visible')
   })
 
+  it('opens an athlete by clicking anywhere on the search result row', () => {
+    cy.appVisit('/athletes?search=ada&load=1')
+    cy.wait('@search')
+    cy.contains('table a', 'Example')
+      .closest('tr')
+      .find('td')
+      .first()
+      .should(($td) => {
+        const box = $td[0]!.getBoundingClientRect()
+        const target = $td[0]!.ownerDocument.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        )
+        expect(target?.closest('a')?.getAttribute('href')).to.match(/\/athletes\/7$/)
+      })
+    cy.contains('table a', 'Example').closest('tr').click('left')
+    cy.wait(['@athlete', '@results'])
+    cy.get('h1').should('contain.text', 'Ada Example')
+    cy.location('pathname').should('match', /\/athletes\/7$/)
+  })
+
   it('shows the athlete page on a wide viewport', () => {
     cy.viewport(1280, 800)
     cy.appVisit('/athletes/7')

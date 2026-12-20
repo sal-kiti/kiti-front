@@ -32,10 +32,13 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="contact in sorted" :key="contact.id">
+          <tr v-for="contact in sorted" :key="contact.id" class="clickable-row">
             <td>{{ contact.event_info.date_start }}</td>
             <td>
-              <router-link :to="{ name: 'event-details', params: { id: contact.event } }">
+              <router-link
+                class="row-link"
+                :to="{ name: 'event-details', params: { id: contact.event } }"
+              >
                 {{ contact.event_info.name }}
               </router-link>
             </td>

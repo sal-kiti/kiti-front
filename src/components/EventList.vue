@@ -106,7 +106,6 @@
 <script setup lang="ts">
 import { matSearch } from '@quasar/extras/material-icons'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableProps, QTableColumn } from 'quasar'
 
@@ -114,10 +113,11 @@ import EventDateRange from '@/components/EventDateRange.vue'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
+import { useRowLink } from '@/composables/useRowLink'
 
 const { t, locale } = useI18n()
 const componentProps = defineProps<{ limit?: number }>()
-const router = useRouter()
+const { openRowLink } = useRowLink()
 const app = useAppStore()
 type Event = components['schemas']['Event']
 
@@ -264,8 +264,8 @@ onUnmounted(() => {
   latestRequest++
 })
 
-function onRowClick(_event: unknown, row: Event) {
-  void router.push({ name: 'event-details', params: { id: row.id } })
+function onRowClick(event: globalThis.Event, row: Event) {
+  openRowLink(event, { name: 'event-details', params: { id: row.id } })
 }
 </script>
 

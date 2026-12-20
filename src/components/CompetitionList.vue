@@ -66,16 +66,16 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import type { components } from '@/services/kiti/schema'
 import { getCompetitions } from '@/services/kiti/competitions'
 import EventDateRange from '@/components/EventDateRange.vue'
+import { useRowLink } from '@/composables/useRowLink'
 
 const props = defineProps<{ eventId: number; revision: number }>()
 const { t, locale } = useI18n()
-const router = useRouter()
+const { openRowLink } = useRowLink()
 type Competition = components['schemas']['Competition']
 const pageSize = 100
 const page = ref(1)
@@ -137,8 +137,8 @@ function changePage(direction: -1 | 1) {
   void loadCompetitions()
 }
 
-function onRowClick(_event: unknown, row: Competition) {
-  void router.push({ name: 'competition-details', params: { id: row.id } })
+function onRowClick(event: Event, row: Competition) {
+  openRowLink(event, { name: 'competition-details', params: { id: row.id } })
 }
 
 watch(

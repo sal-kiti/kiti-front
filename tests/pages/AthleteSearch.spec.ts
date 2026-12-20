@@ -63,6 +63,12 @@ describe('AthleteSearch', () => {
     expect(router.currentRoute.value.path).toBe('/athletes/7')
   })
 
+  it('stretches the athlete link over the result row', async () => {
+    const { wrapper } = await mountPage('/athletes?search=ada&load=1')
+    const links = wrapper.findAll('tr.clickable-row a.row-link')
+    expect(links.map((link) => link.attributes('href'))).toEqual(['/athletes/7'])
+  })
+
   it('restores the search, page and info filter from the query', async () => {
     const { wrapper } = await mountPage('/athletes?search=ada&limit=25&info=merit&page=2&load=1')
     expect(getAthletes).toHaveBeenCalledWith({ search: 'ada', limit: 25, info: 'merit', page: 2 })
