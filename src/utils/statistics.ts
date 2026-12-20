@@ -1,6 +1,7 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 import type { StatisticsFilter } from '@/features/registry'
 import type { StatisticsGender, StatisticsQuery } from '@/services/kiti/statistics'
+import { queryDate, queryString } from '@/utils/query'
 
 export const maxResultOptions = [10, 25, 50, 100]
 export const defaultMaxResults = 25
@@ -43,11 +44,6 @@ export function emptyForm(): StatisticsForm {
   }
 }
 
-function single(value: LocationQuery[string] | undefined) {
-  const first = Array.isArray(value) ? value[0] : value
-  return typeof first === 'string' ? first : ''
-}
-
 function ids(value: LocationQuery[string] | undefined) {
   const values = Array.isArray(value) ? value : [value]
   return [
@@ -59,11 +55,6 @@ function ids(value: LocationQuery[string] | undefined) {
   ]
 }
 
-function isoDate(value: string) {
-  const date = /^(\d{4}-\d{2}-\d{2})/.exec(value)
-  return date ? date[1]! : ''
-}
-
 function decimal(value: string) {
   const normalized = value.trim().replace(',', '.')
   return /^-?\d+(\.\d+)?$/.test(normalized) ? normalized : ''
@@ -71,24 +62,24 @@ function decimal(value: string) {
 
 /** Reads the legacy-compatible query string; invalid values are dropped. */
 export function parseForm(query: LocationQuery): StatisticsForm {
-  const limit = single(query.max_results)
-  const group = single(query.group_results)
+  const limit = queryString(query.max_results)
+  const group = queryString(query.group_results)
   return {
     category: ids(query.category),
     division: ids(query.division),
     level: ids(query.level),
     type: ids(query.type),
     organization: ids(query.organization),
-    start: isoDate(single(query.start)),
-    end: isoDate(single(query.end)),
+    start: queryDate(query.start),
+    end: queryDate(query.end),
     maxResults: maxResultOptions.map(String).includes(limit) ? limit : String(defaultMaxResults),
     groupResults: /^([1-9]|10)$/.test(group) ? group : '',
-    approved: single(query.approved) !== '',
-    trial: single(query.trial) !== '',
-    external: single(query.external) !== '',
-    resultGte: decimal(single(query.result_gte)),
-    resultLte: decimal(single(query.result_lte)),
-    gender: gender(single(query.gender)),
+    approved: queryString(query.approved) !== '',
+    trial: queryString(query.trial) !== '',
+    external: queryString(query.external) !== '',
+    resultGte: decimal(queryString(query.result_gte)),
+    resultLte: decimal(queryString(query.result_lte)),
+    gender: gender(queryString(query.gender)),
   }
 }
 
@@ -115,7 +106,7 @@ export function clearDisabledFilters(
 }
 
 export function parseSport(query: LocationQuery) {
-  const sport = single(query.sport)
+  const sport = queryString(query.sport)
   return /^[1-9]\d*$/.test(sport) ? Number(sport) : null
 }
 

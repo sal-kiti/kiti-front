@@ -219,6 +219,7 @@ import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import EventDateRange from '@/components/EventDateRange.vue'
 import { useSingleSport } from '@/composables/useSingleSport'
+import { queryDate } from '@/utils/query'
 import { clickableRowClass } from '@/utils/tables'
 import {
   getCompetitionLevels,
@@ -415,8 +416,8 @@ async function loadPage() {
       limit: pageSize,
       page: page.value,
       ...(typeof query.search === 'string' && query.search ? { search: query.search } : {}),
-      ...(typeof query.start === 'string' && query.start ? { start: query.start } : {}),
-      ...(typeof query.end === 'string' && query.end ? { end: query.end } : {}),
+      ...(queryDate(query.start) ? { start: queryDate(query.start) } : {}),
+      ...(queryDate(query.end) ? { end: queryDate(query.end) } : {}),
       ...(queryLevels?.length ? { level: queryLevels.map(Number) } : {}),
       ...(querySports?.length ? { sport: querySports.map(Number) } : {}),
       ...(queryTypes?.length ? { type: queryTypes.map(Number) } : {}),
@@ -450,8 +451,8 @@ async function submitSearch() {
     !unsupported.value &&
     Boolean(route.query.load) &&
     search.value === (route.query.search ?? '') &&
-    start.value === (route.query.start ?? '') &&
-    end.value === (route.query.end ?? '') &&
+    start.value === queryDate(route.query.start) &&
+    end.value === queryDate(route.query.end) &&
     selectedLevels.value.join(',') === (parseIds(route.query.level) ?? []).join(',') &&
     selectedSport.value === (parseIds(route.query.sport) ?? []).join(',') &&
     selectedTypes.value.join(',') === (parseIds(route.query.type) ?? []).join(',') &&
@@ -478,8 +479,8 @@ watch(
   (query) => {
     latestRequest++
     search.value = typeof query.search === 'string' ? query.search : ''
-    start.value = typeof query.start === 'string' ? query.start : ''
-    end.value = typeof query.end === 'string' ? query.end : ''
+    start.value = queryDate(query.start)
+    end.value = queryDate(query.end)
     future.value = Boolean(query.future)
     const parsedLevels = parseIds(query.level)
     const parsedSports = parseIds(query.sport)
