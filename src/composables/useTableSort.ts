@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef, type Ref } from 'vue'
+import { compareSortValues, createSortCollator } from '@/utils/tables'
 
 type SortValue = string | number | null | undefined
 
@@ -13,21 +14,10 @@ export function useTableSort<T, K extends string>(
   const key: Ref<K> = shallowRef(initialKey)
   const descending = ref(initialDescending)
   const sorted = computed(() => {
-    const collator = new Intl.Collator(locale?.value, { numeric: true, sensitivity: 'base' })
-    return [...rows.value].sort((a, b) => {
-      const left = fields[key.value](a)
-      const right = fields[key.value](b)
-      const leftMissing =
-        left == null || left === '' || (typeof left === 'number' && !Number.isFinite(left))
-      const rightMissing =
-        right == null || right === '' || (typeof right === 'number' && !Number.isFinite(right))
-      if (leftMissing || rightMissing) return Number(leftMissing) - Number(rightMissing)
-      const comparison =
-        typeof left === 'number' && typeof right === 'number'
-          ? left - right
-          : collator.compare(String(left), String(right))
-      return descending.value ? -comparison : comparison
-    })
+    const collator = createSortCollator(locale?.value)
+    return [...rows.value].sort((a, b) =>
+      compareSortValues(fields[key.value](a), fields[key.value](b), descending.value, collator),
+    )
   })
 
   function toggle(field: K) {

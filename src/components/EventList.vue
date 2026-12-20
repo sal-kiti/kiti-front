@@ -51,8 +51,8 @@
     binary-state-sort
     class="hide-side-borders"
     :aria-busy="loading"
+    :table-row-class-fn="clickableRowClass"
     @request="getEvents"
-    @row-click="onRowClick"
   >
     <template #body-cell-date="props">
       <td class="gt-xs align-top wrap-text" style="width: 250px">
@@ -66,9 +66,8 @@
           <EventDateRange :start="props.row.date_start" :end="props.row.date_end" />
         </div>
         <router-link
-          class="wrap-text event-link"
+          class="wrap-text event-link row-link"
           :to="{ name: 'event-details', params: { id: props.row.id } }"
-          @click.stop
           >{{ props.row.name }}</router-link
         >
         <div v-if="includeApplied" class="lt-sm">
@@ -113,11 +112,10 @@ import EventDateRange from '@/components/EventDateRange.vue'
 import eventsAPI from '@/services/kiti/events'
 import type { components } from '@/services/kiti/schema'
 import { useAppStore } from '@/stores/app'
-import { useRowLink } from '@/composables/useRowLink'
+import { clickableRowClass } from '@/utils/tables'
 
 const { t, locale } = useI18n()
 const componentProps = defineProps<{ limit?: number }>()
-const { openRowLink } = useRowLink()
 const app = useAppStore()
 type Event = components['schemas']['Event']
 
@@ -263,10 +261,6 @@ onMounted(() => {
 onUnmounted(() => {
   latestRequest++
 })
-
-function onRowClick(event: globalThis.Event, row: Event) {
-  openRowLink(event, { name: 'event-details', params: { id: row.id } })
-}
 </script>
 
 <style scoped>

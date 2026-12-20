@@ -164,7 +164,7 @@
       row-key="id"
       :pagination="{ rowsPerPage: 0 }"
       hide-bottom
-      @row-click="onRowClick"
+      :table-row-class-fn="clickableRowClass"
     >
       <template #body-cell-date="data">
         <td class="gt-xs align-top wrap-text">
@@ -178,9 +178,8 @@
             <EventDateRange :start="data.row.date_start" :end="data.row.date_end" />
           </div>
           <router-link
-            class="competition-link"
+            class="competition-link row-link"
             :to="{ name: 'competition-details', params: { id: data.row.id } }"
-            @click.stop
           >
             {{ data.row.name }}
           </router-link>
@@ -220,7 +219,7 @@ import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import EventDateRange from '@/components/EventDateRange.vue'
 import { useSingleSport } from '@/composables/useSingleSport'
-import { useRowLink } from '@/composables/useRowLink'
+import { clickableRowClass } from '@/utils/tables'
 import {
   getCompetitionLevels,
   getCompetitionTypes,
@@ -230,7 +229,6 @@ import {
 
 const route = useRoute()
 const router = useRouter()
-const { openRowLink } = useRowLink()
 const { t, locale } = useI18n()
 const pageSize = 25
 const search = ref('')
@@ -473,10 +471,6 @@ async function submitSearch() {
 function changePage(direction: -1 | 1) {
   page.value += direction
   void loadPage()
-}
-
-function onRowClick(event: Event, row: Competition) {
-  openRowLink(event, { name: 'competition-details', params: { id: row.id } })
 }
 
 watch(

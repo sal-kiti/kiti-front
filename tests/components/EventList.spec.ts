@@ -297,18 +297,17 @@ describe('EventList.vue', () => {
     expect(wrapper.text()).toContain('event.empty')
   })
 
-  it('navigates to the selected event detail page on row click', async () => {
+  it('makes each row open its event link', async () => {
     const wrapper = mountComponent()
     await flushPromises()
 
-    await wrapper
-      .findComponent({ name: 'QTable' })
-      .vm.$emit('row-click', new Event('click'), fakeEventList[0])
-
-    expect(mockRouterPush).toHaveBeenCalledWith({
-      name: 'event-details',
-      params: { id: fakeEventList[0]?.id },
-    })
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows).toHaveLength(2)
+    for (const row of rows) {
+      expect(row.classes()).toContain('clickable-row')
+      expect(row.findAll('a.row-link')).toHaveLength(1)
+    }
+    expect(rows[0]!.find('a.row-link').attributes('href')).toBe('/events/42')
   })
 
   it('provides keyboard-accessible event links and a named search field', async () => {
