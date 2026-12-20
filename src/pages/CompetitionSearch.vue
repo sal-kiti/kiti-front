@@ -220,6 +220,7 @@ import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import EventDateRange from '@/components/EventDateRange.vue'
 import { useSingleSport } from '@/composables/useSingleSport'
+import { useRowLink } from '@/composables/useRowLink'
 import {
   getCompetitionLevels,
   getCompetitionTypes,
@@ -229,6 +230,7 @@ import {
 
 const route = useRoute()
 const router = useRouter()
+const { openRowLink } = useRowLink()
 const { t, locale } = useI18n()
 const pageSize = 25
 const search = ref('')
@@ -473,8 +475,8 @@ function changePage(direction: -1 | 1) {
   void loadPage()
 }
 
-function onRowClick(_event: unknown, row: Competition) {
-  void router.push({ name: 'competition-details', params: { id: row.id } })
+function onRowClick(event: Event, row: Competition) {
+  openRowLink(event, { name: 'competition-details', params: { id: row.id } })
 }
 
 watch(

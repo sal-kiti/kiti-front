@@ -58,7 +58,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="athlete in athletes" :key="athlete.id">
+              <tr v-for="athlete in athletes" :key="athlete.id" class="clickable-row">
                 <td>
                   {{ athlete.sport_id }}
                   <AthleteAdminLink
@@ -69,7 +69,7 @@
                 </td>
                 <td>
                   <router-link
-                    class="internal-link"
+                    class="internal-link row-link"
                     :to="{ name: 'athlete-details', params: { id: athlete.id } }"
                   >
                     {{ athlete.first_name }} {{ athlete.last_name }}

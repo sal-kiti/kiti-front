@@ -199,6 +199,14 @@ describe('RecordResults', () => {
     push.mockRestore()
   })
 
+  it('stretches the competition link over each record row', async () => {
+    getRecords.mockResolvedValue([row(1)])
+    const wrapper = mountResults()
+    await flushPromises()
+    const links = wrapper.findAll('tr.clickable-row a.row-link')
+    expect(links.map((link) => link.attributes('href'))).toEqual(['/competitions/7'])
+  })
+
   it('shows the empty state', async () => {
     getRecords.mockResolvedValue([])
     const wrapper = mountResults()

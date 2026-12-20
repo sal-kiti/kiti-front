@@ -52,10 +52,13 @@ watch(() => props.query, load, { immediate: true })
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row.athlete.id">
+          <tr v-for="row in rows" :key="row.athlete.id" class="clickable-row">
             <td>{{ row.rank }}</td>
             <td>
-              <router-link :to="{ name: 'athlete-details', params: { id: row.athlete.id } }">
+              <router-link
+                class="row-link"
+                :to="{ name: 'athlete-details', params: { id: row.athlete.id } }"
+              >
                 {{ row.athlete.first_name }} {{ row.athlete.last_name }}
               </router-link>
             </td>

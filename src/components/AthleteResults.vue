@@ -40,10 +40,10 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="item in bests" :key="item.id">
+                <tr v-for="item in bests" :key="item.id" class="clickable-row">
                   <td>
                     <router-link
-                      class="athlete-link"
+                      class="athlete-link row-link"
                       :to="{ name: 'competition-details', params: { id: item.competition.id } }"
                     >
                       {{ item.competition.type_info.name }}
@@ -89,11 +89,11 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="record in records" :key="record.key">
+                <tr v-for="record in records" :key="record.key" class="clickable-row">
                   <td>{{ record.level }}</td>
                   <td>
                     <router-link
-                      class="athlete-link"
+                      class="athlete-link row-link"
                       :to="{ name: 'competition-details', params: { id: record.competitionId } }"
                     >
                       {{ record.type }}
@@ -138,11 +138,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in sorted" :key="item.id">
+              <tr v-for="item in sorted" :key="item.id" class="clickable-row">
                 <td>{{ item.competition.date_start }}</td>
                 <td>
                   <router-link
-                    class="athlete-link"
+                    class="athlete-link row-link"
                     :to="{ name: 'competition-details', params: { id: item.competition.id } }"
                   >
                     {{ item.competition.name }}

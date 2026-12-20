@@ -68,10 +68,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in sortedRows(group.rows)" :key="row.id">
+            <tr v-for="row in sortedRows(group.rows)" :key="row.id" class="clickable-row">
               <td>
                 <router-link
-                  class="internal-link"
+                  class="internal-link row-link"
                   :to="{
                     name: 'competition-details',
                     params: { id: row.result.competition.id },

@@ -91,6 +91,19 @@ describe('AthleteResults', () => {
     expect(router.currentRoute.value.path).toBe('/competitions/10')
   })
 
+  it('stretches the competition link over each row', async () => {
+    getAthleteResults.mockResolvedValue([result(1, '90')])
+    const wrapper = mountResults()
+    await flushPromises()
+    const rows = wrapper.findAll('tr.clickable-row')
+    expect(rows).toHaveLength(2)
+    for (const row of rows) {
+      expect(row.findAll('a.row-link').map((link) => link.attributes('href'))).toEqual([
+        '/competitions/10',
+      ])
+    }
+  })
+
   it('sorts each table independently, including numeric and partial-record values', async () => {
     getAthleteResults.mockResolvedValue([
       result(1, '9', {

@@ -181,6 +181,31 @@ describe('StatisticsResults', () => {
     push.mockRestore()
   })
 
+  it('stretches the competition link, or else the athlete link, over the row', async () => {
+    getStatistics.mockResolvedValue(pageOf([row(1, '100')]))
+    const wrapper = mountResults()
+    await flushPromises()
+    expect(wrapper.findAll('tr.clickable-row a.row-link').map((a) => a.attributes('href'))).toEqual(
+      ['/competitions/1'],
+    )
+
+    getStatistics.mockResolvedValue(
+      pageOf([
+        { id: 1, athlete, result: '300' },
+        { id: 2, athlete: null, last_name: 'Team A', result: '200' },
+      ] as unknown as StatisticsResult[]),
+    )
+    const grouped = mountResults({ sport: 1, limit: 2, group_results: 3 })
+    await flushPromises()
+    const rows = grouped.findAll('tbody tr')
+    expect(rows[0]!.classes()).toContain('clickable-row')
+    expect(rows[0]!.findAll('a.row-link').map((a) => a.attributes('href'))).toEqual([
+      `/athletes/${athlete.id}`,
+    ])
+    expect(rows[1]!.classes()).not.toContain('clickable-row')
+    expect(rows[1]!.find('a.row-link').exists()).toBe(false)
+  })
+
   it('shows the empty state', async () => {
     getStatistics.mockResolvedValue(pageOf([]))
     const wrapper = mountResults()

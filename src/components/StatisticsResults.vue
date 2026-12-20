@@ -43,12 +43,15 @@
             <tr
               v-for="(row, index) in rows"
               :key="row.id"
-              :class="{ 'highlighted-row': isHighlighted(index) }"
+              :class="{
+                'highlighted-row': isHighlighted(index),
+                'clickable-row': row.competition || row.athlete,
+              }"
             >
               <td>
                 <router-link
                   v-if="row.competition"
-                  class="internal-link"
+                  class="internal-link row-link"
                   :to="{ name: 'competition-details', params: { id: row.competition.id } }"
                   :aria-label="row.competition.name"
                 >
@@ -60,6 +63,7 @@
                 <router-link
                   v-if="row.athlete"
                   class="internal-link"
+                  :class="{ 'row-link': !row.competition }"
                   :to="{ name: 'athlete-details', params: { id: row.athlete.id } }"
                 >
                   {{ row.athlete.first_name }} {{ row.athlete.last_name }}
