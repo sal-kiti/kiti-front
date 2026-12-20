@@ -67,6 +67,14 @@ function describe(info: AthleteInformation) {
 </script>
 
 <style scoped>
+dt {
+  font-weight: bold;
+}
+
+dd {
+  margin: 0;
+}
+
 .toggle-button :deep(.q-btn__content) {
   text-decoration: underline;
 }
