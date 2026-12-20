@@ -102,8 +102,19 @@
   border: 0;
 }
 
+// Breadcrumb links are underlined like other links. Quasar gives them the primary
+// colour, which is too dark to read on a dark background, so dark mode uses the
+// text colour as other links do.
+.q-breadcrumbs .q-breadcrumbs__el[href] {
+  text-decoration: underline;
+}
+
 body.body--dark {
   color-scheme: dark;
+
+  .q-breadcrumbs .text-primary {
+    color: inherit !important;
+  }
 
   select,
   select option {

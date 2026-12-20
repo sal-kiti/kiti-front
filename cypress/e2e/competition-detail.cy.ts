@@ -195,6 +195,35 @@ describe('Competition detail status', () => {
       })
   })
 
+  it('keeps breadcrumbs and result details readable in dark mode', () => {
+    cy.intercept('GET', '**/api/users/current/', { is_authenticated: false }).as('user')
+    cy.intercept('GET', '**/api/resultlist/?*', [
+      {
+        id: 1,
+        athlete: null,
+        first_name: 'Ada',
+        last_name: 'Example',
+        team_members: [],
+        organization: 'ABC',
+        category: 'W',
+        elimination_category: null,
+        result: '123.45',
+        decimals: 1,
+        position: 1,
+        partial: [],
+        record: [],
+        approved: true,
+      },
+    ]).as('results')
+    cy.appVisit('/competitions/1')
+    cy.wait(['@user', '@competition', '@results'], { requestTimeout: 20000 })
+    cy.get('[role="switch"][aria-label="Dark mode"]').click()
+    cy.get('body').should('have.class', 'body--dark')
+    cy.get('[aria-label="Details: Ada Example"]').should('be.visible')
+    cy.get('.q-breadcrumbs a').first().should('have.css', 'text-decoration-line', 'underline')
+    cy.checkAccessibility()
+  })
+
   it('only offers media results to authenticated users', () => {
     cy.intercept('GET', '**/api/users/current/', authenticatedUser).as('user')
     cy.intercept('GET', '**/api/resultlist/?*', [
