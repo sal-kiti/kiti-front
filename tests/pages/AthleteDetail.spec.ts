@@ -63,6 +63,91 @@ describe('AthleteDetail', () => {
     expect(getAthlete).toHaveBeenCalledWith(5)
   })
 
+  describe('licences and merits', () => {
+    const dated = {
+      ...athlete,
+      info: [
+        {
+          id: 1,
+          type: 'licence',
+          value: 'Current',
+          date_start: '2026-01-01',
+          date_end: '2026-12-31',
+        },
+        {
+          id: 2,
+          type: 'licence',
+          value: 'Expired',
+          date_start: '2025-01-01',
+          date_end: '2025-12-31',
+        },
+        { id: 3, type: 'licence', value: 'Open', date_start: null, date_end: null },
+        { id: 4, type: 'merit', value: 'Old merit', date_start: null, date_end: '2024-05-01' },
+      ],
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 5, 15))
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const groupTexts = (wrapper: Awaited<ReturnType<typeof mountPage>>['wrapper'], title: string) =>
+      wrapper
+        .findAll('dt')
+        .find((dt) => dt.text() === title)!
+        .element.parentElement!.querySelectorAll('dd')
+
+    it('shows current entries and reveals expired ones with a toggle', async () => {
+      getAthlete.mockResolvedValue(dated)
+      const { wrapper } = await mountPage('5')
+      const licences = () =>
+        [...groupTexts(wrapper, 'athlete_page.licences')].map((dd) => dd.textContent!.trim())
+      expect(licences()).toEqual([
+        'Current (athlete_page.valid_until)',
+        'Open',
+        'athlete_page.show_all_licences',
+      ])
+      const toggle = wrapper.find('button[aria-expanded="false"]')
+      await toggle.trigger('click')
+      expect(toggle.attributes('aria-expanded')).toBe('true')
+      expect(licences()).toEqual([
+        'Current (athlete_page.valid_until)',
+        'Open',
+        'athlete_page.show_current_licences',
+        'Expired (athlete_page.valid_until)',
+      ])
+      await toggle.trigger('click')
+      expect(licences()).not.toContain('Expired (athlete_page.valid_until)')
+    })
+
+    it('says when no merit is current', async () => {
+      getAthlete.mockResolvedValue(dated)
+      const { wrapper } = await mountPage('5')
+      const merits = [...groupTexts(wrapper, 'athlete_page.merits')].map((dd) =>
+        dd.textContent!.trim(),
+      )
+      expect(merits).toEqual(['athlete_page.no_current_merits', 'athlete_page.show_all_merits'])
+    })
+
+    it('shows the validity period to staff', async () => {
+      getAthlete.mockResolvedValue(dated)
+      const app = useAppStore()
+      app.userStatus = 'ready'
+      app.user.is_staff = true
+      const { wrapper } = await mountPage('5')
+      expect(wrapper.text()).toContain('Current (athlete_page.valid_between)')
+    })
+
+    it('has no toggle when every entry is current', async () => {
+      getAthlete.mockResolvedValue(athlete)
+      const { wrapper } = await mountPage('5')
+      expect(wrapper.find('button[aria-expanded]').exists()).toBe(false)
+    })
+  })
+
   it('shows contacts only to authenticated users after user status is ready', async () => {
     getAthlete.mockResolvedValue(athlete)
     const app = useAppStore()

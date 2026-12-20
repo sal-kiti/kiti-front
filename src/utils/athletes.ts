@@ -1,4 +1,4 @@
-import type { AthleteResult } from '@/services/kiti/athletes'
+import type { AthleteInformation, AthleteResult } from '@/services/kiti/athletes'
 import { formatDecimal, numericSortValue } from '@/utils/results'
 
 export interface AthleteBest {
@@ -77,4 +77,33 @@ function recordsForAthlete(item: AthleteResult): AthleteRecord[] {
       },
     ]
   })
+}
+
+type DatedInformation = Pick<AthleteInformation, 'date_start' | 'date_end'>
+
+/** Today's local date as `YYYY-MM-DD`, comparable with API dates. */
+export function localIsoDate(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+/** Whether a licence or merit is valid on `today`; a missing date leaves that end open. */
+export function isCurrentInformation(info: DatedInformation, today: string) {
+  return (
+    (!info.date_start || info.date_start <= today) && (!info.date_end || info.date_end >= today)
+  )
+}
+
+/**
+ * The validity dates to show: start and end for staff, only the end for others. Missing dates are
+ * left out, so the result is null when there is nothing to show.
+ */
+export function informationValidity(info: DatedInformation, showStart: boolean) {
+  const start = showStart ? info.date_start || null : null
+  const end = info.date_end || null
+  if (start && end) return { key: 'athlete_page.valid_between', start, end } as const
+  if (start) return { key: 'athlete_page.valid_from', date: start } as const
+  if (end) return { key: 'athlete_page.valid_until', date: end } as const
+  return null
 }
