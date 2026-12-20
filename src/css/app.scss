@@ -4,10 +4,13 @@
   white-space: normal !important;
 }
 
+// A fixed height keeps the header from growing when the logo loads, which shifted the page and made
+// Quasar's layout resize observers report an undelivered-notification loop.
 .logo-img {
   max-width: 100%;
-  max-height: 4rem;
-  height: auto;
+  height: 4rem;
+  width: auto;
+  object-fit: contain;
   padding: 0.5rem 1rem;
 }
 
