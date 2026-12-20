@@ -19,7 +19,7 @@
       :pagination="{ rowsPerPage: 0 }"
       hide-bottom
       class="hide-side-borders competition-table"
-      @row-click="onRowClick"
+      :table-row-class-fn="clickableRowClass"
     >
       <template #body-cell-date="data">
         <td class="gt-xs align-top wrap-text">
@@ -33,9 +33,8 @@
             <EventDateRange :start="data.row.date_start" :end="data.row.date_end" />
           </div>
           <router-link
-            class="competition-link"
+            class="competition-link row-link"
             :to="{ name: 'competition-details', params: { id: data.row.id } }"
-            @click.stop
             >{{ data.row.type_info.name }}</router-link
           >
           <div class="lt-sm competition-mobile-level">
@@ -71,11 +70,10 @@ import type { QTableColumn } from 'quasar'
 import type { components } from '@/services/kiti/schema'
 import { getCompetitions } from '@/services/kiti/competitions'
 import EventDateRange from '@/components/EventDateRange.vue'
-import { useRowLink } from '@/composables/useRowLink'
+import { clickableRowClass } from '@/utils/tables'
 
 const props = defineProps<{ eventId: number; revision: number }>()
 const { t, locale } = useI18n()
-const { openRowLink } = useRowLink()
 type Competition = components['schemas']['Competition']
 const pageSize = 100
 const page = ref(1)
@@ -135,10 +133,6 @@ async function loadCompetitions() {
 function changePage(direction: -1 | 1) {
   page.value += direction
   void loadCompetitions()
-}
-
-function onRowClick(event: Event, row: Competition) {
-  openRowLink(event, { name: 'competition-details', params: { id: row.id } })
 }
 
 watch(

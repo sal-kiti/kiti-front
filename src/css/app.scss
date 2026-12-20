@@ -90,9 +90,9 @@
   outline-offset: 2px;
 }
 
-// Table rows that open their main link when clicked. In tables with their own markup, the row's
-// main link (.row-link) stretches over the row, so a click anywhere in it follows the real link;
-// other links and controls in the row stay above it. Quasar tables use useRowLink instead.
+// Table rows that open their main link when clicked. The row's main link (.row-link) stretches
+// over the row, so a click anywhere in it follows the real link; other links and controls in the
+// row stay above it. Quasar tables add the class with clickableRowClass.
 tr.clickable-row {
   position: relative;
   cursor: pointer;
@@ -111,6 +111,16 @@ tr.clickable-row .row-link::after {
 tr.clickable-row :is(a, button, input, select, textarea, label):not(.row-link) {
   position: relative;
   z-index: 1;
+}
+
+// Quasar positions each body cell, which would confine the stretched link to its own cell, and
+// draws its hover overlay per cell; clickable rows use the row's hover background above instead.
+.q-table > tbody > tr.clickable-row > td {
+  position: static;
+}
+
+.q-table > tbody > tr.clickable-row > td::before {
+  display: none;
 }
 
 .visually-hidden {

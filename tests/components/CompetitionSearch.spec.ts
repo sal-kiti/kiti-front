@@ -205,7 +205,7 @@ describe('CompetitionSearch', () => {
     expect(wrapper.findAll('tbody tr')).toHaveLength(8)
   })
 
-  it('navigates from a result row without intercepting the competition link', async () => {
+  it('makes each result row open its competition link', async () => {
     route.query = { load: '1' }
     getCompetitions.mockResolvedValue({
       count: 2,
@@ -214,11 +214,9 @@ describe('CompetitionSearch', () => {
     const wrapper = mountPage()
     await flushPromises()
     const rows = wrapper.findAll('tbody tr')
+    expect(rows.map((row) => row.classes('clickable-row'))).toEqual([true, true])
+    expect(rows.map((row) => row.findAll('a.row-link').length)).toEqual([1, 1])
     await rows[1]!.find('td').trigger('click')
-    expect(push).toHaveBeenCalledOnce()
-    expect(push).toHaveBeenCalledWith({ name: 'competition-details', params: { id: 2 } })
-    push.mockClear()
-    await rows[0]!.get('a').trigger('click')
     expect(push).not.toHaveBeenCalled()
   })
 

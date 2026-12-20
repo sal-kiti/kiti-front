@@ -6,7 +6,6 @@ import { mountWithDefaults } from '../support/mount'
 import { mockLocale } from '../support/i18n'
 
 const { getCompetitions } = vi.hoisted(() => ({ getCompetitions: vi.fn() }))
-const mockRouterPush = vi.fn()
 vi.mock('@/services/kiti/competitions', () => ({ getCompetitions }))
 import CompetitionList from '@/components/CompetitionList.vue'
 
@@ -22,10 +21,6 @@ function mountComponent() {
         component: { template: '<div />' },
       },
     ],
-  })
-  vi.spyOn(router, 'push').mockImplementation((to) => {
-    mockRouterPush(to)
-    return Promise.resolve()
   })
   return mountWithDefaults(CompetitionList, {
     props: { eventId: 42, revision: 0 },
@@ -100,7 +95,7 @@ describe('CompetitionList', () => {
     expect(wrapper.findAll('tbody tr')).toHaveLength(10)
   })
 
-  it('opens the selected competition when a row is clicked without duplicating link navigation', async () => {
+  it('makes each row open its competition link', async () => {
     getCompetitions.mockResolvedValue({
       count: 2,
       results: [competition, { ...competition, id: 2 }],
@@ -108,19 +103,10 @@ describe('CompetitionList', () => {
     const wrapper = mountComponent()
     await flushPromises()
     const rows = wrapper.findAll('tbody tr')
-    await rows[1]!.find('td').trigger('click')
-    expect(mockRouterPush).toHaveBeenCalledOnce()
-    expect(mockRouterPush).toHaveBeenCalledWith({
-      name: 'competition-details',
-      params: { id: 2 },
-    })
-    mockRouterPush.mockClear()
-    await rows[0]!.get('a').trigger('click')
-    expect(mockRouterPush).toHaveBeenCalledOnce()
-    expect(mockRouterPush).toHaveBeenCalledWith({
-      name: 'competition-details',
-      params: { id: 1 },
-    })
+    expect(rows.map((row) => row.classes('clickable-row'))).toEqual([true, true])
+    expect(
+      rows.map((row) => row.findAll('a.row-link').map((link) => link.attributes('href'))),
+    ).toEqual([['/competitions/1'], ['/competitions/2']])
   })
 
   it('provides complete mobile details with translated date and level labels', async () => {

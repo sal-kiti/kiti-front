@@ -200,7 +200,15 @@ describe('Events', () => {
       .should(($html) => {
         expect($html.scrollWidth).to.be.at.most($html.clientWidth)
       })
-    cy.get('.competition-table tbody .competition-level').click()
+    cy.get('.competition-table tbody .competition-level').should(($cell) => {
+      const box = $cell[0]!.getBoundingClientRect()
+      const target = $cell[0]!.ownerDocument.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      )
+      expect(target?.closest('a')?.getAttribute('href')).to.match(/\/competitions\/1$/)
+    })
+    cy.get('.competition-table tbody .competition-level').closest('tr').click('right')
     cy.wait('@competitionDetail')
     cy.contains('h1', 'Test competition').should('be.visible')
   })
@@ -232,7 +240,7 @@ describe('Events', () => {
     cy.wait('@event')
     cy.contains('h1', 'Test Event').should('be.visible')
     cy.wait('@competitionPage')
-    cy.get('.competition-mobile-level').click()
+    cy.get('.competition-mobile-level').closest('tr').click('bottom')
     cy.wait('@competitionDetail')
     cy.contains('h1', 'Test competition').should('be.visible')
   })
