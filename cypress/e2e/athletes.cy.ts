@@ -147,6 +147,15 @@ describe('Athletes', () => {
     cy.appVisit('/athletes/7')
     cy.wait(['@user', '@athlete'])
     cy.contains('dd', 'Licence A (valid until 2026-12-31)').should('be.visible')
+    cy.contains('dt', 'Merits').should('have.css', 'font-weight', '700')
+    cy.contains('dt', 'Licences').then(($title) => {
+      expect(getComputedStyle($title[0]!).fontWeight).to.equal('700')
+      cy.contains('dd', 'Licence A').should(($entry) => {
+        expect($entry[0]!.getBoundingClientRect().left).to.equal(
+          $title[0]!.getBoundingClientRect().left,
+        )
+      })
+    })
     cy.contains('dd', 'Judge').should('have.text', 'Judge')
     cy.contains('Licence B').should('not.exist')
     cy.contains('button', 'Show all licences (2)')
